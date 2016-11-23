@@ -1,0 +1,139 @@
+//
+//  AddC.swift
+//  tars
+//
+//  Created by Andrew Hill on 11/22/16.
+//  Copyright © 2016 Andrew Hill. All rights reserved.
+//
+
+import Foundation
+import CoreGraphics
+import ObjectiveC
+
+
+
+//class Kernal { // Every Miller should have a Cat
+//
+//}
+//private var kernalKey: UInt8 = 0
+//extension Centroid {
+//  struct Kernal {
+//    var size: CGFloat? = 0.0
+//    var count: Int = 1
+//    
+////    init(size: CGFloat, count: Int) {
+////      self.size = size
+////      self.count = count
+////    }
+//  }
+////  var kernal: Kernal = {
+////      return Kernal()
+////  }()
+//}
+
+
+
+//kernel = lambda self, a, b: gaussian(a, b)
+
+
+
+
+
+
+public class AddC {
+  
+  var kmax: Int
+  var npoints: Int = 0
+  var fastpair = FastPair(min_points: 10)
+  public init(kmax: Int = 100) {
+    self.kmax = kmax
+  }
+  
+  public var count: Int {
+    return self.fastpair.count
+  }
+  
+  public func mergeCentroids(pt1: Centroid, pt2: Centroid) -> Centroid {
+    let x = ((pt1.x * pt1.size) + (pt2.x * pt2.size)) / (pt1.size + pt2.size)
+    let y = ((pt1.y * pt1.size) + (pt2.y * pt2.size)) / (pt1.size + pt2.size)
+    let pt = Centroid(x: x, y: y)
+    pt.size = pt1.size + pt2.size
+    pt.count = pt1.count + pt2.count
+    return pt
+  }
+  
+  public func addCentroids(pt1: Centroid, pt2: Centroid) -> Centroid {
+    let size = pt1.size + CGFloat(Kernel().gaussian(pt1: pt1, pt2: pt2))
+    let x = pt1.x + (pt2.x - pt1.x) / size
+    let y = pt1.y + (pt2.y - pt1.y) / size
+    let pt = Centroid(x: x, y: y)
+    pt.size = size
+    pt.count = pt1.count + 1
+    return pt
+  }
+  
+  func add(pt: Centroid) {
+    self.step_one(centroid: pt)
+    self.step_two()
+    self.step_three(centroid: pt)
+    self.npoints += 1
+  }
+  
+  static func + (lhs: AddC, rhs: Centroid) -> AddC {
+    lhs.add(pt: rhs)
+    return lhs
+  }
+  static func += ( lhs: inout AddC, rhs: Centroid) -> AddC { return lhs + rhs }
+  
+  
+  func batch (points: Array<Centroid>) {
+    // No checks, no nothing... just batch processing, pure and simple
+    for point in points {
+      self.add(pt: point)
+    }
+  }
+  
+  func step_three(centroid: Centroid) {
+    // Step 3: Set redundant centroid equal to new point
+    self.fastpair = self.fastpair + centroid
+  }
+  
+  func step_two() {
+    // Step 2: Merge the two closest centroids
+    if self.fastpair.count >= self.kmax && self.fastpair.count > 1 {
+      let ab = fastpair.closest_pair()
+      self.fastpair = self.fastpair - ab[1]
+      let new = self.mergeCentroids(pt1: ab[0], pt2: ab[1])
+      self.fastpair.update_point(old: ab[0], new: new)
+    }
+  }
+  
+  func step_one(centroid: Centroid) {
+    // Step 1: Move the closest centroid towards the point
+    if self.fastpair.count > 0 {
+      // Single pass through list of neighbor points... this could also
+      // be sped up with a spatial index, though harder to do with
+      // kernel-induced distances
+      // Alternatively, if it was possible to insert the new data point
+      // _before_ querying for the closest pair (`step_two`), then we
+      // could do it that way...
+      
+      let old = self.fastpair.sdist(p: centroid).sorted { ($0.0 ) < ($1.0 ) }[0].1 as Centroid
+      
+      let new = self.addCentroids(pt1: old, pt2: centroid)
+      
+      self.fastpair.update_point(old: old, new: new)
+    }
+  }
+  
+  func trim(p:CGFloat = 0.01) -> Array<Centroid> {
+    // Return only clusters over threshold.//
+    let sub = self.fastpair.points.filter { $0.size > 0.0 }.map { s in s.size }
+    let t = sub.reduce(0, +) / CGFloat(sub.count) * p
+    return self.fastpair.points.filter { $0.size > t }
+  }
+  
+  public var centroids: Array<Centroid> {
+    return self.fastpair.points
+  }
+}
