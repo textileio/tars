@@ -98,11 +98,11 @@ public protocol ProtoCentroid {
 }
 
 public class Centroid : ProtoCentroid, Hashable {
-  var count: Int
-  var size: CGFloat
-  var x: CGFloat
-  var y: CGFloat
-  var centroid: CGPoint
+  public var count: Int
+  public var size: CGFloat
+  public var x: CGFloat
+  public var y: CGFloat
+  public var centroid: CGPoint
 
   init(x: CGFloat, y: CGFloat ) {
     self.size = 0.0
