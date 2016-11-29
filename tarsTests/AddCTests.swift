@@ -3,7 +3,9 @@
 //  tars
 //
 //  Created by Andrew Hill on 11/22/16.
-//  Copyright © 2016 Andrew Hill. All rights reserved.
+//  AddC adapted from https://github.com/carsonfarmer/addc
+//  FastPair adapted from https://github.com/carsonfarmer/fastpair
+//  Licensed under the MIT Licence (http://opensource.org/licenses/MIT).
 //
 
 import XCTest
