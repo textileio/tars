@@ -90,7 +90,7 @@ class Neighbor {
   }
 }
 
-protocol ProtoCentroid {
+public protocol ProtoCentroid {
   var count: Int {get set}
   var size: CGFloat {get set}
   var x: CGFloat {get set}
