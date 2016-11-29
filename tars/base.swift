@@ -2,9 +2,6 @@
 //  base.swift
 //  tars
 //
-//  Created by Andrew Hill on 11/22/16.
-//  Copyright © 2016 Andrew Hill. All rights reserved.
-//
 
 import Foundation
 import CoreGraphics
@@ -46,13 +43,13 @@ func nextGaussian() -> Double {
     return gaussian
   } else {
     var v1, v2, s: Double
-    
+
     repeat {
       v1 = 2 * drand48() - 1
       v2 = 2 * drand48() - 1
       s = v1 * v1 + v2 * v2
     } while s >= 1 || s == 0
-    
+
     let multiplier = sqrt(-2 * log(s)/s)
     nextNextGaussian = v2 * multiplier
     return v1 * multiplier
@@ -106,7 +103,7 @@ public class Centroid : ProtoCentroid, Hashable {
   var x: CGFloat
   var y: CGFloat
   var centroid: CGPoint
-  
+
   init(x: CGFloat, y: CGFloat ) {
     self.size = 0.0
     // not sure where the extra count number is coming from. e.g 50 points creates a sum total of 99 count after clustering. I think removing 1 here each time works. Now 50 creates 49...
@@ -134,7 +131,7 @@ public func !=(lhs: Centroid, rhs: Centroid) -> Bool {
 
 
 //extension Centroid {
-//  
+//
 //  private struct AssociatedKey {
 //    static var centroid:   UInt8 = 0
 //    static var count: Int = 1
@@ -155,13 +152,13 @@ public func !=(lhs: Centroid, rhs: Centroid) -> Bool {
 //    }
 //    set(newValue) {
 //      if let result = newValue {
-//        
+//
 ////        print(result)
 //        objc_setAssociatedObject(self, &AssociatedKey.centroid, result, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
 //      }
-//      
-//      
-//      
+//
+//
+//
 ////      objc_setAssociatedObject(self, &AssociatedObjectHandle, newValue, objc_AssociationPolicy(OBJC_ASSOCIATION_RETAIN_NONATOMIC))
 //    }
 //  }
@@ -177,11 +174,11 @@ public func !=(lhs: Centroid, rhs: Centroid) -> Bool {
 //  func getSize () -> CGFloat {
 //    return AssociatedKey.size
 //  }
-//  
+//
 //  public var size: CGFloat {
 //    return AssociatedKey.size
 //  }
-//  
+//
 //  public var count: Int {
 //    return AssociatedKey.count
 //  }
