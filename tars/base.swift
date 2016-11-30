@@ -14,9 +14,19 @@ class Kernel {
 
 public class Distance {
   public func euclidean (p1: Centroid, p2: Centroid) -> Double {
-    let xDist: Double = (p2.x - p1.x)
-    let yDist: Double = (p2.y - p1.y)
-    return sqrt((xDist * xDist) + (yDist * yDist))
+    let xDist: Double = pow(p2.x - p1.x, 2)
+    let yDist: Double = pow(p2.y - p1.y, 2)
+    var d = 0.0
+    if xDist > 0 || yDist > 0 {
+      if xDist > 0 && yDist > 0 {
+        d = sqrt((xDist) + (yDist))
+      } else if (xDist > 0) {
+        d = sqrt(xDist)
+      } else {
+        d = sqrt(yDist)
+      }
+    }
+    return d
   }
 }
 
@@ -119,6 +129,7 @@ public class Centroid : ProtoCentroid, Hashable {
   public var x: Double
   public var y: Double
   public var centroid: (Double,Double)
+  public var id: String
 
   init(x: Double, y: Double ) {
     self.size = 0.0
@@ -127,14 +138,16 @@ public class Centroid : ProtoCentroid, Hashable {
     self.x = x
     self.y = y
     self.centroid = (x, y)
+    self.id = UUID().uuidString
   }
   public var hashValue: Int {
     get {
-      return unsafeBitCast(self.centroid.0.hashValue << 32 ^ self.centroid.1.hashValue, to: Int.self)
+      return self.id.hashValue
     }
   }
   public var getHash: Int {
-    return unsafeBitCast(self.centroid.0.hashValue << 32 ^ self.centroid.1.hashValue, to: Int.self)
+    return self.id.hashValue 
+//    return unsafeBitCast(self.centroid.0.hashValue << 32 ^ self.centroid.1.hashValue, to: Int.self)
   }
 }
 

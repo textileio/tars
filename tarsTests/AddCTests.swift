@@ -32,9 +32,9 @@ class AddCTests: XCTestCase {
   func testAdd() {
     let kmax = 10
     let ps = CentroidSet() as Array<Centroid>
-    var ac = AddC(kmax: kmax)
+    let ac = AddC(kmax: kmax)
     for p in ps {
-      ac = ac + p
+      ac.add(pt: p)
     }
     
     XCTAssert(ac.count == kmax)
@@ -54,10 +54,10 @@ class AddCTests: XCTestCase {
     let kmax = 10
     let pcount = 100
     let ps = CentroidSet(n:pcount) as Array<Centroid>
-    var ac1 = AddC(kmax: kmax)
+    let ac1 = AddC(kmax: kmax)
     let ac2 = AddC(kmax: kmax)
     for p in ps {
-      ac1 = ac1 + p
+      ac1.add(pt: p)
     }
     ac2.batch(points: ps)
     var sumCount = 0
@@ -107,15 +107,28 @@ class AddCTests: XCTestCase {
     let ps = PointClusterSet(n: 400, means: means, sd: sd)  as Array<(Double, Double)>
     
     let kmax=6
-    var ac = AddC(kmax: kmax)
+    let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
-    ac += ps[0]
-    ac = ac + ps[0]
+    ac.add(pt: ps[0])
     let centroids = ac.trim(p: 0.2)
     // not coming out true all the time... need to dig deeper.
     // might be my random Gaussian method doesn't match python's close enough
     XCTAssert(centroids.count == means.count)
     
+  }
+  
+  func testRepeatingPoint() {
+    let kmax=4
+    let ac = AddC(kmax: kmax)
+    for i in 0...100 {
+      ac.add(x: 0.3, y: 0.8001)
+    }
+    XCTAssert(ac.trim(p: 0.2).count == 0)
+    ac.add(x: 0.31, y: 7)
+    ac.add(x: 0.41, y: 7)
+    ac.add(x: 0.51, y: 7)
+    ac.add(x: 0.61, y: 7)
+    XCTAssert(ac.centroids.count == 4)
   }
   
   func testLoadQuickly() {
@@ -151,14 +164,14 @@ class AddCTests: XCTestCase {
     }
   }
   
-  func testClusterStupidQuickly() {
-    let kmax = 14
-    let ps = CentroidSet(n: 10000) as Array<Centroid>
-    measure {
-      let ac = AddC(kmax: kmax)
-      ac.batch(points: ps)
-    }
-  }
+//  func testClusterStupidQuickly() {
+//    let kmax = 14
+//    let ps = CentroidSet(n: 10000) as Array<Centroid>
+//    measure {
+//      let ac = AddC(kmax: kmax)
+//      ac.batch(points: ps)
+//    }
+//  }
   
   func testClusterTrimQuickly() {
     let kmax = 10
