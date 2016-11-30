@@ -112,10 +112,22 @@ class AddCTests: XCTestCase {
     ac += ps[0]
     ac = ac + ps[0]
     let centroids = ac.trim(p: 0.2)
-    // not coming out true all the time... need to dig deeper.
-    // might be my random Gaussian method doesn't match python's close enough
     XCTAssert(centroids.count == means.count)
-    
+  }
+  
+  func testRepeatingPoint() {
+    let kmax=4
+    let ac = AddC(kmax: kmax)
+    for i in 0...100 {
+      ac.add(x: 0.3, y: 0.8001)
+      print(i)
+    }
+    XCTAssert(ac.trim(p: 0.2).count == 1)
+    ac.add(x: 0.31, y: 7)
+    ac.add(x: 0.41, y: 7)
+    ac.add(x: 0.51, y: 7)
+    ac.add(x: 0.61, y: 7)
+    XCTAssert(ac.centroids.count == 4)
   }
   
   func testLoadQuickly() {

@@ -119,6 +119,7 @@ public class Centroid : ProtoCentroid, Hashable {
   public var x: Double
   public var y: Double
   public var centroid: (Double,Double)
+  public var id: Double
 
   init(x: Double, y: Double ) {
     self.size = 0.0
@@ -127,7 +128,9 @@ public class Centroid : ProtoCentroid, Hashable {
     self.x = x
     self.y = y
     self.centroid = (x, y)
+    self.id = NSDate().timeIntervalSince1970
   }
+  
   public var hashValue: Int {
     get {
       return unsafeBitCast(self.centroid.0.hashValue << 32 ^ self.centroid.1.hashValue, to: Int.self)
@@ -139,10 +142,9 @@ public class Centroid : ProtoCentroid, Hashable {
 }
 
 public func ==(lhs: Centroid, rhs: Centroid) -> Bool {
-  return lhs.centroid.1 == rhs.centroid.1 && lhs.centroid.0 == rhs.centroid.0
-}
+  return lhs.id == rhs.id }
 public func !=(lhs: Centroid, rhs: Centroid) -> Bool {
-  return !(lhs.centroid.1 == rhs.centroid.1 && lhs.centroid.0 == rhs.centroid.0)
+  return !(lhs.id == rhs.id)
 }
 
 

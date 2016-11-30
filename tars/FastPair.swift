@@ -120,7 +120,12 @@ public class FastPair {
     //    force 'nearest-neighbor' calculation. To do this, supply `itemgetter`
     //    (or a lambda version) as the `key` argument to `min`.
 
-    return self.points.filter { $0 != p }.map { p2 in return (dist: self.dist.euclidean(p1: p, p2: p2), point: p2) }
+    let arr = self.points.filter { $0 != p }.map { p2 in return (dist: self.dist.euclidean(p1: p, p2: p2), point: p2) }
+    if arr.count == 0 && self.points.count > 1 {
+      // the array is full of duplicates
+      return [(0.0, self.points[0])]
+    }
+    return arr
   }
 
   func closest_pair() -> Array<Centroid> {

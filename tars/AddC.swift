@@ -134,11 +134,16 @@ public class AddC {
       // Alternatively, if it was possible to insert the new data point
       // _before_ querying for the closest pair (`step_two`), then we
       // could do it that way...
-
-      let old = self.fastpair.sdist(p: centroid).sorted { ($0.0 ) < ($1.0 ) }[0].1 as Centroid
-
+      let old: Centroid
+      
+      if self.fastpair.count == 1 {
+        old = self.fastpair.points[0]
+      } else {
+        old = self.fastpair.sdist(p: centroid).sorted {
+          ($0.0 ) < ($1.0 )
+        }[0].1 as Centroid
+      }
       let new = self.addCentroids(pt1: old, pt2: centroid)
-
       self.fastpair.update_point(old: old, new: new)
     }
   }
