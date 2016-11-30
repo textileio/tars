@@ -21,47 +21,90 @@ public class FastPair {
     //  the data-structure will be brute-force.
     self.min_points = min_points
   }
-  
-  static func + (lhs: FastPair, rhs: Centroid) -> FastPair {
+
+  public func add (rhs: Centroid) {
     // Add a point and find its nearest neighbor.
     // There is some extra logic here to allow us to gradually build up the
     // FastPair data-structure until we reach `min_points`. Once `min_points`
     // has been reached, we initialize the data-structure and start to take
     // advantage of the FastPair efficiencies.
     //
-    lhs.points.append(rhs)
-    if lhs.initialized {
-      _ = lhs.find_neighbor(p: rhs)
-    } else if (lhs.points.count >= lhs.min_points) {
-      lhs.build()
+    self.points.append(rhs)
+    if self.initialized {
+      let neigh = self.find_neighbor(p: rhs)
+      self.neighbors[rhs.getHash] = neigh
+    } else if (self.points.count >= self.min_points) {
+      self.build()
     }
-
-    return lhs
   }
-
-  static func += ( lhs: inout FastPair, rhs: Centroid) -> FastPair { return lhs + rhs }
-
-  static func - (lhs: FastPair, rhs: Centroid) -> FastPair {
+  
+  public func subtract (rhs: Centroid) {
     // Remove a point and update neighbors.//
-    for (idx, objectToCompare) in lhs.points.enumerated() {
+//    if let i = self.points.index(of: rhs) {
+//      self.points.remove(at: i)
+//      print("REMOVED", i)
+//    }
+    
+    for (idx, objectToCompare) in self.points.enumerated() {
       if rhs.id == objectToCompare.id {
-        lhs.points.remove(at: idx)
+        self.points.remove(at: idx)
+        break
       }
     }
-
-    if lhs.initialized {
+    
+    if self.initialized {
       // We must update neighbors of points for (which `p` had been nearest.
-      for q in lhs.points {
-        if lhs.neighbors[q.getHash]?.neigh == rhs {
-          _ = lhs.find_neighbor(p: q)
+      for q in self.points {
+        if self.neighbors[q.getHash]?.neigh.id == rhs.id {
+          let neigh = self.find_neighbor(p: q)
+          self.neighbors[q.getHash] = neigh
         }
       }
     }
-    return lhs
   }
+  
+//  static func + (lhs: FastPair, rhs: Centroid) -> FastPair {
+//    // Add a point and find its nearest neighbor.
+//    // There is some extra logic here to allow us to gradually build up the
+//    // FastPair data-structure until we reach `min_points`. Once `min_points`
+//    // has been reached, we initialize the data-structure and start to take
+//    // advantage of the FastPair efficiencies.
+//    //
+//    lhs.points.append(rhs)
+//    if lhs.initialized {
+//      let neigh = lhs.find_neighbor(p: rhs)
+//      lhs.neighbors[rhs.getHash] = neigh
+//    } else if (lhs.points.count >= lhs.min_points) {
+//      lhs.build()
+//    }
+//
+//    return lhs
+//  }
+
+//  static func += ( lhs: inout FastPair, rhs: Centroid) -> FastPair { return lhs + rhs }
+
+//  static func - (lhs: FastPair, rhs: Centroid) -> FastPair {
+//    // Remove a point and update neighbors.//
+//    for (idx, objectToCompare) in lhs.points.enumerated() {
+//      if rhs == objectToCompare {
+//        lhs.points.remove(at: idx)
+//      }
+//    }
+//
+//    if lhs.initialized {
+//      // We must update neighbors of points for (which `p` had been nearest.
+//      for q in lhs.points {
+//        if lhs.neighbors[q.getHash]?.neigh == rhs {
+//          let neigh = lhs.find_neighbor(p: q)
+//          lhs.neighbors[q.getHash] = neigh
+//        }
+//      }
+//    }
+//    return lhs
+//  }
 
 
-  static func -= ( lhs: inout FastPair, rhs: Centroid) -> FastPair { return lhs - rhs }
+//  static func -= ( lhs: inout FastPair, rhs: Centroid) -> FastPair { return lhs - rhs }
 
   public var count: Int {
     return self.points.count
@@ -118,12 +161,17 @@ public class FastPair {
     //    neighbor point. The `min` of this iterator is essentially a brute-
     //    force 'nearest-neighbor' calculation. To do this, supply `itemgetter`
     //    (or a lambda version) as the `key` argument to `min`.
-
+//    return self.points.filter { $0 != p }.map { p2 in return (dist: self.dist.euclidean(p1: p, p2: p2), point: p2) }
+    
     let arr = self.points.filter { $0 != p }.map { p2 in return (dist: self.dist.euclidean(p1: p, p2: p2), point: p2) }
     if arr.count == 0 && self.points.count > 1 {
       // the array is full of duplicates
-      return [(0.0, self.points[0])]
-    }
+      if self.points[0].id != p.id {
+        return [(0.0, self.points[0])]
+      } else {
+        return [(0.0, self.points[1])]
+      }
+    } 
     return arr
   }
 
@@ -180,15 +228,16 @@ public class FastPair {
       self.neighbors[new.getHash] = neigh
 
       for q in self.points {
-        if q != new {
+        if q.id != new.id {
           let d = self.dist.euclidean(p1: new, p2: q)
           if d < (self.neighbors[new.getHash]?.dist)! {
             let newNeigh: Neighbor = Neighbor(orig: new, neigh: q, dist: d)
             self.neighbors[new.getHash] = newNeigh
           }
-          if self.neighbors[q.getHash]?.neigh == old {
+          if self.neighbors[q.getHash]?.neigh.id == old.id {
             if d > (self.neighbors[q.getHash]?.dist)! {
-              _ = self.find_neighbor(p: q)
+              let neigh = self.find_neighbor(p: q)
+              self.neighbors[q.getHash] = neigh
             } else {
               self.neighbors[q.getHash]?.neigh = new
               self.neighbors[q.getHash]?.dist = d
@@ -201,14 +250,11 @@ public class FastPair {
 
 
 
-  func find_neighbor(p: Centroid, append: Bool = true) -> Neighbor {
+  func find_neighbor(p: Centroid) -> Neighbor {
     // Find and update nearest neighbor of a given point.//
     // If no neighbors available, set flag for (`_update_point` to find
     if self.count < 2 {
       let neigh: Neighbor = Neighbor(orig: p, neigh: p)
-      if (append) {
-        self.neighbors[p.getHash] = neigh
-      }
       return neigh
     } else {
       // Find first point unequal to `p` itself
@@ -222,15 +268,12 @@ public class FastPair {
       var neigh: Neighbor = Neighbor(orig: p, neigh: new_neigh, dist: self.dist.euclidean(p1: p, p2: new_neigh))
       // Now test whether each other point is closer
       for q in self.points[first_nbr+1..<self.points.endIndex] {
-        if p != q {
+        if p.id != q.id {
           let d = self.dist.euclidean(p1: p, p2: q)
           if d < neigh.dist {
             neigh = Neighbor(orig: p, neigh: q, dist: d)
           }
         }
-      }
-      if (append) {
-        self.neighbors[p.getHash] = neigh
       }
       return neigh
     }

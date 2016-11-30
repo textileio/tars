@@ -54,23 +54,23 @@ class FastPairTests: XCTestCase {
   }
   
   func testAdd() {
-    var fp = FastPair(min_points: 3)
+    let fp = FastPair(min_points: 3)
     let point1 = Centroid(x: Double(10.0), y: Double(10.0))
     let point2 = Centroid(x: Double(11.0), y: Double(11.0))
-    let point3 = Centroid(x: Double(12.0), y: Double(12.0))
-    fp = fp + point1
+
+    fp.add(rhs: point1)
     XCTAssert(fp.count == 1)
-    fp = fp + point2
+
+    fp.add(rhs: point2)
     XCTAssert(fp.count == 2)
-    fp = fp + point3
   }
   
   func testSubtract() {
-    var fp = FastPair(min_points: 3)
+    let fp = FastPair(min_points: 3)
     let ps = CentroidSet() as Array<Centroid>
     fp.build(pts: ps)
     
-    fp = fp - ps[0]
+    fp.subtract(rhs: ps[0])
     
     print(fp.points.count)
     print(ps.count)
@@ -103,7 +103,7 @@ class FastPairTests: XCTestCase {
     fp.build(pts: ps)
     let set = CentroidSet(n: 1) as Array<Centroid>
     let rando = set[0]
-    let neigh = fp.find_neighbor(p: rando, append: false)  // Abusing find_neighbor!
+    let neigh = fp.find_neighbor(p: rando)  // Abusing find_neighbor!
     let dist = fp.dist.euclidean(p1: rando, p2: neigh.neigh)
     XCTAssert(abs(dist - neigh.dist) < 1e-8)
     XCTAssert(fp.count == ps.count)  // Make sure we didn't add a point...
@@ -114,7 +114,7 @@ class FastPairTests: XCTestCase {
   
   func test_cluster() {
     var ps = CentroidSet() as Array<Centroid>
-    var fp = FastPair()
+    let fp = FastPair()
     fp.build(pts: ps)
     
     for _ in 0...fp.count-2 {
@@ -122,9 +122,9 @@ class FastPairTests: XCTestCase {
       let abDist = fp.dist.euclidean(p1: ab[0], p2: ab[1])
       
       let c = interact(u: ab[0], v: ab[1])
-      fp = fp - ab[1]  // Drop b
-      fp = fp - ab[0]
-      fp = fp + c
+      fp.subtract(rhs: ab[1])
+      fp.subtract(rhs: ab[0])
+      fp.add(rhs: c)
       
       let ef = fp.combinations(array: ps, k: 2).sorted { (fp.dist.euclidean(p1: $0[0], p2: $0[1]) ) < ( fp.dist.euclidean(p1: $1[0], p2: $1[1]) ) }[0]
       let efDist = fp.dist.euclidean(p1: ef[0], p2: ef[1])
@@ -189,14 +189,14 @@ class FastPairTests: XCTestCase {
   func test_merge_closest() {
     // This needs to be 'fleshed' out more... lots of things to test here
     let ps = CentroidSet() as Array<Centroid>
-    var fp = FastPair()
+    let fp = FastPair()
     fp.build(pts: ps)
     
     var n = ps.count
     while n >= 2 {
       let ab = fp.closest_pair()
       let new = interact(u: ab[0], v: ab[1])
-      fp = fp - ab[1]  // Drop b
+      fp.subtract(rhs: ab[1])
       fp.update_point(old: ab[0], new: new)
       n = n - 1
     }
