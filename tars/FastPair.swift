@@ -21,8 +21,7 @@ public class FastPair {
     //  the data-structure will be brute-force.
     self.min_points = min_points
   }
-
-
+  
   static func + (lhs: FastPair, rhs: Centroid) -> FastPair {
     // Add a point and find its nearest neighbor.
     // There is some extra logic here to allow us to gradually build up the
@@ -45,7 +44,7 @@ public class FastPair {
   static func - (lhs: FastPair, rhs: Centroid) -> FastPair {
     // Remove a point and update neighbors.//
     for (idx, objectToCompare) in lhs.points.enumerated() {
-      if rhs == objectToCompare {
+      if rhs.id == objectToCompare.id {
         lhs.points.remove(at: idx)
       }
     }

@@ -52,9 +52,11 @@ public class AddC {
   public func mergeCentroids(pt1: Centroid, pt2: Centroid) -> Centroid {
     let x = ((pt1.x * pt1.size) + (pt2.x * pt2.size)) / (pt1.size + pt2.size)
     let y = ((pt1.y * pt1.size) + (pt2.y * pt2.size)) / (pt1.size + pt2.size)
+    let id = min(pt1.id, pt2.id)
     let pt = Centroid(x: x, y: y)
     pt.size = pt1.size + pt2.size
     pt.count = pt1.count + pt2.count
+    pt.id = id // the oldest ids will evolve in the system
     return pt
   }
 
@@ -67,27 +69,6 @@ public class AddC {
     pt.count = pt1.count + 1
     return pt
   }
-
-  func add(pt: Centroid) {
-    self.step_one(centroid: pt)
-    self.step_two()
-    self.step_three(centroid: pt)
-    self.npoints += 1
-  }
-
-  public static func + (lhs: AddC, rhs: Centroid) -> AddC {
-    lhs.add(pt: rhs)
-    return lhs
-  }
-  public static func += ( lhs: inout AddC, rhs: Centroid) -> AddC { return lhs + rhs }
-
-  
-  public func batch (points: Array<Centroid>) {
-    // No checks, no nothing... just batch processing, pure and simple
-    for point in points {
-      self.add(pt: point)
-    }
-  }
   
   public func add(x: Double, y: Double) {
     self.add(pt: Centroid(x: x, y: y))
@@ -97,12 +78,19 @@ public class AddC {
     self.add(pt: Centroid(x: pt.0, y: pt.1))
   }
   
-  public static func + (lhs: AddC, rhs: (Double,Double)) -> AddC {
-    lhs.add(pt: Centroid(x: rhs.0, y: rhs.1))
-    return lhs
+  public func add(pt: Centroid) {
+    self.step_one(centroid: pt)
+    self.step_two()
+    self.step_three(centroid: pt)
+    self.npoints += 1
   }
-  public static func += ( lhs: inout AddC, rhs: (Double,Double)) -> AddC { return lhs + rhs }
-  
+
+  public func batch (points: Array<Centroid>) {
+    // No checks, no nothing... just batch processing, pure and simple
+    for point in points {
+      self.add(pt: point)
+    }
+  }
   public func batch (points: Array<(Double,Double)>) {
     // No checks, no nothing... just batch processing, pure and simple
     for point in points {

@@ -32,9 +32,9 @@ class AddCTests: XCTestCase {
   func testAdd() {
     let kmax = 10
     let ps = CentroidSet() as Array<Centroid>
-    var ac = AddC(kmax: kmax)
+    let ac = AddC(kmax: kmax)
     for p in ps {
-      ac = ac + p
+      ac.add(pt: p)
     }
     
     XCTAssert(ac.count == kmax)
@@ -54,10 +54,10 @@ class AddCTests: XCTestCase {
     let kmax = 10
     let pcount = 100
     let ps = CentroidSet(n:pcount) as Array<Centroid>
-    var ac1 = AddC(kmax: kmax)
+    let ac1 = AddC(kmax: kmax)
     let ac2 = AddC(kmax: kmax)
     for p in ps {
-      ac1 = ac1 + p
+      ac1.add(pt: p)
     }
     ac2.batch(points: ps)
     var sumCount = 0
@@ -107,10 +107,10 @@ class AddCTests: XCTestCase {
     let ps = PointClusterSet(n: 400, means: means, sd: sd)  as Array<(Double, Double)>
     
     let kmax=6
-    var ac = AddC(kmax: kmax)
+    let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
-    ac += ps[0]
-    ac = ac + ps[0]
+    ac.add(pt: ps[0])
+    ac.add(pt: ps[0])
     let centroids = ac.trim(p: 0.2)
     XCTAssert(centroids.count == means.count)
   }
