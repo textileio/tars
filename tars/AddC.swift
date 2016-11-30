@@ -136,7 +136,7 @@ public class AddC {
     }
   }
 
-  func trim(p:Double = 0.01) -> Array<Centroid> {
+  public func trim(p:Double = 0.01) -> Array<Centroid> {
     // Return only clusters over threshold.//
     let sub = self.fastpair.points.filter { $0.size > 0.0 }.map { s in s.size }
     let t = sub.reduce(0, +) / Double(sub.count) * p
