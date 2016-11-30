@@ -98,9 +98,10 @@ class AddCTests: XCTestCase {
     let kmax=6
     let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
-    let centroids = ac.trim(p: 0.2)
+    let centroids = ac.trim(p: 0.8)
     // not coming out true all the time... need to dig deeper. 
     // might be my random Gaussian method doesn't match python's close enough
+    print(centroids.count , means.count)
     XCTAssert(centroids.count == means.count)
     
   }

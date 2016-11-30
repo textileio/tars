@@ -144,8 +144,7 @@ class FastPairTests: XCTestCase {
         }
       }
       ps.append(g)
-      
-      XCTAssert( (ab[0] == ef[0] || ab[1] == ef[0]) && (ab[0] == ef[1] || ab[1] == ef[1]) )
+      XCTAssert( (ab[0].x == ef[0].x || ab[1].x == ef[0].x) && (ab[0].x == ef[1].x || ab[1].x == ef[1].x) )
     }
   }
   

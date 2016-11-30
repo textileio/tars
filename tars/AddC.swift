@@ -66,7 +66,7 @@ public class AddC {
   }
 
   public func addCentroids(pt1: Centroid, pt2: Centroid) -> Centroid {
-//    let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
+    let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
     let x = pt1.x + (pt2.x - pt1.x) / Double(pt1.count+1)
     let y = pt1.y + (pt2.y - pt1.y) / Double(pt1.count+1)
 //    let id = min(pt1.id, pt2.id)
@@ -74,7 +74,7 @@ public class AddC {
     pt.size = pt1.size
     pt.count = pt1.count
 //    pt.id = pt1.id
-//    pt1.size = size
+    pt.size = size
 //    pt1.x = x
 //    pt1.y = y
 //    pt.id = id // the oldest ids will evolve in the system
