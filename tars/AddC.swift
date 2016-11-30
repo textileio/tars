@@ -89,7 +89,7 @@ public class AddC {
     }
   }
   
-  func add(pt: (Double,Double)) {
+  public func add(pt: (Double,Double)) {
     self.add(pt: Centroid(x: pt.0, y: pt.1))
   }
   
