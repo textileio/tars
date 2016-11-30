@@ -99,7 +99,22 @@ class AddCTests: XCTestCase {
     // might be my random Gaussian method doesn't match python's close enough
     XCTAssert(centroids.count == means.count)
     
-    }
+  }
+  
+  func testPointCluster() {
+    let means: Array<(Float, Float)> = [(0.6, 0.5), (0.3, 0.8), (0.2, 0.4)]
+    let sd: Float = 0.03
+    let ps = PointClusterSet(n: 400, means: means, sd: sd)  as Array<(Double, Double)>
+    
+    let kmax=6
+    let ac = AddC(kmax: kmax)
+    ac.batch(points: ps)
+    let centroids = ac.trim(p: 0.2)
+    // not coming out true all the time... need to dig deeper.
+    // might be my random Gaussian method doesn't match python's close enough
+    XCTAssert(centroids.count == means.count)
+    
+  }
   
   func testLoadQuickly() {
     measure {

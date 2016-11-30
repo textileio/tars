@@ -81,11 +81,25 @@ public class AddC {
   }
   static func += ( lhs: inout AddC, rhs: Centroid) -> AddC { return lhs + rhs }
 
-
+  
   func batch (points: Array<Centroid>) {
     // No checks, no nothing... just batch processing, pure and simple
     for point in points {
       self.add(pt: point)
+    }
+  }
+  
+  
+  static func + (lhs: AddC, rhs: (Double,Double)) -> AddC {
+    lhs.add(pt: Centroid(x: rhs.0, y: rhs.1))
+    return lhs
+  }
+  static func += ( lhs: inout AddC, rhs: (Double,Double)) -> AddC { return lhs + rhs }
+  
+  func batch (points: Array<(Double,Double)>) {
+    // No checks, no nothing... just batch processing, pure and simple
+    for point in points {
+      self.add(pt: Centroid(x: point.0, y: point.1))
     }
   }
 

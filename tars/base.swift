@@ -71,6 +71,23 @@ public func ClusterSet(n: Int = 100, means: Array<(Float, Float)>, sd: Float = 0
   return result
 }
 
+public func PointClusterSet(n: Int = 100, means: Array<(Float, Float)>, sd: Float = 0.05)  -> Array<(Double,Double)> {
+  // used for creating random point sets
+  var result: Array<(Double,Double)> = []
+  for mean in means {
+    for _ in 1...n {
+      let x = Float(nextGaussian()) * sd + mean.0
+      let y = Float(nextGaussian()) * sd + mean.1
+      result.append((Double(x), Double(y)))
+    }
+    for _ in 1...(n/4) {
+      result.append((Double(arc4random_uniform(UInt32(1000)))/1000.0, Double(arc4random_uniform(UInt32(1000)))/1000.0))
+    }
+  }
+  return result
+}
+
+
 func interact(u: Centroid, v: Centroid) -> Centroid {
   return Centroid(
     x: (u.x + v.x) / 2.0,
