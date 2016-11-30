@@ -4,7 +4,6 @@
 //
 
 import Foundation
-import CoreGraphics
 import ObjectiveC
 
 
@@ -60,7 +59,7 @@ public class AddC {
   }
 
   public func addCentroids(pt1: Centroid, pt2: Centroid) -> Centroid {
-    let size = pt1.size + CGFloat(Kernel().gaussian(pt1: pt1, pt2: pt2))
+    let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
     let x = pt1.x + (pt2.x - pt1.x) / size
     let y = pt1.y + (pt2.y - pt1.y) / size
     let pt = Centroid(x: x, y: y)
@@ -123,10 +122,10 @@ public class AddC {
     }
   }
 
-  func trim(p:CGFloat = 0.01) -> Array<Centroid> {
+  func trim(p:Double = 0.01) -> Array<Centroid> {
     // Return only clusters over threshold.//
     let sub = self.fastpair.points.filter { $0.size > 0.0 }.map { s in s.size }
-    let t = sub.reduce(0, +) / CGFloat(sub.count) * p
+    let t = sub.reduce(0, +) / Double(sub.count) * p
     return self.fastpair.points.filter { $0.size > t }
   }
 

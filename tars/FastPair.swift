@@ -4,7 +4,6 @@
 //
 
 import Foundation
-import CoreGraphics
 
 public class FastPair {
 
@@ -87,7 +86,7 @@ public class FastPair {
     for i in 0...np-1 {
       // Find neighbor to p[0] to start
       var nbr = i + 1
-      var nbd = CGFloat(FLT_MAX)
+      var nbd = Double(FLT_MAX)
 
       for j in i+1...np {
         let d = self.dist.euclidean(p1: self.points[i], p2: self.points[j])
@@ -106,13 +105,13 @@ public class FastPair {
     }
     // No more neighbors, terminate conga line.
     // Last person on the line has no
-    let neigh: Neighbor = Neighbor(orig: self.points[np], neigh: self.points[np], dist: CGFloat(FLT_MAX))
+    let neigh: Neighbor = Neighbor(orig: self.points[np], neigh: self.points[np], dist: Double(FLT_MAX))
     self.neighbors[self.points[np].getHash] = neigh
 
     self.initialized = true
   }
 
-  func sdist(p: Centroid) -> [(CGFloat, Centroid)] {
+  func sdist(p: Centroid) -> [(Double, Centroid)] {
     // Compute distances from input to all other points in data-structure.
     //    This returns an iterator over all other points and their distance
     //    from the input point `p`. The resulting iterator returns tuples with
@@ -135,7 +134,7 @@ public class FastPair {
         return self.closest_pair_brute_force()
     }
     var a = self.points[0]  // Start with first point
-    var d = CGFloat(FLT_MAX)
+    var d = Double(FLT_MAX)
     if let dd = self.neighbors[a.getHash]?.dist {
       d = dd
     }
@@ -251,7 +250,7 @@ public class FastPair {
   }
 
   public func minimumDistance(array: Array<Array<Centroid>>) -> Array<Centroid> {
-    var d: CGFloat = CGFloat(FLT_MAX)
+    var d: Double = Double(FLT_MAX)
     var p: Array<Centroid> = []
     for points in array {
       let new = self.dist.euclidean(p1: points[0], p2: points[1])

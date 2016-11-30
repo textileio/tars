@@ -4,7 +4,6 @@
 //
 
 import Foundation
-import CoreGraphics
 
 class Kernel {
   let dist = Distance()
@@ -14,9 +13,9 @@ class Kernel {
 }
 
 public class Distance {
-  public func euclidean (p1: Centroid, p2: Centroid) -> CGFloat {
-    let xDist: CGFloat = (p2.x - p1.x)
-    let yDist: CGFloat = (p2.y - p1.y)
+  public func euclidean (p1: Centroid, p2: Centroid) -> Double {
+    let xDist: Double = (p2.x - p1.x)
+    let yDist: Double = (p2.y - p1.y)
     return sqrt((xDist * xDist) + (yDist * yDist))
   }
 }
@@ -25,8 +24,8 @@ public func CentroidSet(n: Int = 50, d: Int = 2)  -> Array<Centroid> {
   // used for creating random point sets
   var result: Array<Centroid> = []
   for _ in 1...n {
-    let rand_x = CGFloat(arc4random_uniform(UInt32(1000)))/1000.0
-    let rand_y = CGFloat(arc4random_uniform(UInt32(1000)))/1000.0
+    let rand_x = Double(arc4random_uniform(UInt32(1000)))/1000.0
+    let rand_y = Double(arc4random_uniform(UInt32(1000)))/1000.0
     result.append(Centroid(x: rand_x, y: rand_y))
   }
   return result
@@ -63,10 +62,10 @@ public func ClusterSet(n: Int = 100, means: Array<(Float, Float)>, sd: Float = 0
     for _ in 1...n {
       let x = Float(nextGaussian()) * sd + mean.0
       let y = Float(nextGaussian()) * sd + mean.1
-      result.append(Centroid(x: CGFloat(x), y: CGFloat(y)))
+      result.append(Centroid(x: Double(x), y: Double(y)))
     }
     for _ in 1...(n/4) {
-      result.append(Centroid(x: CGFloat(arc4random_uniform(UInt32(1000)))/1000.0, y: CGFloat(arc4random_uniform(UInt32(1000)))/1000.0))
+      result.append(Centroid(x: Double(arc4random_uniform(UInt32(1000)))/1000.0, y: Double(arc4random_uniform(UInt32(1000)))/1000.0))
     }
   }
   return result
@@ -81,9 +80,9 @@ func interact(u: Centroid, v: Centroid) -> Centroid {
 
 class Neighbor {
   var neigh: Centroid
-  var dist: CGFloat
+  var dist: Double
   var orig: Centroid
-  init (orig: Centroid, neigh: Centroid, dist: CGFloat = CGFloat(FLT_MAX)) {
+  init (orig: Centroid, neigh: Centroid, dist: Double = Double(FLT_MAX)) {
     self.neigh = neigh
     self.dist = dist
     self.orig = orig
@@ -92,41 +91,41 @@ class Neighbor {
 
 public protocol ProtoCentroid {
   var count: Int {get set}
-  var size: CGFloat {get set}
-  var x: CGFloat {get set}
-  var y: CGFloat {get set}
+  var size: Double {get set}
+  var x: Double {get set}
+  var y: Double {get set}
 }
 
 public class Centroid : ProtoCentroid, Hashable {
   public var count: Int
-  public var size: CGFloat
-  public var x: CGFloat
-  public var y: CGFloat
-  public var centroid: CGPoint
+  public var size: Double
+  public var x: Double
+  public var y: Double
+  public var centroid: (Double,Double)
 
-  init(x: CGFloat, y: CGFloat ) {
+  init(x: Double, y: Double ) {
     self.size = 0.0
     // not sure where the extra count number is coming from. e.g 50 points creates a sum total of 99 count after clustering. I think removing 1 here each time works. Now 50 creates 49...
     self.count = 0
     self.x = x
     self.y = y
-    self.centroid = CGPoint(x: x, y: y)
+    self.centroid = (x, y)
   }
   public var hashValue: Int {
     get {
-      return unsafeBitCast(self.centroid.x.hashValue << 32 ^ self.centroid.y.hashValue, to: Int.self)
+      return unsafeBitCast(self.centroid.0.hashValue << 32 ^ self.centroid.1.hashValue, to: Int.self)
     }
   }
   public var getHash: Int {
-    return unsafeBitCast(self.centroid.x.hashValue << 32 ^ self.centroid.y.hashValue, to: Int.self)
+    return unsafeBitCast(self.centroid.0.hashValue << 32 ^ self.centroid.1.hashValue, to: Int.self)
   }
 }
 
 public func ==(lhs: Centroid, rhs: Centroid) -> Bool {
-  return lhs.centroid.equalTo(rhs.centroid)
+  return lhs.centroid.1 == rhs.centroid.1 && lhs.centroid.0 == rhs.centroid.0
 }
 public func !=(lhs: Centroid, rhs: Centroid) -> Bool {
-  return !lhs.centroid.equalTo(rhs.centroid)
+  return !(lhs.centroid.1 == rhs.centroid.1 && lhs.centroid.0 == rhs.centroid.0)
 }
 
 

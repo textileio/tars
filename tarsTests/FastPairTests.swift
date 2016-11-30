@@ -7,7 +7,6 @@
 //
 
 import XCTest
-import CoreGraphics
 @testable import tars
 
 
@@ -30,8 +29,8 @@ class FastPairTests: XCTestCase {
   
   func testDistance() {
     let dist = Distance()
-    let point1 = Centroid(x: CGFloat(10.0), y: CGFloat(10.0))
-    let point2 = Centroid(x: CGFloat(11.0), y: CGFloat(11.0))
+    let point1 = Centroid(x: Double(10.0), y: Double(10.0))
+    let point2 = Centroid(x: Double(11.0), y: Double(11.0))
     let distance = dist.euclidean(p1: point1, p2: point2)
     print(String(format: "%.8f", distance))
     XCTAssert(String(format: "%.8f", distance) == "1.41421356")
@@ -56,9 +55,9 @@ class FastPairTests: XCTestCase {
   
   func testAdd() {
     var fp = FastPair(min_points: 3)
-    let point1 = Centroid(x: CGFloat(10.0), y: CGFloat(10.0))
-    let point2 = Centroid(x: CGFloat(11.0), y: CGFloat(11.0))
-    let point3 = Centroid(x: CGFloat(12.0), y: CGFloat(12.0))
+    let point1 = Centroid(x: Double(10.0), y: Double(10.0))
+    let point2 = Centroid(x: Double(11.0), y: Double(11.0))
+    let point3 = Centroid(x: Double(12.0), y: Double(12.0))
     fp = fp + point1
     XCTAssert(fp.count == 1)
     fp = fp + point2
