@@ -107,8 +107,9 @@ class AddCTests: XCTestCase {
     let ps = PointClusterSet(n: 400, means: means, sd: sd)  as Array<(Double, Double)>
     
     let kmax=6
-    let ac = AddC(kmax: kmax)
+    var ac = AddC(kmax: kmax)
     ac.batch(points: ps)
+    ac += ps[0]
     let centroids = ac.trim(p: 0.2)
     // not coming out true all the time... need to dig deeper.
     // might be my random Gaussian method doesn't match python's close enough
