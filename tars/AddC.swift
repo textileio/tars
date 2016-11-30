@@ -64,9 +64,11 @@ public class AddC {
     let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
     let x = pt1.x + (pt2.x - pt1.x) / size
     let y = pt1.y + (pt2.y - pt1.y) / size
+    let id = min(pt1.id, pt2.id)
     let pt = Centroid(x: x, y: y)
     pt.size = size
     pt.count = pt1.count + 1
+    pt.id = id // the oldest ids will evolve in the system
     return pt
   }
   
