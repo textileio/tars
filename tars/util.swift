@@ -12,9 +12,10 @@ public func FakeRandomPointArray(n: Int = 50, d: Int = 2)  -> Array<(Double, Dou
   // used for creating random point sets
   var result = [(Double, Double)]()
   for _ in 1...n {
-    let rand_x = Double(arc4random_uniform(UInt32(1000)))/1000.0
-    let rand_y = Double(arc4random_uniform(UInt32(1000)))/1000.0
-    result.append((rand_x, rand_y))
+    result.append((
+      Double(arc4random()) / Double(UINT32_MAX),
+      Double(arc4random()) / Double(UINT32_MAX))
+    )
   }
   return result
 }
@@ -28,8 +29,11 @@ public func FakeClusterPointArray(n: Int = 100, means: Array<(Double, Double)>, 
       let y = Double(nextGaussian()) * sd + mean.1
       result.append((x, y))
     }
-    for _ in 1...(n/4) {
-      result.append((Double(arc4random_uniform(UInt32(1000)))/1000.0, Double(arc4random_uniform(UInt32(1000)))/1000.0))
+    for _ in 1...(n/2) {
+      result.append((
+        Double(arc4random()) / Double(UINT32_MAX),
+        Double(arc4random()) / Double(UINT32_MAX))
+      )
     }
   }
   return result

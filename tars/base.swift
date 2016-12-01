@@ -13,7 +13,7 @@ public protocol ProtoCentroid {
 
 public class Cluster: Object, Mappable, ProtoCentroid {
   public var id: String = UUID().uuidString
-  public var count: Int = 1
+  public var count: Int = 0
   public var size: Double = 0.0
   public var x: Double = 0.0
   public var y: Double = 0.0

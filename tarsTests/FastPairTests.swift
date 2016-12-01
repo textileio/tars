@@ -24,6 +24,7 @@ class FastPairTests: XCTestCase {
   
   func testPointSet() {
     let points = FakeRandomPointArray(n: 10)
+    print(points.count)
     XCTAssert(points.count == 10)
   }
   
@@ -74,6 +75,22 @@ class FastPairTests: XCTestCase {
     print(fp.points.count)
     print(ps.count)
     XCTAssert(fp.points.count == ps.count - 1)
+  }
+  
+  func testClosestPair() {
+    let fp = FastPair(min_points: 3)
+    fp.add(rhs: Cluster(x: Double(0.0), y: Double(0.0)))
+    fp.add(rhs: Cluster(x: Double(0.9), y: Double(0.8)))
+    fp.add(rhs: Cluster(x: Double(0.5), y: Double(0.5)))
+    fp.add(rhs: Cluster(x: Double(0.45), y: Double(0.5)))
+    fp.add(rhs: Cluster(x: Double(0.1), y: Double(0.9)))
+    fp.add(rhs: Cluster(x: Double(0.9), y: Double(0.1)))
+    let cp = fp.closest_pair()
+    let bf = fp.closest_pair_brute_force()
+    XCTAssert(bf[0] == cp[1])
+    XCTAssert(bf[1] == cp[0])
+    XCTAssert(bf[1].x == 0.45)
+    XCTAssert(bf[0].x == 0.5)
   }
   
   func testCallAndClosestPair() {
@@ -165,7 +182,7 @@ class FastPairTests: XCTestCase {
     XCTAssert(fp.count == ps.count)
     
     let sd = fp.sdist(p: new).sorted { ($0.0 ) < ($1.0 ) }
-    if let neigh = fp.neighbors[new.hashValue] {
+    if let neigh = fp.neighbors[new.id] {
       XCTAssert(sd[0].1 == neigh.neigh)
     } else {
       XCTAssert(false)

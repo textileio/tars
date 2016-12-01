@@ -11,7 +11,7 @@ public class FastPair {
   var min_points: Int
   var initialized: Bool = false
   //var neighbors = [Cluster: String]()
-  var neighbors = Dictionary<Int, Neighbor>()
+  var neighbors = Dictionary<String, Neighbor>()
 
   public init(min_points: Int = 10) {
     // min_points
@@ -31,18 +31,13 @@ public class FastPair {
     self.points.append(rhs)
     if self.initialized {
       let neigh = self.find_neighbor(p: rhs)
-      self.neighbors[rhs.hashValue] = neigh
+      self.neighbors[rhs.id] = neigh
     } else if (self.points.count >= self.min_points) {
       self.build()
     }
   }
   
   public func subtract (rhs: Cluster) {
-    // Remove a point and update neighbors.//
-//    if let i = self.points.index(of: rhs) {
-//      self.points.remove(at: i)
-//      print("REMOVED", i)
-//    }
     
     for (idx, objectToCompare) in self.points.enumerated() {
       if rhs.id == objectToCompare.id {
@@ -54,57 +49,14 @@ public class FastPair {
     if self.initialized {
       // We must update neighbors of points for (which `p` had been nearest.
       for q in self.points {
-        if self.neighbors[q.hashValue]?.neigh.id == rhs.id {
+        if self.neighbors[q.id]?.neigh.id == rhs.id {
           let neigh = self.find_neighbor(p: q)
-          self.neighbors[q.hashValue] = neigh
+          self.neighbors[q.id] = neigh
         }
       }
     }
   }
   
-//  static func + (lhs: FastPair, rhs: Cluster) -> FastPair {
-//    // Add a point and find its nearest neighbor.
-//    // There is some extra logic here to allow us to gradually build up the
-//    // FastPair data-structure until we reach `min_points`. Once `min_points`
-//    // has been reached, we initialize the data-structure and start to take
-//    // advantage of the FastPair efficiencies.
-//    //
-//    lhs.points.append(rhs)
-//    if lhs.initialized {
-//      let neigh = lhs.find_neighbor(p: rhs)
-//      lhs.neighbors[rhs.hashValue] = neigh
-//    } else if (lhs.points.count >= lhs.min_points) {
-//      lhs.build()
-//    }
-//
-//    return lhs
-//  }
-
-//  static func += ( lhs: inout FastPair, rhs: Cluster) -> FastPair { return lhs + rhs }
-
-//  static func - (lhs: FastPair, rhs: Cluster) -> FastPair {
-//    // Remove a point and update neighbors.//
-//    for (idx, objectToCompare) in lhs.points.enumerated() {
-//      if rhs == objectToCompare {
-//        lhs.points.remove(at: idx)
-//      }
-//    }
-//
-//    if lhs.initialized {
-//      // We must update neighbors of points for (which `p` had been nearest.
-//      for q in lhs.points {
-//        if lhs.neighbors[q.hashValue]?.neigh == rhs {
-//          let neigh = lhs.find_neighbor(p: q)
-//          lhs.neighbors[q.hashValue] = neigh
-//        }
-//      }
-//    }
-//    return lhs
-//  }
-
-
-//  static func -= ( lhs: inout FastPair, rhs: Cluster) -> FastPair { return lhs - rhs }
-
   public var count: Int {
     return self.points.count
   }
@@ -153,15 +105,15 @@ public class FastPair {
 
       // Add that edge, move nbr to points[i+1]
       let neigh: Neighbor = Neighbor(neigh: self.points[nbr], dist: nbd)
-      self.neighbors[self.points[i].hashValue] = neigh
+      self.neighbors[self.points[i].id] = neigh
       self.points[nbr] = self.points[i + 1]
-      self.points[i + 1] = (self.neighbors[self.points[i].hashValue]?.neigh)!
+      self.points[i + 1] = (self.neighbors[self.points[i].id]?.neigh)!
 
     }
     // No more neighbors, terminate conga line.
     // Last person on the line has no
     let neigh: Neighbor = Neighbor(neigh: self.points[np], dist: Double(FLT_MAX))
-    self.neighbors[self.points[np].hashValue] = neigh
+    self.neighbors[self.points[np].id] = neigh
 
     self.initialized = true
   }
@@ -200,18 +152,18 @@ public class FastPair {
     }
     var a = self.points[0]  // Start with first point
     var d = Double(FLT_MAX)
-    if let dd = self.neighbors[a.hashValue]?.dist {
+    if let dd = self.neighbors[a.id]?.dist {
       d = dd
     }
     for p in self.points {
-      if let g = self.neighbors[p.hashValue] {
+      if let g = self.neighbors[p.id] {
         if g.dist < d {
           a = p  // Update `a` and distance `d`
           d = g.dist
         }
       }
     }
-    let b = self.neighbors[a.hashValue]?.neigh
+    let b = self.neighbors[a.id]?.neigh
     return [a,b!]
 
   }
@@ -234,26 +186,26 @@ public class FastPair {
 
     if self.initialized {
 
-      self.neighbors[old.hashValue] = nil
+      self.neighbors[old.id] = nil
 
       let neigh: Neighbor = Neighbor(neigh: new)
 
-      self.neighbors[new.hashValue] = neigh
+      self.neighbors[new.id] = neigh
 
       for q in self.points {
         if q.id != new.id {
           let d = Euclidean(p1: new, p2: q)
-          if d < (self.neighbors[new.hashValue]?.dist)! {
+          if d < (self.neighbors[new.id]?.dist)! {
             let newNeigh: Neighbor = Neighbor(neigh: q, dist: d)
-            self.neighbors[new.hashValue] = newNeigh
+            self.neighbors[new.id] = newNeigh
           }
-          if self.neighbors[q.hashValue]?.neigh.id == old.id {
-            if d > (self.neighbors[q.hashValue]?.dist)! {
+          if self.neighbors[q.id]?.neigh.id == old.id {
+            if d > (self.neighbors[q.id]?.dist)! {
               let neigh = self.find_neighbor(p: q)
-              self.neighbors[q.hashValue] = neigh
+              self.neighbors[q.id] = neigh
             } else {
-              self.neighbors[q.hashValue]?.neigh = new
-              self.neighbors[q.hashValue]?.dist = d
+              self.neighbors[q.id]?.neigh = new
+              self.neighbors[q.id]?.dist = d
             }
           }
         }

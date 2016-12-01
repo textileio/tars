@@ -61,16 +61,14 @@ class AddCTests: XCTestCase {
     }
     ac2.batch(points: ps)
     var sumCount = 0
-    print(ac1.Clusters.count)
-    for ab in zip(ac1.Clusters, ac2.Clusters) {
+    for ab in zip(ac1.clusters, ac2.clusters) {
       if(ab.0.x > 0) {
         XCTAssert(abs(ab.0.x - ab.1.x) < 1e-8)
         XCTAssert(ab.0.count == ab.1.count)
       }
       sumCount += ab.0.count
     }
-    print(sumCount, pcount)
-    XCTAssert(sumCount == pcount)
+    XCTAssert(sumCount == pcount - 1)
   }
   
   func testKernel() {
@@ -84,10 +82,10 @@ class AddCTests: XCTestCase {
     let kmax = 10
     let ps = FakeRandomPointArray()
     let ac = AddC(kmax: kmax)
-    XCTAssert(ac.count == ac.Clusters.count)
-    XCTAssert(ac.Clusters.count == 0)
+    XCTAssert(ac.count == ac.clusters.count)
+    XCTAssert(ac.clusters.count == 0)
     ac.batch(points: ps)
-    XCTAssert(ac.Clusters.count == kmax)
+    XCTAssert(ac.clusters.count == kmax)
   }
   
   func testCluster() {
@@ -98,11 +96,11 @@ class AddCTests: XCTestCase {
     let kmax=6
     let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
-    let Clusters = ac.trim(p: 0.8)
+    let clusters = ac.trim(p: 0.8)
     // not coming out true all the time... need to dig deeper. 
     // might be my random Gaussian method doesn't match python's close enough
-    print(Clusters.count , means.count)
-    XCTAssert(Clusters.count == means.count)
+    print(clusters.count , means.count)
+    XCTAssert(clusters.count == means.count)
     
   }
   
@@ -115,8 +113,8 @@ class AddCTests: XCTestCase {
     let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
     ac.add(pt: ps[0])
-    let Clusters = ac.trim(p: 0.2)
-    XCTAssert(abs(Clusters.count - means.count) < 2)
+    let clusters = ac.trim(p: 0.2)
+    XCTAssert(abs(clusters.count - means.count) < 2)
   }
   
   func testRepeatingPoint() {
@@ -125,12 +123,12 @@ class AddCTests: XCTestCase {
     for _ in 0...100 {
       ac.add(x: 0.3, y: 0.8001)
     }
-    XCTAssert(ac.trim(p: 0.2).count == 0)
+    XCTAssert(ac.trim(p: 0.2).count == 1)
     ac.add(x: 0.31, y: 7)
     ac.add(x: 0.41, y: 7)
     ac.add(x: 0.51, y: 7)
     ac.add(x: 0.61, y: 7)
-    XCTAssert(ac.Clusters.count == 4)
+    XCTAssert(ac.clusters.count == 4)
   }
   
   func testLoadQuickly() {
@@ -183,5 +181,30 @@ class AddCTests: XCTestCase {
     measure {
       _ = ac.trim(p: 0.2)
     }
+  }
+  
+  func testplusterTrimQuickly() {
+    let kmax = 10
+    let ps = FakeRandomPointArray()
+    print("count pts", ps.count)
+    let ac = AddC(kmax: kmax)
+    ac.batch(points: ps)
+    var t = 0
+    
+    print("count clus", ac.clusters.count)
+    for c in ac.clusters {
+      print(c.count, c.size, c.x, c.y)
+      t += c.count
+    }
+    print(t)
+    t = 0
+    print("top")
+    let top = ac.trim(p: 0.2)
+    print("count top", top.count)
+    for c in top {
+      print(c.count, c.size, c.x, c.y)
+      t+=c.count
+    }
+    print(t)
   }
 }
