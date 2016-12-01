@@ -14,6 +14,7 @@ Pod::Spec.new do |s|
   s.source = { :git => "git@gitlab.com:weareset/tars.git", :tag => "#{s.version}"}
 
   s.framework = "UIKit"
-
+  s.libraries = "ObjectMapper"
+"
   s.source_files = "tars/**/*.{swift}"
 end

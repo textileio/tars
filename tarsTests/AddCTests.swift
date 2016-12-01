@@ -31,7 +31,7 @@ class AddCTests: XCTestCase {
   
   func testAdd() {
     let kmax = 10
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let ac = AddC(kmax: kmax)
     for p in ps {
       ac.add(pt: p)
@@ -42,7 +42,7 @@ class AddCTests: XCTestCase {
   
   func testBatch() {
     let kmax = 10
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let ac = AddC(kmax: kmax)
     
     XCTAssert(ac.count == 0)
@@ -53,7 +53,7 @@ class AddCTests: XCTestCase {
   func testCompareBatchAdd() {
     let kmax = 10
     let pcount = 100
-    let ps = CentroidSet(n:pcount) as Array<Centroid>
+    let ps = FakeRandomPointArray(n:pcount)
     let ac1 = AddC(kmax: kmax)
     let ac2 = AddC(kmax: kmax)
     for p in ps {
@@ -61,8 +61,8 @@ class AddCTests: XCTestCase {
     }
     ac2.batch(points: ps)
     var sumCount = 0
-    print(ac1.centroids.count)
-    for ab in zip(ac1.centroids, ac2.centroids) {
+    print(ac1.Clusters.count)
+    for ab in zip(ac1.Clusters, ac2.Clusters) {
       if(ab.0.x > 0) {
         XCTAssert(abs(ab.0.x - ab.1.x) < 1e-8)
         XCTAssert(ab.0.count == ab.1.count)
@@ -75,48 +75,48 @@ class AddCTests: XCTestCase {
   
   func testKernel() {
     //# For now, we're only testing the gaussian kernel
-    let ps = CentroidSet(n: 2) as Array<Centroid>
-    let k = Kernel()
-    print(k.gaussian(pt1: ps[0], pt2: ps[1]))
+//    let ps = FakeRandomPointArray(n: 2)
+    _ = Kernel()
+//    print(k.gaussian(pt1: ps[0], pt2: ps[1]))
   }
   
-  func testCallAndCentroids(){
+  func testCallAndClusters(){
     let kmax = 10
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let ac = AddC(kmax: kmax)
-    XCTAssert(ac.count == ac.centroids.count)
-    XCTAssert(ac.centroids.count == 0)
+    XCTAssert(ac.count == ac.Clusters.count)
+    XCTAssert(ac.Clusters.count == 0)
     ac.batch(points: ps)
-    XCTAssert(ac.centroids.count == kmax)
+    XCTAssert(ac.Clusters.count == kmax)
   }
   
   func testCluster() {
-    let means: Array<(Float, Float)> = [(0.6, 0.5), (0.3, 0.8), (0.2, 0.4)]
-    let sd: Float = 0.03
-    let ps = ClusterSet(n: 400, means: means, sd: sd)  as Array<Centroid>
+    let means: Array<(Double, Double)> = [(0.6, 0.5), (0.3, 0.8), (0.2, 0.4)]
+    let sd: Double = 0.03
+    let ps = FakeClusterPointArray(n: 400, means: means, sd: sd)
     
     let kmax=6
     let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
-    let centroids = ac.trim(p: 0.8)
+    let Clusters = ac.trim(p: 0.8)
     // not coming out true all the time... need to dig deeper. 
     // might be my random Gaussian method doesn't match python's close enough
-    print(centroids.count , means.count)
-    XCTAssert(centroids.count == means.count)
+    print(Clusters.count , means.count)
+    XCTAssert(Clusters.count == means.count)
     
   }
   
   func testPointCluster() {
-    let means: Array<(Float, Float)> = [(0.6, 0.5), (0.3, 0.8), (0.2, 0.4)]
-    let sd: Float = 0.02
-    let ps = PointClusterSet(n: 400, means: means, sd: sd)  as Array<(Double, Double)>
+    let means: Array<(Double, Double)> = [(0.6, 0.5), (0.3, 0.8), (0.2, 0.4)]
+    let sd: Double = 0.02
+    let ps = FakeClusterPointArray(n: 400, means: means, sd: sd)
     
     let kmax=6
     let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
     ac.add(pt: ps[0])
-    let centroids = ac.trim(p: 0.2)
-    XCTAssert(abs(centroids.count - means.count) < 2)
+    let Clusters = ac.trim(p: 0.2)
+    XCTAssert(abs(Clusters.count - means.count) < 2)
   }
   
   func testRepeatingPoint() {
@@ -130,7 +130,7 @@ class AddCTests: XCTestCase {
     ac.add(x: 0.41, y: 7)
     ac.add(x: 0.51, y: 7)
     ac.add(x: 0.61, y: 7)
-    XCTAssert(ac.centroids.count == 4)
+    XCTAssert(ac.Clusters.count == 4)
   }
   
   func testLoadQuickly() {
@@ -141,7 +141,7 @@ class AddCTests: XCTestCase {
   
   func testClusterQuickly() {
     let kmax = 4
-    let ps = CentroidSet(n: 10) as Array<Centroid>
+    let ps = FakeRandomPointArray(n: 10)
     measure {
       let ac = AddC(kmax: kmax)
       ac.batch(points: ps)
@@ -150,7 +150,7 @@ class AddCTests: XCTestCase {
   
   func testClusterBigQuickly() {
     let kmax = 14
-    let ps = CentroidSet(n: 100) as Array<Centroid>
+    let ps = FakeRandomPointArray(n: 100)
     measure {
       let ac = AddC(kmax: kmax)
       ac.batch(points: ps)
@@ -159,7 +159,7 @@ class AddCTests: XCTestCase {
   
   func testClusterRealBigQuickly() {
     let kmax = 14
-    let ps = CentroidSet(n: 1000) as Array<Centroid>
+    let ps = FakeRandomPointArray(n: 1000)
     measure {
       let ac = AddC(kmax: kmax)
       ac.batch(points: ps)
@@ -168,7 +168,7 @@ class AddCTests: XCTestCase {
   
 //  func testClusterStupidQuickly() {
 //    let kmax = 14
-//    let ps = CentroidSet(n: 10000) as Array<Centroid>
+//    let ps = ClusterSet(n: 10000) as Array<Cluster>
 //    measure {
 //      let ac = AddC(kmax: kmax)
 //      ac.batch(points: ps)
@@ -177,7 +177,7 @@ class AddCTests: XCTestCase {
   
   func testClusterTrimQuickly() {
     let kmax = 10
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
     measure {

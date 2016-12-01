@@ -23,15 +23,14 @@ class FastPairTests: XCTestCase {
   }
   
   func testPointSet() {
-    let points = CentroidSet(n: 10) as Array<Centroid>
+    let points = FakeRandomPointArray(n: 10)
     XCTAssert(points.count == 10)
   }
   
   func testDistance() {
-    let dist = Distance()
-    let point1 = Centroid(x: Double(10.0), y: Double(10.0))
-    let point2 = Centroid(x: Double(11.0), y: Double(11.0))
-    let distance = dist.euclidean(p1: point1, p2: point2)
+    let point1 = Cluster(x: Double(10.0), y: Double(10.0))
+    let point2 = Cluster(x: Double(11.0), y: Double(11.0))
+    let distance = Euclidean(p1: point1, p2: point2)
     print(String(format: "%.8f", distance))
     XCTAssert(String(format: "%.8f", distance) == "1.41421356")
   }
@@ -45,7 +44,7 @@ class FastPairTests: XCTestCase {
   }
   
   func testBuild() {
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let fp = FastPair()
     fp.build(pts: ps)
     XCTAssert(fp.count == ps.count)
@@ -55,8 +54,8 @@ class FastPairTests: XCTestCase {
   
   func testAdd() {
     let fp = FastPair(min_points: 3)
-    let point1 = Centroid(x: Double(10.0), y: Double(10.0))
-    let point2 = Centroid(x: Double(11.0), y: Double(11.0))
+    let point1 = Cluster(x: Double(10.0), y: Double(10.0))
+    let point2 = Cluster(x: Double(11.0), y: Double(11.0))
 
     fp.add(rhs: point1)
     XCTAssert(fp.count == 1)
@@ -67,10 +66,10 @@ class FastPairTests: XCTestCase {
   
   func testSubtract() {
     let fp = FastPair(min_points: 3)
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     fp.build(pts: ps)
     
-    fp.subtract(rhs: ps[0])
+    fp.subtract(rhs: fp.points[0])
     
     print(fp.points.count)
     print(ps.count)
@@ -78,7 +77,7 @@ class FastPairTests: XCTestCase {
   }
   
   func testCallAndClosestPair() {
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let fp = FastPair()
     fp.build(pts: ps)
     let cp = fp.closest_pair()
@@ -88,7 +87,7 @@ class FastPairTests: XCTestCase {
   }
   
   func testAllClosestPair() {
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let fp = FastPair()
     fp.build(pts: ps)
     let cp = fp.closest_pair()
@@ -98,13 +97,13 @@ class FastPairTests: XCTestCase {
   }
   
   func testFindNeighborAndSdist() {
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let fp = FastPair()
     fp.build(pts: ps)
-    let set = CentroidSet(n: 1) as Array<Centroid>
-    let rando = set[0]
+    let set = FakeRandomPointArray()
+    let rando = Cluster(x: set[0].0, y: set[0].1)
     let neigh = fp.find_neighbor(p: rando)  // Abusing find_neighbor!
-    let dist = fp.dist.euclidean(p1: rando, p2: neigh.neigh)
+    let dist = Euclidean(p1: rando, p2: neigh.neigh)
     XCTAssert(abs(dist - neigh.dist) < 1e-8)
     XCTAssert(fp.count == ps.count)  // Make sure we didn't add a point...
     
@@ -112,52 +111,39 @@ class FastPairTests: XCTestCase {
     XCTAssert(sd[0].1 == neigh.neigh)
   }
   
-  func test_cluster() {
-    var ps = CentroidSet() as Array<Centroid>
-    let fp = FastPair()
-    fp.build(pts: ps)
-    
-    for _ in 0...fp.count-2 {
-      let ab = fp.closest_pair()
-      let abDist = fp.dist.euclidean(p1: ab[0], p2: ab[1])
-      
-      let c = interact(u: ab[0], v: ab[1])
-      fp.subtract(rhs: ab[1])
-      fp.subtract(rhs: ab[0])
-      fp.add(rhs: c)
-      
-      let ef = fp.combinations(array: ps, k: 2).sorted { (fp.dist.euclidean(p1: $0[0], p2: $0[1]) ) < ( fp.dist.euclidean(p1: $1[0], p2: $1[1]) ) }[0]
-      let efDist = fp.dist.euclidean(p1: ef[0], p2: ef[1])
-      
-      let g = interact(u: ef[0], v: ef[1])
-      
-      XCTAssert(abs(abDist - efDist) < 1e-8)
-      
-      for (idx, objectToCompare) in ps.enumerated() {
-        if ef[1] == objectToCompare {
-          ps.remove(at: idx)
-        }
-      }
-      for (idx, objectToCompare) in ps.enumerated() {
-        if ef[0] == objectToCompare {
-          ps.remove(at: idx)
-        }
-      }
-      ps.append(g)
-      XCTAssert( (ab[0].x == ef[0].x || ab[1].x == ef[0].x) && (ab[0].x == ef[1].x || ab[1].x == ef[1].x) )
-    }
-  }
+//  func test_cluster() {
+//    var ps = FakeRandomPointArray()
+//    let fp = FastPair()
+//    fp.build(pts: ps)
+//    
+//    for _ in 0...fp.count-2 {
+//      let ab = fp.closest_pair()
+//      let abDist = Euclidean(p1: ab[0], p2: ab[1])
+//      
+//      let c = interact(u: ab[0], v: ab[1])
+//      fp.subtract(rhs: ab[1])
+//      fp.subtract(rhs: ab[0])
+//      fp.add(rhs: c)
+//      
+//      let ef = fp.combinations(array: fp.points, k: 2).sorted { (Euclidean(p1: $0[0], p2: $0[1]) ) < ( Euclidean(p1: $1[0], p2: $1[1]) ) }[0]
+//      let efDist = Euclidean(p1: ef[0], p2: ef[1])
+//      
+//      XCTAssert(abs(abDist - efDist) < 1e-8)
+//      
+//      XCTAssert( (ab[0].x == ef[0].x || ab[1].x == ef[0].x) && (ab[0].x == ef[1].x || ab[1].x == ef[1].x) )
+//    }
+//  }
   
   func test_update_point() {
     // Still failing sometimes...
-    var ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let fp = FastPair()
     fp.build(pts: ps)
     
-    let old = ps[1]
+    let old = fp.points[1]
 //    let new = PointSet(n:1)[0]
-    let set = CentroidSet(n:1) as Array<Centroid>
-    let new = set[0]
+    let set = FakeRandomPointArray()
+    let new = Cluster(x: set[0].0, y: set[0].1)
     
     fp.update_point(old: old, new: new)
     
@@ -179,7 +165,7 @@ class FastPairTests: XCTestCase {
     XCTAssert(fp.count == ps.count)
     
     let sd = fp.sdist(p: new).sorted { ($0.0 ) < ($1.0 ) }
-    if let neigh = fp.neighbors[new.getHash] {
+    if let neigh = fp.neighbors[new.hashValue] {
       XCTAssert(sd[0].1 == neigh.neigh)
     } else {
       XCTAssert(false)
@@ -187,7 +173,7 @@ class FastPairTests: XCTestCase {
   }
   func test_merge_closest() {
     // This needs to be 'fleshed' out more... lots of things to test here
-    let ps = CentroidSet() as Array<Centroid>
+    let ps = FakeRandomPointArray()
     let fp = FastPair()
     fp.build(pts: ps)
     

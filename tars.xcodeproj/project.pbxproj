@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1E593506D3EAF2019C850A69 /* Pods_tars.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E512143C878E17E63EF8AA7C /* Pods_tars.framework */; };
 		A27C78CF1DE4E8680078B795 /* tars.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A27C78C51DE4E8680078B795 /* tars.framework */; };
 		A27C78D41DE4E8680078B795 /* FastPairTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78D31DE4E8680078B795 /* FastPairTests.swift */; };
 		A27C78D61DE4E8680078B795 /* tars.h in Headers */ = {isa = PBXBuildFile; fileRef = A27C78C81DE4E8680078B795 /* tars.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -18,6 +19,8 @@
 		A27C78E91DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
 		A27C78EA1DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
 		A2A93CDE1DEE404B00D0B70A /* tars.podspec in Resources */ = {isa = PBXBuildFile; fileRef = A2A93CDD1DEE404B00D0B70A /* tars.podspec */; };
+		A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F03A4A1DF08C2A005DB801 /* util.swift */; };
+		F694FC75914F6B40C79519C1 /* Pods_tarsTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D140C569849614F6B1CBC05 /* Pods_tarsTests.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -31,6 +34,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		037DF363816B3D1DCE2BD4A2 /* Pods-tarsTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-tarsTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-tarsTests/Pods-tarsTests.release.xcconfig"; sourceTree = "<group>"; };
+		0B63D7DD3549BCA1B12479C8 /* Pods-tars.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-tars.release.xcconfig"; path = "Pods/Target Support Files/Pods-tars/Pods-tars.release.xcconfig"; sourceTree = "<group>"; };
+		2BE9BE846E9BF9EA52C418F4 /* Pods-tars.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-tars.debug.xcconfig"; path = "Pods/Target Support Files/Pods-tars/Pods-tars.debug.xcconfig"; sourceTree = "<group>"; };
+		6D140C569849614F6B1CBC05 /* Pods_tarsTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_tarsTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		9752F473BF16E86848529E78 /* Pods-tarsTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-tarsTests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-tarsTests/Pods-tarsTests.debug.xcconfig"; sourceTree = "<group>"; };
 		A27C78C51DE4E8680078B795 /* tars.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = tars.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A27C78C81DE4E8680078B795 /* tars.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = tars.h; sourceTree = "<group>"; };
 		A27C78C91DE4E8680078B795 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -42,6 +50,8 @@
 		A27C78E51DE4E90C0078B795 /* AddCTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddCTests.swift; sourceTree = "<group>"; };
 		A27C78E81DE4EA500078B795 /* base.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = base.swift; sourceTree = "<group>"; };
 		A2A93CDD1DEE404B00D0B70A /* tars.podspec */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = tars.podspec; sourceTree = "<group>"; };
+		A2F03A4A1DF08C2A005DB801 /* util.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = util.swift; sourceTree = "<group>"; };
+		E512143C878E17E63EF8AA7C /* Pods_tars.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_tars.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,6 +59,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1E593506D3EAF2019C850A69 /* Pods_tars.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -57,12 +68,24 @@
 			buildActionMask = 2147483647;
 			files = (
 				A27C78CF1DE4E8680078B795 /* tars.framework in Frameworks */,
+				F694FC75914F6B40C79519C1 /* Pods_tarsTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A0AED334072F7659C686FAD3 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				2BE9BE846E9BF9EA52C418F4 /* Pods-tars.debug.xcconfig */,
+				0B63D7DD3549BCA1B12479C8 /* Pods-tars.release.xcconfig */,
+				9752F473BF16E86848529E78 /* Pods-tarsTests.debug.xcconfig */,
+				037DF363816B3D1DCE2BD4A2 /* Pods-tarsTests.release.xcconfig */,
+			);
+			name = Pods;
+			sourceTree = "<group>";
+		};
 		A27C78BB1DE4E8670078B795 = {
 			isa = PBXGroup;
 			children = (
@@ -70,6 +93,8 @@
 				A27C78D21DE4E8680078B795 /* tarsTests */,
 				A27C78C61DE4E8680078B795 /* Products */,
 				A2A93CDD1DEE404B00D0B70A /* tars.podspec */,
+				A0AED334072F7659C686FAD3 /* Pods */,
+				AF95012F7FB310113CD2A8DC /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -86,10 +111,11 @@
 			isa = PBXGroup;
 			children = (
 				A27C78C81DE4E8680078B795 /* tars.h */,
-				A27C78E21DE4E9000078B795 /* AddC.swift */,
 				A27C78E81DE4EA500078B795 /* base.swift */,
+				A27C78E21DE4E9000078B795 /* AddC.swift */,
 				A27C78DF1DE4E8A60078B795 /* FastPair.swift */,
 				A27C78C91DE4E8680078B795 /* Info.plist */,
+				A2F03A4A1DF08C2A005DB801 /* util.swift */,
 			);
 			path = tars;
 			sourceTree = "<group>";
@@ -102,6 +128,15 @@
 				A27C78D51DE4E8680078B795 /* Info.plist */,
 			);
 			path = tarsTests;
+			sourceTree = "<group>";
+		};
+		AF95012F7FB310113CD2A8DC /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				E512143C878E17E63EF8AA7C /* Pods_tars.framework */,
+				6D140C569849614F6B1CBC05 /* Pods_tarsTests.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -122,10 +157,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A27C78D91DE4E8680078B795 /* Build configuration list for PBXNativeTarget "tars" */;
 			buildPhases = (
+				705C925193B5D5556B4EF85D /* [CP] Check Pods Manifest.lock */,
 				A27C78C01DE4E8680078B795 /* Sources */,
 				A27C78C11DE4E8680078B795 /* Frameworks */,
 				A27C78C21DE4E8680078B795 /* Headers */,
 				A27C78C31DE4E8680078B795 /* Resources */,
+				A770C3EDDCC6D6175A6E9AE6 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -140,9 +177,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A27C78DC1DE4E8680078B795 /* Build configuration list for PBXNativeTarget "tarsTests" */;
 			buildPhases = (
+				4C85BE9F87309B721FA4FFE0 /* [CP] Check Pods Manifest.lock */,
 				A27C78CA1DE4E8680078B795 /* Sources */,
 				A27C78CB1DE4E8680078B795 /* Frameworks */,
 				A27C78CC1DE4E8680078B795 /* Resources */,
+				8888A961E5A3A813260A252F /* [CP] Embed Pods Frameworks */,
+				E89BBFB504B5B2A5B34D8EF5 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -213,6 +253,84 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		4C85BE9F87309B721FA4FFE0 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_ROOT}/../Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		705C925193B5D5556B4EF85D /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_ROOT}/../Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		8888A961E5A3A813260A252F /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/Pods/Target Support Files/Pods-tarsTests/Pods-tarsTests-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		A770C3EDDCC6D6175A6E9AE6 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[CP] Copy Pods Resources";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/Pods/Target Support Files/Pods-tars/Pods-tars-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		E89BBFB504B5B2A5B34D8EF5 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[CP] Copy Pods Resources";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/Pods/Target Support Files/Pods-tarsTests/Pods-tarsTests-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		A27C78C01DE4E8680078B795 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -221,6 +339,7 @@
 				A27C78E01DE4E8A60078B795 /* FastPair.swift in Sources */,
 				A27C78E31DE4E9000078B795 /* AddC.swift in Sources */,
 				A27C78E91DE4EA500078B795 /* base.swift in Sources */,
+				A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -348,6 +467,7 @@
 		};
 		A27C78DA1DE4E8680078B795 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2BE9BE846E9BF9EA52C418F4 /* Pods-tars.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -369,6 +489,7 @@
 		};
 		A27C78DB1DE4E8680078B795 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0B63D7DD3549BCA1B12479C8 /* Pods-tars.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -389,6 +510,7 @@
 		};
 		A27C78DD1DE4E8680078B795 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9752F473BF16E86848529E78 /* Pods-tarsTests.debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				DEVELOPMENT_TEAM = 5VHA5U5FY8;
@@ -402,6 +524,7 @@
 		};
 		A27C78DE1DE4E8680078B795 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 037DF363816B3D1DCE2BD4A2 /* Pods-tarsTests.release.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				DEVELOPMENT_TEAM = 5VHA5U5FY8;

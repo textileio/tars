@@ -6,12 +6,11 @@
 import Foundation
 
 public class FastPair {
-
-  let dist = Distance()
-  var points: Array<Centroid> = []
+  
+  var points = [Cluster]()
   var min_points: Int
   var initialized: Bool = false
-  //var neighbors = [Centroid: String]()
+  //var neighbors = [Cluster: String]()
   var neighbors = Dictionary<Int, Neighbor>()
 
   public init(min_points: Int = 10) {
@@ -22,7 +21,7 @@ public class FastPair {
     self.min_points = min_points
   }
 
-  public func add (rhs: Centroid) {
+  public func add (rhs: Cluster) {
     // Add a point and find its nearest neighbor.
     // There is some extra logic here to allow us to gradually build up the
     // FastPair data-structure until we reach `min_points`. Once `min_points`
@@ -32,13 +31,13 @@ public class FastPair {
     self.points.append(rhs)
     if self.initialized {
       let neigh = self.find_neighbor(p: rhs)
-      self.neighbors[rhs.getHash] = neigh
+      self.neighbors[rhs.hashValue] = neigh
     } else if (self.points.count >= self.min_points) {
       self.build()
     }
   }
   
-  public func subtract (rhs: Centroid) {
+  public func subtract (rhs: Cluster) {
     // Remove a point and update neighbors.//
 //    if let i = self.points.index(of: rhs) {
 //      self.points.remove(at: i)
@@ -55,15 +54,15 @@ public class FastPair {
     if self.initialized {
       // We must update neighbors of points for (which `p` had been nearest.
       for q in self.points {
-        if self.neighbors[q.getHash]?.neigh.id == rhs.id {
+        if self.neighbors[q.hashValue]?.neigh.id == rhs.id {
           let neigh = self.find_neighbor(p: q)
-          self.neighbors[q.getHash] = neigh
+          self.neighbors[q.hashValue] = neigh
         }
       }
     }
   }
   
-//  static func + (lhs: FastPair, rhs: Centroid) -> FastPair {
+//  static func + (lhs: FastPair, rhs: Cluster) -> FastPair {
 //    // Add a point and find its nearest neighbor.
 //    // There is some extra logic here to allow us to gradually build up the
 //    // FastPair data-structure until we reach `min_points`. Once `min_points`
@@ -73,7 +72,7 @@ public class FastPair {
 //    lhs.points.append(rhs)
 //    if lhs.initialized {
 //      let neigh = lhs.find_neighbor(p: rhs)
-//      lhs.neighbors[rhs.getHash] = neigh
+//      lhs.neighbors[rhs.hashValue] = neigh
 //    } else if (lhs.points.count >= lhs.min_points) {
 //      lhs.build()
 //    }
@@ -81,9 +80,9 @@ public class FastPair {
 //    return lhs
 //  }
 
-//  static func += ( lhs: inout FastPair, rhs: Centroid) -> FastPair { return lhs + rhs }
+//  static func += ( lhs: inout FastPair, rhs: Cluster) -> FastPair { return lhs + rhs }
 
-//  static func - (lhs: FastPair, rhs: Centroid) -> FastPair {
+//  static func - (lhs: FastPair, rhs: Cluster) -> FastPair {
 //    // Remove a point and update neighbors.//
 //    for (idx, objectToCompare) in lhs.points.enumerated() {
 //      if rhs == objectToCompare {
@@ -94,9 +93,9 @@ public class FastPair {
 //    if lhs.initialized {
 //      // We must update neighbors of points for (which `p` had been nearest.
 //      for q in lhs.points {
-//        if lhs.neighbors[q.getHash]?.neigh == rhs {
+//        if lhs.neighbors[q.hashValue]?.neigh == rhs {
 //          let neigh = lhs.find_neighbor(p: q)
-//          lhs.neighbors[q.getHash] = neigh
+//          lhs.neighbors[q.hashValue] = neigh
 //        }
 //      }
 //    }
@@ -104,13 +103,30 @@ public class FastPair {
 //  }
 
 
-//  static func -= ( lhs: inout FastPair, rhs: Centroid) -> FastPair { return lhs - rhs }
+//  static func -= ( lhs: inout FastPair, rhs: Cluster) -> FastPair { return lhs - rhs }
 
   public var count: Int {
     return self.points.count
   }
-
-  func build(pts: Array<Centroid> = []) {
+  
+  func build(pts: Array<(Double, Double)>) {
+    if pts.count > 0 {
+      self.points += pts.map({
+        (value: (Double, Double)) -> Cluster in
+        return Cluster(x: value.0, y: value.1)
+      })
+    }
+    self.build()
+  }
+  
+  func build(pts: Array<Cluster>) {
+    if pts.count > 0 {
+      self.points += pts
+    }
+    self.build()
+  }
+  
+  func build() {
     // Build a FastPairs data-structure from a set of (new) points.
     // Here we use a conga line rather than calling explicitly (re)building
     // the neighbors map multiple times as it is more efficient. This method
@@ -118,9 +134,6 @@ public class FastPair {
     // removing any new points. Once it has been called, the internal
     // `initialized` flag will be set to True. Otherwise, simple brute-force
     // versions of queries and calculations will be used.
-    if pts.count > 0 {
-      self.points += pts
-    }
 
     let np = self.count-1
 
@@ -131,7 +144,7 @@ public class FastPair {
       var nbd = Double(FLT_MAX)
 
       for j in i+1...np {
-        let d = self.dist.euclidean(p1: self.points[i], p2: self.points[j])
+        let d = Euclidean(p1: self.points[i], p2: self.points[j])
         if d < nbd {
           nbr = j
           nbd = d
@@ -139,21 +152,21 @@ public class FastPair {
       }
 
       // Add that edge, move nbr to points[i+1]
-      let neigh: Neighbor = Neighbor(orig: self.points[i], neigh: self.points[nbr], dist: nbd)
-      self.neighbors[self.points[i].getHash] = neigh
+      let neigh: Neighbor = Neighbor(neigh: self.points[nbr], dist: nbd)
+      self.neighbors[self.points[i].hashValue] = neigh
       self.points[nbr] = self.points[i + 1]
-      self.points[i + 1] = (self.neighbors[self.points[i].getHash]?.neigh)!
+      self.points[i + 1] = (self.neighbors[self.points[i].hashValue]?.neigh)!
 
     }
     // No more neighbors, terminate conga line.
     // Last person on the line has no
-    let neigh: Neighbor = Neighbor(orig: self.points[np], neigh: self.points[np], dist: Double(FLT_MAX))
-    self.neighbors[self.points[np].getHash] = neigh
+    let neigh: Neighbor = Neighbor(neigh: self.points[np], dist: Double(FLT_MAX))
+    self.neighbors[self.points[np].hashValue] = neigh
 
     self.initialized = true
   }
 
-  func sdist(p: Centroid) -> [(Double, Centroid)] {
+  func sdist(p: Cluster) -> [(Double, Cluster)] {
     // Compute distances from input to all other points in data-structure.
     //    This returns an iterator over all other points and their distance
     //    from the input point `p`. The resulting iterator returns tuples with
@@ -161,9 +174,9 @@ public class FastPair {
     //    neighbor point. The `min` of this iterator is essentially a brute-
     //    force 'nearest-neighbor' calculation. To do this, supply `itemgetter`
     //    (or a lambda version) as the `key` argument to `min`.
-//    return self.points.filter { $0 != p }.map { p2 in return (dist: self.dist.euclidean(p1: p, p2: p2), point: p2) }
+//    return self.points.filter { $0 != p }.map { p2 in return (dist: Euclidean(p1: p, p2: p2), point: p2) }
     
-    let arr = self.points.filter { $0 != p }.map { p2 in return (dist: self.dist.euclidean(p1: p, p2: p2), point: p2) }
+    let arr = self.points.filter { $0 != p }.map { p2 in return (dist: Euclidean(p1: p, p2: p2), point: p2) }
     if arr.count == 0 && self.points.count > 1 {
       // the array is full of duplicates
       if self.points[0].id != p.id {
@@ -175,7 +188,7 @@ public class FastPair {
     return arr
   }
 
-  func closest_pair() -> Array<Centroid> {
+  func closest_pair() -> Array<Cluster> {
     // Find closest pair by scanning list of nearest neighbors.
     // If `npoints` is less than `min_points`, a brute-force version
     // of the closest pair algrithm is used.
@@ -187,24 +200,24 @@ public class FastPair {
     }
     var a = self.points[0]  // Start with first point
     var d = Double(FLT_MAX)
-    if let dd = self.neighbors[a.getHash]?.dist {
+    if let dd = self.neighbors[a.hashValue]?.dist {
       d = dd
     }
     for p in self.points {
-      if let g = self.neighbors[p.getHash] {
+      if let g = self.neighbors[p.hashValue] {
         if g.dist < d {
           a = p  // Update `a` and distance `d`
           d = g.dist
         }
       }
     }
-    let b = self.neighbors[a.getHash]?.neigh
+    let b = self.neighbors[a.hashValue]?.neigh
     return [a,b!]
 
   }
 
 
-  func update_point(old: Centroid, new: Centroid) {
+  func update_point(old: Cluster, new: Cluster) {
     // Update point location, neighbors, and distances.
     //    All distances to point have changed, we need to recompute all aspects
     //    of the data structure that may be affected. Note that although we
@@ -221,26 +234,26 @@ public class FastPair {
 
     if self.initialized {
 
-      self.neighbors[old.getHash] = nil
+      self.neighbors[old.hashValue] = nil
 
-      let neigh: Neighbor = Neighbor(orig: new, neigh: new)
+      let neigh: Neighbor = Neighbor(neigh: new)
 
-      self.neighbors[new.getHash] = neigh
+      self.neighbors[new.hashValue] = neigh
 
       for q in self.points {
         if q.id != new.id {
-          let d = self.dist.euclidean(p1: new, p2: q)
-          if d < (self.neighbors[new.getHash]?.dist)! {
-            let newNeigh: Neighbor = Neighbor(orig: new, neigh: q, dist: d)
-            self.neighbors[new.getHash] = newNeigh
+          let d = Euclidean(p1: new, p2: q)
+          if d < (self.neighbors[new.hashValue]?.dist)! {
+            let newNeigh: Neighbor = Neighbor(neigh: q, dist: d)
+            self.neighbors[new.hashValue] = newNeigh
           }
-          if self.neighbors[q.getHash]?.neigh.id == old.id {
-            if d > (self.neighbors[q.getHash]?.dist)! {
+          if self.neighbors[q.hashValue]?.neigh.id == old.id {
+            if d > (self.neighbors[q.hashValue]?.dist)! {
               let neigh = self.find_neighbor(p: q)
-              self.neighbors[q.getHash] = neigh
+              self.neighbors[q.hashValue] = neigh
             } else {
-              self.neighbors[q.getHash]?.neigh = new
-              self.neighbors[q.getHash]?.dist = d
+              self.neighbors[q.hashValue]?.neigh = new
+              self.neighbors[q.hashValue]?.dist = d
             }
           }
         }
@@ -250,11 +263,11 @@ public class FastPair {
 
 
 
-  func find_neighbor(p: Centroid) -> Neighbor {
+  func find_neighbor(p: Cluster) -> Neighbor {
     // Find and update nearest neighbor of a given point.//
     // If no neighbors available, set flag for (`_update_point` to find
     if self.count < 2 {
-      let neigh: Neighbor = Neighbor(orig: p, neigh: p)
+      let neigh: Neighbor = Neighbor(neigh: p)
       return neigh
     } else {
       // Find first point unequal to `p` itself
@@ -265,13 +278,13 @@ public class FastPair {
 
 
       let new_neigh = self.points[first_nbr]
-      var neigh: Neighbor = Neighbor(orig: p, neigh: new_neigh, dist: self.dist.euclidean(p1: p, p2: new_neigh))
+      var neigh: Neighbor = Neighbor(neigh: new_neigh, dist: Euclidean(p1: p, p2: new_neigh))
       // Now test whether each other point is closer
       for q in self.points[first_nbr+1..<self.points.endIndex] {
         if p.id != q.id {
-          let d = self.dist.euclidean(p1: p, p2: q)
+          let d = Euclidean(p1: p, p2: q)
           if d < neigh.dist {
-            neigh = Neighbor(orig: p, neigh: q, dist: d)
+            neigh = Neighbor(neigh: q, dist: d)
           }
         }
       }
@@ -279,7 +292,7 @@ public class FastPair {
     }
   }
 
-  public func combinations<Centroid>(array: Array<Centroid>, k: Int) -> Array<Array<Centroid>> {
+  public func combinations<Cluster>(array: Array<Cluster>, k: Int) -> Array<Array<Cluster>> {
     if k == 0 {
       return [[]]
     }
@@ -296,11 +309,11 @@ public class FastPair {
     return ret
   }
 
-  public func minimumDistance(array: Array<Array<Centroid>>) -> Array<Centroid> {
+  public func minimumDistance(array: Array<Array<Cluster>>) -> Array<Cluster> {
     var d: Double = Double(FLT_MAX)
-    var p: Array<Centroid> = []
+    var p: Array<Cluster> = []
     for points in array {
-      let new = self.dist.euclidean(p1: points[0], p2: points[1])
+      let new = Euclidean(p1: points[0], p2: points[1])
       if (new < d) {
         d = new
         p = points
@@ -309,11 +322,11 @@ public class FastPair {
     return p
   }
 
-  public func closest_pair_brute_force() -> Array<Centroid> {
+  public func closest_pair_brute_force() -> Array<Cluster> {
     return _closest_pair_brute_force(points: self.points)
   }
 
-  private func _closest_pair_brute_force(points: Array<Centroid>) -> Array<Centroid> {
+  private func _closest_pair_brute_force(points: Array<Cluster>) -> Array<Cluster> {
     /* Compute closest pair of points using brute-force algorithm.
     Notes
     Computes all possible combinations of points and compares their distances.
