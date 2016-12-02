@@ -32,9 +32,8 @@ public class FastPair {
     if self.initialized {
       let idx = self.points.count - 1
       let neigh = self.find_neighbor(p: rhs)
-      self.points[idx].neighId = neigh.neigh.id
-      self.points[idx].neighDist = neigh.dist
-//      self.neighbors[rhs.id] = neigh
+      self.points[idx].neighId = neigh.1.id
+      self.points[idx].neighDist = neigh.0
     } else if (self.points.count >= self.min_points) {
       self.build()
     }
@@ -54,10 +53,8 @@ public class FastPair {
       for (i, q) in self.points.enumerated() {
         if q.neighId == rhs.id {
           let neigh = self.find_neighbor(p: q)
-//          self.neighbors[q.id] = neigh
-          
-          self.points[i].neighId = neigh.neigh.id
-          self.points[i].neighDist = neigh.dist
+          self.points[i].neighId = neigh.1.id
+          self.points[i].neighDist = neigh.0
         }
       }
     }
@@ -111,11 +108,9 @@ public class FastPair {
 
       // Add that edge, move nbr to points[i+1]
       let neigh: Neighbor = Neighbor(neigh: self.points[nbr], dist: nbd)
-//      self.neighbors[self.points[i].id] = neigh
       let move = self.points[nbr]
       self.points[nbr] = self.points[i + 1]
       self.points[i + 1] = move
-//      self.points[i + 1] = (self.neighbors[self.points[i].id]?.neigh)!
       
       
       self.points[i].neighId = neigh.neigh.id
@@ -234,15 +229,10 @@ public class FastPair {
           if q.neighId == old.id {
             if d > q.neighDist {
               let neigh = self.find_neighbor(p: q)
-//              self.neighbors[q.id] = neigh
-              
-              self.points[i].neighId = neigh.neigh.id
-              self.points[i].neighDist = neigh.dist
+              self.points[i].neighId = neigh.1.id
+              self.points[i].neighDist = neigh.0
               
             } else {
-//              self.neighbors[q.id]?.neigh = new
-//              self.neighbors[q.id]?.dist = d
-              
               self.points[i].neighId = new.id
               self.points[i].neighDist = d
             }
@@ -254,12 +244,11 @@ public class FastPair {
 
 
 
-  func find_neighbor(p: Cluster) -> Neighbor {
+  func find_neighbor(p: Cluster) -> (Double, Cluster) {
     // Find and update nearest neighbor of a given point.//
     // If no neighbors available, set flag for (`_update_point` to find
     if self.count < 2 {
-      let neigh: Neighbor = Neighbor(neigh: p)
-      return neigh
+      return (0.0, p)
     } else {
       // Find first point unequal to `p` itself
       var first_nbr = 0
@@ -268,18 +257,19 @@ public class FastPair {
       }
 
 
-      let new_neigh = self.points[first_nbr]
-      var neigh: Neighbor = Neighbor(neigh: new_neigh, dist: Euclidean(p1: p, p2: new_neigh))
+      var new_neigh = self.points[first_nbr]
+      var dist = Euclidean(p1: p, p2: new_neigh)
       // Now test whether each other point is closer
       for q in self.points[first_nbr+1..<self.points.endIndex] {
         if p.id != q.id {
           let d = Euclidean(p1: p, p2: q)
-          if d < neigh.dist {
-            neigh = Neighbor(neigh: q, dist: d)
+          if d < dist{
+            new_neigh = q
+            dist = d
           }
         }
       }
-      return neigh
+      return (dist, new_neigh)
     }
   }
 
