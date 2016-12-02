@@ -12,7 +12,7 @@ open class Cluster: Object, Mappable {
   public var neighId: String = ""
   public var neighDist: Double = DBL_MAX
   
-  override public var hashValue: Int {
+  override open var hashValue: Int {
     get {
       return self.id.hashValue
     }
