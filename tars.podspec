@@ -4,7 +4,6 @@ Pod::Spec.new do |s|
   s.ios.deployment_target = '8.0'
   s.name = "tars"
   s.summary = "i am tars"
-  s.requires_arc = true
 
   s.version = "0.1.2"
 
@@ -13,10 +12,13 @@ Pod::Spec.new do |s|
   s.homepage = "http://set.gl"
   s.source = { :git => "git@gitlab.com:weareset/tars.git", :tag => "#{s.version}"}
 
-  s.frameworks = ['ObjectMapper', 'RealmSwift']
+#  s.frameworks = ['ObjectMapper', 'RealmSwift']
+  s.dependency 'ObjectMapper'
+  s.dependency 'RealmSwift'
 
 #  s.libraries = "ObjectMapper", "~> 2.2"
 #  s.dependency = "RealmSwift", '~> 2.1'
 
+  s.requires_arc = true
   s.source_files = "tars/**/*.{swift}"
 end
