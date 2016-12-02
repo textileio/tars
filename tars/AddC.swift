@@ -11,15 +11,27 @@ public class AddC {
   var kmax: Int
   var npoints: Int = 0
   var fastpair: FastPair
+  
   public init(kmax: Int = 100) {
     self.kmax = kmax
     self.fastpair = FastPair(min_points: kmax)
+  }
+  
+  public func reload(cts: Array<Cluster>) {
+    for (i, cluster) in cts.enumerated() {
+      if i < self.kmax {
+        self.fastpair.add(rhs: cluster)
+        self.npoints += cluster.count
+      } else {
+        self.add(pt: cluster)
+      }
+    }
+    self.npoints += 1
   }
 
   public var count: Int {
     return self.fastpair.count
   }
-  
   
   public func mergeClusters(pt1: Cluster, pt2: Cluster) {
     if (pt1.x != pt2.x || pt1.y != pt2.y ) {
@@ -45,11 +57,6 @@ public class AddC {
     
     pt1.size = size
     pt1.count += 1
-    //    let x = pt1.x + (pt2.x - pt1.x) / Double(pt1.count+1)
-    //    let y = pt1.y + (pt2.y - pt1.y) / Double(pt1.count+1)
-    //    pt1.x = x
-    //    pt1.y = y
-    //    pt1.size = size
     self.fastpair.update_point(old: pt1, new: pt1)
   }
   
@@ -62,31 +69,18 @@ public class AddC {
   }
   
   public func add(pt: Cluster) {
-    self.step_one(Cluster: pt)
+    self.step_one(cluster: pt)
     self.step_two()
-    self.step_three(Cluster: pt)
+    self.step_three(cluster: pt)
     self.npoints += 1
   }
   
-//  public static func + (lhs: AddC, rhs: Cluster) -> AddC {
-//    lhs.add(pt: rhs)
-//    return lhs
-//  }
-//  public static func += ( lhs: inout AddC, rhs: Cluster) -> AddC { return lhs + rhs }
-
   public func batch (points: Array<Cluster>) {
     // No checks, no nothing... just batch processing, pure and simple
     for point in points {
       self.add(pt: point)
     }
   }
-  
-  
-//  public static func + (lhs: AddC, rhs: (Double,Double)) -> AddC {
-//    lhs.add(pt: Cluster(x: rhs.0, y: rhs.1))
-//    return lhs
-//  }
-//  public static func += ( lhs: inout AddC, rhs: (Double,Double)) -> AddC { return lhs + rhs }
   
   public func batch (points: Array<(Double,Double)>) {
     // No checks, no nothing... just batch processing, pure and simple
@@ -95,23 +89,21 @@ public class AddC {
     }
   }
 
-  func step_three(Cluster: Cluster) {
+  func step_three(cluster: Cluster) {
     // Step 3: Set redundant Cluster equal to new point
-    self.fastpair.add(rhs: Cluster)
-      //= self.fastpair + Cluster
+    self.fastpair.add(rhs: cluster)
   }
 
   func step_two() {
     // Step 2: Merge the two closest Clusters
     if self.fastpair.count >= self.kmax && self.fastpair.count > 1 {
       let ab = fastpair.closest_pair()
-//      self.fastpair = self.fastpair - ab[1]
       self.fastpair.subtract(rhs: ab[1])
       self.mergeClusters(pt1: ab[0], pt2: ab[1])
     }
   }
 
-  func step_one(Cluster: Cluster) {
+  func step_one(cluster: Cluster) {
     // Step 1: Move the closest Cluster towards the point
     if self.fastpair.count > 0 {
       // Single pass through list of neighbor points... this could also
@@ -125,11 +117,11 @@ public class AddC {
       if self.fastpair.count == 1 {
         old = self.fastpair.points[0]
       } else {
-        old = self.fastpair.sdist(p: Cluster).sorted {
+        old = self.fastpair.sdist(p: cluster).sorted {
           ($0.0 ) <= ($1.0 )
           }[0].1 as Cluster
       }
-      self.addClusters(pt1: old, pt2: Cluster)
+      self.addClusters(pt1: old, pt2: cluster)
     }
   }
 

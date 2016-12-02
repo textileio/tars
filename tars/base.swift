@@ -20,6 +20,9 @@ public class Cluster: Object, Mappable {
   
   required convenience public init?(map: Map) {
     self.init()
+    neighDist = (try? map.value("neighDist")) ?? DBL_MAX
+    id = (try? map.value("id")) ?? UUID().uuidString
+    valid = true
   }
   
   convenience public init(x: Double, y: Double) {
@@ -39,8 +42,8 @@ public class Cluster: Object, Mappable {
   
   public func mapping(map: Map) {
     id        <- map["id"]
-    x         <- map["longitude"]// potentially convert this to geojson format
-    y         <- map["latitude"]
+    x         <- map["x"]// potentially convert this to geojson format
+    y         <- map["y"]
     count     <- map["count"]
     size      <- map["size"]
     neighId   <- map["neighbor_id"]

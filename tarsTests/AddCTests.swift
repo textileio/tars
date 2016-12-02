@@ -9,7 +9,8 @@
 //
 
 import XCTest
-import CoreGraphics
+import ObjectMapper
+import RealmSwift
 @testable import tars
 
 
@@ -167,8 +168,62 @@ class AddCTests: XCTestCase {
   }
   
   
-  func testJson() {
-    let c = Cluster(x: 1.0, y: 2.0)
-    print(c.toJSONString(prettyPrint: true))
+  func testClusterJsonInOut() {
+    let kmax = 10
+    let ps = FakeRandomPointArray()
+    let ac = AddC(kmax: kmax)
+    ac.batch(points: ps)
+    
+    let c1 = ac.clusters[0]
+    let cj = c1.toJSON()
+    let c2 = Mapper<Cluster>().map(JSON: cj)
+    XCTAssert(c1.count == c2?.count)
+  }
+  
+  func testRestartAddC() {
+    let kmax = 6
+    let ps = FakeRandomPointArray()
+    let ac1 = AddC(kmax: kmax)
+    ac1.batch(points: ps)
+    
+    var clusters = [Cluster]()
+    for c in ac1.clusters {
+      clusters.insert(c, at: 0)
+    }
+    
+    let ac2 = AddC(kmax: kmax)
+    ac2.reload(cts: clusters)
+    
+    XCTAssert(ac1.npoints == ac2.npoints)
+    let id1 = ac1.clusters.map{ s in s.id }
+    for id2 in ac2.clusters.map({ s in s.id }) {
+      XCTAssert(id1.contains(id2))
+    }
+  }
+  
+  func testRestartUpdateKmax() {
+    let kmax = 6
+    let ps = FakeRandomPointArray()
+    let ac1 = AddC(kmax: kmax)
+    ac1.batch(points: ps)
+    
+    var clusters = [Cluster]()
+    for c in ac1.clusters {
+      clusters.insert(c, at: 0)
+    }
+    let kmax2 = 8
+    let ac2 = AddC(kmax: kmax2)
+    ac2.reload(cts: clusters)
+    XCTAssert(ac1.npoints == ac2.npoints)
+    
+    let id1 = ac1.clusters.map{ s in s.id }
+    for id2 in ac2.clusters.map({ s in s.id }) {
+      XCTAssert(id1.contains(id2))
+    }
+    
+    let ps2 = FakeRandomPointArray(n: 10)
+    ac2.batch(points: ps2)
+    XCTAssert(ac2.npoints == ac1.npoints + 10)
+    XCTAssert(ac2.clusters.count == kmax2)
   }
 }
