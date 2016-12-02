@@ -6,7 +6,7 @@ target 'tars' do
   use_frameworks!
 
 
-  pod 'ObjectMapper', '~> 2.0'
+  pod 'ObjectMapper', '~> 2.2'
   pod 'RealmSwift'
 
   # Pods for tars
