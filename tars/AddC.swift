@@ -6,7 +6,7 @@
 import Foundation
 import ObjectiveC
 
-public class AddC {
+open class AddC {
 
   var kmax: Int
   var npoints: Int = 0
