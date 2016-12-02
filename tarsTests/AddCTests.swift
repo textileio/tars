@@ -166,4 +166,9 @@ class AddCTests: XCTestCase {
     }
   }
   
+  
+  func testJson() {
+    let c = Cluster(x: 1.0, y: 2.0)
+    print(c.toJSONString(prettyPrint: true))
+  }
 }

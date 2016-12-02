@@ -10,8 +10,6 @@ public class FastPair {
   var points = [Cluster]()
   var min_points: Int
   var initialized: Bool = false
-  //var neighbors = [Cluster: String]()
-//  var neighbors = Dictionary<String, Neighbor>()
 
   public init(min_points: Int = 10) {
     // min_points
@@ -107,14 +105,13 @@ public class FastPair {
       }
 
       // Add that edge, move nbr to points[i+1]
-      let neigh: Neighbor = Neighbor(neigh: self.points[nbr], dist: nbd)
       let move = self.points[nbr]
       self.points[nbr] = self.points[i + 1]
       self.points[i + 1] = move
       
       
-      self.points[i].neighId = neigh.neigh.id
-      self.points[i].neighDist = neigh.dist
+      self.points[i].neighId = move.id
+      self.points[i].neighDist = nbd
 
     }
     // No more neighbors, terminate conga line.
@@ -199,20 +196,15 @@ public class FastPair {
     self.points.append(new)
 
     if self.initialized {
-
-      let neigh: Neighbor = Neighbor(neigh: new)
-
-      self.points[self.points.count - 1].neighId = neigh.neigh.id
-      self.points[self.points.count - 1].neighDist = neigh.dist
+      self.points[self.points.count - 1].neighId = new.id
+      self.points[self.points.count - 1].neighDist = DBL_MAX
 
       for (i, q) in self.points.enumerated() {
         if q.id != new.id {
           let d = Euclidean(p1: new, p2: q)
           if d < new.neighDist {
-            let newNeigh: Neighbor = Neighbor(neigh: q, dist: d)
-            
-            self.points[self.points.count - 1].neighId = newNeigh.neigh.id
-            self.points[self.points.count - 1].neighDist = newNeigh.dist
+            self.points[self.points.count - 1].neighId = q.id
+            self.points[self.points.count - 1].neighDist = d
           }
           if q.neighId == old.id {
             if d > q.neighDist {

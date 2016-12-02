@@ -93,6 +93,7 @@ class FastPairTests: XCTestCase {
     fp.build(pts: ps)
     let cp = fp.closest_pair()
     let bf = fp.closest_pair_brute_force()
+    print(bf, cp )
     XCTAssert(bf[0] == cp[0])
     XCTAssert(bf[1] == cp[1])
   }
