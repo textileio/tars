@@ -8,7 +8,7 @@
 
 import Foundation
 
-public func FakeRandomPointArray(n: Int = 50, d: Int = 2)  -> Array<(Double, Double)> {
+func FakeRandomPointArray(n: Int = 50, d: Int = 2)  -> Array<(Double, Double)> {
   // used for creating random point sets
   var result = [(Double, Double)]()
   for _ in 1...n {
@@ -20,7 +20,7 @@ public func FakeRandomPointArray(n: Int = 50, d: Int = 2)  -> Array<(Double, Dou
   return result
 }
 
-public func FakeClusterPointArray(n: Int = 100, means: Array<(Double, Double)>, sd: Double = 0.05)  -> Array<(Double, Double)> {
+func FakeClusterPointArray(n: Int = 100, means: Array<(Double, Double)>, sd: Double = 0.05)  -> Array<(Double, Double)> {
   // used for creating random point sets
   var result: Array<(Double, Double)> = []
   for mean in means {
