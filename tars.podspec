@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.homepage = "http://set.gl"
   s.source = { :git => "git@gitlab.com:weareset/tars.git", :tag => "#{s.version}"}
 
-  s.framework = "ObjectMapper", "RealmSwift"
+  s.frameworks = ['ObjectMapper', 'RealmSwift']
 
 #  s.libraries = "ObjectMapper", "~> 2.2"
 #  s.dependency = "RealmSwift", '~> 2.1'

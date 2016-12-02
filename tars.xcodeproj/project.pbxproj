@@ -19,9 +19,6 @@
 		A27C78E91DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
 		A27C78EA1DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
 		A2A93CDE1DEE404B00D0B70A /* tars.podspec in Resources */ = {isa = PBXBuildFile; fileRef = A2A93CDD1DEE404B00D0B70A /* tars.podspec */; };
-		A2EEA4FA1DF21AFC005EB46E /* ObjectMapper.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2EEA4F91DF21AFC005EB46E /* ObjectMapper.framework */; };
-		A2EEA4FC1DF21B01005EB46E /* Realm.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2EEA4FB1DF21B01005EB46E /* Realm.framework */; };
-		A2EEA4FE1DF21B08005EB46E /* RealmSwift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2EEA4FD1DF21B08005EB46E /* RealmSwift.framework */; };
 		A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F03A4A1DF08C2A005DB801 /* util.swift */; };
 		F694FC75914F6B40C79519C1 /* Pods_tarsTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D140C569849614F6B1CBC05 /* Pods_tarsTests.framework */; };
 /* End PBXBuildFile section */
@@ -65,9 +62,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A2EEA4FE1DF21B08005EB46E /* RealmSwift.framework in Frameworks */,
-				A2EEA4FC1DF21B01005EB46E /* Realm.framework in Frameworks */,
-				A2EEA4FA1DF21AFC005EB46E /* ObjectMapper.framework in Frameworks */,
 				1E593506D3EAF2019C850A69 /* Pods_tars.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
