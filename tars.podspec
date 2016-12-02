@@ -15,7 +15,7 @@ Pod::Spec.new do |s|
 
   s.framework = "UIKit"
 
-  s.libraries = "ObjectMapper"
+  s.libraries = "ObjectMapper", "RealmSwift"
 
   s.source_files = "tars/**/*.{swift}"
 end
