@@ -24,7 +24,6 @@ class FastPairTests: XCTestCase {
   
   func testPointSet() {
     let points = FakeRandomPointArray(n: 10)
-    print(points.count)
     XCTAssert(points.count == 10)
   }
   
@@ -32,7 +31,6 @@ class FastPairTests: XCTestCase {
     let point1 = Cluster(x: Double(10.0), y: Double(10.0))
     let point2 = Cluster(x: Double(11.0), y: Double(11.0))
     let distance = Euclidean(p1: point1, p2: point2)
-    print(String(format: "%.8f", distance))
     XCTAssert(String(format: "%.8f", distance) == "1.41421356")
   }
   
@@ -70,8 +68,6 @@ class FastPairTests: XCTestCase {
     
     fp.subtract(rhs: fp.points[0])
     
-    print(fp.points.count)
-    print(ps.count)
     XCTAssert(fp.points.count == ps.count - 1)
   }
   

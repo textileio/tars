@@ -71,13 +71,6 @@ class AddCTests: XCTestCase {
     XCTAssert(sumCount == pcount - 1)
   }
   
-  func testKernel() {
-    //# For now, we're only testing the gaussian kernel
-//    let ps = FakeRandomPointArray(n: 2)
-    _ = Kernel()
-//    print(k.gaussian(pt1: ps[0], pt2: ps[1]))
-  }
-  
   func testCallAndClusters(){
     let kmax = 10
     let ps = FakeRandomPointArray()
@@ -99,7 +92,6 @@ class AddCTests: XCTestCase {
     let clusters = ac.trim(p: 0.8)
     // not coming out true all the time... need to dig deeper. 
     // might be my random Gaussian method doesn't match python's close enough
-    print(clusters.count , means.count)
     XCTAssert(clusters.count == means.count)
     
   }
@@ -164,15 +156,6 @@ class AddCTests: XCTestCase {
     }
   }
   
-//  func testClusterStupidQuickly() {
-//    let kmax = 14
-//    let ps = ClusterSet(n: 10000) as Array<Cluster>
-//    measure {
-//      let ac = AddC(kmax: kmax)
-//      ac.batch(points: ps)
-//    }
-//  }
-  
   func testClusterTrimQuickly() {
     let kmax = 10
     let ps = FakeRandomPointArray()
@@ -183,28 +166,4 @@ class AddCTests: XCTestCase {
     }
   }
   
-  func testplusterTrimQuickly() {
-    let kmax = 10
-    let ps = FakeRandomPointArray()
-    print("count pts", ps.count)
-    let ac = AddC(kmax: kmax)
-    ac.batch(points: ps)
-    var t = 0
-    
-    print("count clus", ac.clusters.count)
-    for c in ac.clusters {
-      print(c.count, c.size, c.x, c.y)
-      t += c.count
-    }
-    print(t)
-    t = 0
-    print("top")
-    let top = ac.trim(p: 0.2)
-    print("count top", top.count)
-    for c in top {
-      print(c.neighDist)
-      t+=c.count
-    }
-    print(t)
-  }
 }

@@ -161,11 +161,8 @@ public class FastPair {
     var a = self.points[0]  // Start with first point
     var d = a.neighDist
     var b = self.points[1]
-//    if let dd = a.neighDist {
-//      d = dd
-//    }
+    
     for p in self.points {
-//      if let g = self.neighbors[p.id] {
         if p.neighDist < d {
           a = p  // Update `a` and distance `d`
           d = p.neighDist
@@ -173,9 +170,8 @@ public class FastPair {
       if p.id == a.neighId {
         b = p
       }
-//      }
     }
-    // this should be tightend up
+    // this is stupid, should be tightend up
     if a.neighId != b.id {
       for p in self.points {
         if p.id == a.neighId {
@@ -183,7 +179,6 @@ public class FastPair {
         }
       }
     }
-//    let b = self.neighbors[a.id]?.neigh
     return [a,b]
 
   }
@@ -205,14 +200,8 @@ public class FastPair {
 
     if self.initialized {
 
-//      self.neighbors[old.id] = nil
-
       let neigh: Neighbor = Neighbor(neigh: new)
 
-//      self.neighbors[new.id] = neigh
-      
-//      let idx = self.points.index(of: new)
-      
       self.points[self.points.count - 1].neighId = neigh.neigh.id
       self.points[self.points.count - 1].neighDist = neigh.dist
 
@@ -221,7 +210,6 @@ public class FastPair {
           let d = Euclidean(p1: new, p2: q)
           if d < new.neighDist {
             let newNeigh: Neighbor = Neighbor(neigh: q, dist: d)
-//            self.neighbors[new.id] = newNeigh
             
             self.points[self.points.count - 1].neighId = newNeigh.neigh.id
             self.points[self.points.count - 1].neighDist = newNeigh.dist
