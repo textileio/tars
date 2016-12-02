@@ -202,7 +202,7 @@ class AddCTests: XCTestCase {
     let top = ac.trim(p: 0.2)
     print("count top", top.count)
     for c in top {
-      print(c.count, c.size, c.x, c.y)
+      print(c.neighDist)
       t+=c.count
     }
     print(t)

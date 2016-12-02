@@ -18,8 +18,8 @@ public class Cluster: Object, Mappable, ProtoCentroid {
   public var x: Double = 0.0
   public var y: Double = 0.0
   public var valid: Bool = false
-//  public var neighbId: String = UUID().uuidString
-//  public var neighbDist: Double = DBL_MAX
+  public var neighId: String = ""
+  public var neighDist: Double = DBL_MAX
   
 //  public init(x: Double, y: Double) {
 //    self.x = x
@@ -41,6 +41,8 @@ public class Cluster: Object, Mappable, ProtoCentroid {
     self.x = x
     self.y = y
     self.valid = true
+    self.neighId = self.id
+    self.neighDist = DBL_MAX
   }
   
   public func update(x: Double, y: Double) {

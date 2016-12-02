@@ -41,7 +41,6 @@ class FastPairTests: XCTestCase {
     XCTAssert(fp.min_points == 10)
     XCTAssert(fp.initialized == false)
     XCTAssert(fp.points.count == fp.count)
-    XCTAssert(fp.neighbors.count == 0)
   }
   
   func testBuild() {
@@ -49,7 +48,6 @@ class FastPairTests: XCTestCase {
     let fp = FastPair()
     fp.build(pts: ps)
     XCTAssert(fp.count == ps.count)
-    XCTAssert(fp.neighbors.count == ps.count)
     XCTAssert(fp.initialized == true)
   }
   
@@ -182,11 +180,8 @@ class FastPairTests: XCTestCase {
     XCTAssert(fp.count == ps.count)
     
     let sd = fp.sdist(p: new).sorted { ($0.0 ) < ($1.0 ) }
-    if let neigh = fp.neighbors[new.id] {
-      XCTAssert(sd[0].1 == neigh.neigh)
-    } else {
-      XCTAssert(false)
-    }
+    
+    XCTAssert(sd[0].1.id == new.neighId)
   }
   func test_merge_closest() {
     // This needs to be 'fleshed' out more... lots of things to test here

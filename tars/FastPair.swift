@@ -11,7 +11,7 @@ public class FastPair {
   var min_points: Int
   var initialized: Bool = false
   //var neighbors = [Cluster: String]()
-  var neighbors = Dictionary<String, Neighbor>()
+//  var neighbors = Dictionary<String, Neighbor>()
 
   public init(min_points: Int = 10) {
     // min_points
@@ -30,8 +30,11 @@ public class FastPair {
     //
     self.points.append(rhs)
     if self.initialized {
+      let idx = self.points.count - 1
       let neigh = self.find_neighbor(p: rhs)
-      self.neighbors[rhs.id] = neigh
+      self.points[idx].neighId = neigh.neigh.id
+      self.points[idx].neighDist = neigh.dist
+//      self.neighbors[rhs.id] = neigh
     } else if (self.points.count >= self.min_points) {
       self.build()
     }
@@ -48,10 +51,13 @@ public class FastPair {
     
     if self.initialized {
       // We must update neighbors of points for (which `p` had been nearest.
-      for q in self.points {
-        if self.neighbors[q.id]?.neigh.id == rhs.id {
+      for (i, q) in self.points.enumerated() {
+        if q.neighId == rhs.id {
           let neigh = self.find_neighbor(p: q)
-          self.neighbors[q.id] = neigh
+//          self.neighbors[q.id] = neigh
+          
+          self.points[i].neighId = neigh.neigh.id
+          self.points[i].neighDist = neigh.dist
         }
       }
     }
@@ -92,9 +98,9 @@ public class FastPair {
     // Go through and find all neighbors, placing then in a conga line
     for i in 0...np-1 {
       // Find neighbor to p[0] to start
-      var nbr = i + 1
+      var nbr = i
       var nbd = Double(FLT_MAX)
-
+      
       for j in i+1...np {
         let d = Euclidean(p1: self.points[i], p2: self.points[j])
         if d < nbd {
@@ -105,15 +111,22 @@ public class FastPair {
 
       // Add that edge, move nbr to points[i+1]
       let neigh: Neighbor = Neighbor(neigh: self.points[nbr], dist: nbd)
-      self.neighbors[self.points[i].id] = neigh
+//      self.neighbors[self.points[i].id] = neigh
+      let move = self.points[nbr]
       self.points[nbr] = self.points[i + 1]
-      self.points[i + 1] = (self.neighbors[self.points[i].id]?.neigh)!
+      self.points[i + 1] = move
+//      self.points[i + 1] = (self.neighbors[self.points[i].id]?.neigh)!
+      
+      
+      self.points[i].neighId = neigh.neigh.id
+      self.points[i].neighDist = neigh.dist
 
     }
     // No more neighbors, terminate conga line.
     // Last person on the line has no
-    let neigh: Neighbor = Neighbor(neigh: self.points[np], dist: Double(FLT_MAX))
-    self.neighbors[self.points[np].id] = neigh
+    
+    self.points[np].neighId = self.points[np].neighId
+    self.points[np].neighDist = DBL_MAX
 
     self.initialized = true
   }
@@ -151,24 +164,35 @@ public class FastPair {
         return self.closest_pair_brute_force()
     }
     var a = self.points[0]  // Start with first point
-    var d = Double(FLT_MAX)
-    if let dd = self.neighbors[a.id]?.dist {
-      d = dd
-    }
+    var d = a.neighDist
+    var b = self.points[1]
+//    if let dd = a.neighDist {
+//      d = dd
+//    }
     for p in self.points {
-      if let g = self.neighbors[p.id] {
-        if g.dist < d {
+//      if let g = self.neighbors[p.id] {
+        if p.neighDist < d {
           a = p  // Update `a` and distance `d`
-          d = g.dist
+          d = p.neighDist
+        }
+      if p.id == a.neighId {
+        b = p
+      }
+//      }
+    }
+    // this should be tightend up
+    if a.neighId != b.id {
+      for p in self.points {
+        if p.id == a.neighId {
+          b = p
         }
       }
     }
-    let b = self.neighbors[a.id]?.neigh
-    return [a,b!]
+//    let b = self.neighbors[a.id]?.neigh
+    return [a,b]
 
   }
-
-
+  
   func update_point(old: Cluster, new: Cluster) {
     // Update point location, neighbors, and distances.
     //    All distances to point have changed, we need to recompute all aspects
@@ -186,26 +210,41 @@ public class FastPair {
 
     if self.initialized {
 
-      self.neighbors[old.id] = nil
+//      self.neighbors[old.id] = nil
 
       let neigh: Neighbor = Neighbor(neigh: new)
 
-      self.neighbors[new.id] = neigh
+//      self.neighbors[new.id] = neigh
+      
+//      let idx = self.points.index(of: new)
+      
+      self.points[self.points.count - 1].neighId = neigh.neigh.id
+      self.points[self.points.count - 1].neighDist = neigh.dist
 
-      for q in self.points {
+      for (i, q) in self.points.enumerated() {
         if q.id != new.id {
           let d = Euclidean(p1: new, p2: q)
-          if d < (self.neighbors[new.id]?.dist)! {
+          if d < new.neighDist {
             let newNeigh: Neighbor = Neighbor(neigh: q, dist: d)
-            self.neighbors[new.id] = newNeigh
+//            self.neighbors[new.id] = newNeigh
+            
+            self.points[self.points.count - 1].neighId = newNeigh.neigh.id
+            self.points[self.points.count - 1].neighDist = newNeigh.dist
           }
-          if self.neighbors[q.id]?.neigh.id == old.id {
-            if d > (self.neighbors[q.id]?.dist)! {
+          if q.neighId == old.id {
+            if d > q.neighDist {
               let neigh = self.find_neighbor(p: q)
-              self.neighbors[q.id] = neigh
+//              self.neighbors[q.id] = neigh
+              
+              self.points[i].neighId = neigh.neigh.id
+              self.points[i].neighDist = neigh.dist
+              
             } else {
-              self.neighbors[q.id]?.neigh = new
-              self.neighbors[q.id]?.dist = d
+//              self.neighbors[q.id]?.neigh = new
+//              self.neighbors[q.id]?.dist = d
+              
+              self.points[i].neighId = new.id
+              self.points[i].neighDist = d
             }
           }
         }
