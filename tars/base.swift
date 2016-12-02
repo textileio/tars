@@ -2,7 +2,7 @@ import Foundation
 import ObjectMapper
 import RealmSwift
 
-public class Cluster: Object, Mappable {
+open class Cluster: Object, Mappable {
   public var id: String = UUID().uuidString
   public var count: Int = 0
   public var size: Double = 0.0
