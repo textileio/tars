@@ -13,9 +13,9 @@ Pod::Spec.new do |s|
   s.homepage = "http://set.gl"
   s.source = { :git => "git@gitlab.com:weareset/tars.git", :tag => "#{s.version}"}
 
-# s.frameworks = "UIKit"
+  s.framework = "ObjectMapper", "RealmSwift"
 
-  s.libraries = "ObjectMapper", "~> 2.2"
+#  s.libraries = "ObjectMapper", "~> 2.2"
 #  s.dependency = "RealmSwift", '~> 2.1'
 
   s.source_files = "tars/**/*.{swift}"
