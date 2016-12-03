@@ -8,7 +8,7 @@ import ObjectiveC
 
 open class AddC {
 
-  var kmax: Int
+  public var kmax: Int
   var npoints: Int = 0
   var fastpair: FastPair
   
