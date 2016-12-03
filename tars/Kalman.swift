@@ -26,16 +26,16 @@ public class Kalman {
     return sqrt(variance)
   }
   
-  init( x: Double, y: Double, timeStampMilliSec: Double, qMetersSecDecay: Double = 3.0, minAccuracy: Double = 1.0) {
-    self.y=y
-    self.x=x
-    self.variance = 1.0
-    self.timeStampMilliSec = timeStampMilliSec
+  init(qMetersSecDecay: Double = 3.0, minAccuracy: Double = 1.0) {
+    self.y = DBL_MAX
+    self.x = DBL_MAX
+    self.timeStampMilliSec = DBL_MAX 
+    self.variance = -1
     self.qMetersSecDecay = qMetersSecDecay
     self.minAccuracy = minAccuracy
   }
   
-  public func Process(x: Double, y: Double, accuracy: Double, timeStampMilliSec: Double) {
+  public func process(x: Double, y: Double, accuracy: Double, timeStampMilliSec: Double) {
     var accuracy = accuracy
     if (accuracy < self.minAccuracy) {
       accuracy = self.minAccuracy

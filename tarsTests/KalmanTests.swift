@@ -37,9 +37,10 @@ class KalmanTests: XCTestCase {
   
   func testInit() {
     let pt = Points[0]
-    let kalman = Kalman( x: pt.0, y: pt.1, timeStampMilliSec: pt.2)
-    var cp = Points[1]
-    kalman.Process(x: cp.0, y: cp.1, accuracy: 20.0, timeStampMilliSec: cp.2)
+    let kalman = Kalman()
+    kalman.process( x: pt.0, y: pt.1, accuracy: 20.0, timeStampMilliSec: pt.2)
+    let cp = Points[1]
+    kalman.process(x: cp.0, y: cp.1, accuracy: 20.0, timeStampMilliSec: cp.2)
     let MINX = min(pt.0, cp.0)
     let MAXX = max(pt.0, cp.0)
     let MINY = min(pt.1, cp.1)
