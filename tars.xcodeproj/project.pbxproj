@@ -20,6 +20,8 @@
 		A27C78EA1DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
 		A2A93CDE1DEE404B00D0B70A /* tars.podspec in Resources */ = {isa = PBXBuildFile; fileRef = A2A93CDD1DEE404B00D0B70A /* tars.podspec */; };
 		A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F03A4A1DF08C2A005DB801 /* util.swift */; };
+		A2F427DF1DF32A92008F29B3 /* Kalman.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F427DE1DF32A92008F29B3 /* Kalman.swift */; };
+		A2F427E11DF3315D008F29B3 /* KalmanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F427E01DF3315D008F29B3 /* KalmanTests.swift */; };
 		F694FC75914F6B40C79519C1 /* Pods_tarsTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D140C569849614F6B1CBC05 /* Pods_tarsTests.framework */; };
 /* End PBXBuildFile section */
 
@@ -54,6 +56,8 @@
 		A2EEA4FB1DF21B01005EB46E /* Realm.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Realm.framework; path = "../../../Library/Developer/Xcode/DerivedData/tars-bwugqkhmowndbbdsjkeyyukulovp/Build/Products/Debug-iphonesimulator/Realm/Realm.framework"; sourceTree = "<group>"; };
 		A2EEA4FD1DF21B08005EB46E /* RealmSwift.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = RealmSwift.framework; path = "../../../Library/Developer/Xcode/DerivedData/tars-bwugqkhmowndbbdsjkeyyukulovp/Build/Products/Debug-iphonesimulator/RealmSwift/RealmSwift.framework"; sourceTree = "<group>"; };
 		A2F03A4A1DF08C2A005DB801 /* util.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = util.swift; sourceTree = "<group>"; };
+		A2F427DE1DF32A92008F29B3 /* Kalman.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Kalman.swift; sourceTree = "<group>"; };
+		A2F427E01DF3315D008F29B3 /* KalmanTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KalmanTests.swift; sourceTree = "<group>"; };
 		E512143C878E17E63EF8AA7C /* Pods_tars.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_tars.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -116,6 +120,7 @@
 				A27C78C81DE4E8680078B795 /* tars.h */,
 				A27C78E81DE4EA500078B795 /* base.swift */,
 				A27C78E21DE4E9000078B795 /* AddC.swift */,
+				A2F427DE1DF32A92008F29B3 /* Kalman.swift */,
 				A27C78DF1DE4E8A60078B795 /* FastPair.swift */,
 				A27C78C91DE4E8680078B795 /* Info.plist */,
 				A2F03A4A1DF08C2A005DB801 /* util.swift */,
@@ -128,6 +133,7 @@
 			children = (
 				A27C78D31DE4E8680078B795 /* FastPairTests.swift */,
 				A27C78E51DE4E90C0078B795 /* AddCTests.swift */,
+				A2F427E01DF3315D008F29B3 /* KalmanTests.swift */,
 				A27C78D51DE4E8680078B795 /* Info.plist */,
 			);
 			path = tarsTests;
@@ -344,6 +350,7 @@
 			files = (
 				A27C78E01DE4E8A60078B795 /* FastPair.swift in Sources */,
 				A27C78E31DE4E9000078B795 /* AddC.swift in Sources */,
+				A2F427DF1DF32A92008F29B3 /* Kalman.swift in Sources */,
 				A27C78E91DE4EA500078B795 /* base.swift in Sources */,
 				A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */,
 			);
@@ -354,6 +361,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A27C78E11DE4E8A60078B795 /* FastPair.swift in Sources */,
+				A2F427E11DF3315D008F29B3 /* KalmanTests.swift in Sources */,
 				A27C78E71DE4E90C0078B795 /* AddCTests.swift in Sources */,
 				A27C78D41DE4E8680078B795 /* FastPairTests.swift in Sources */,
 				A27C78EA1DE4EA500078B795 /* base.swift in Sources */,

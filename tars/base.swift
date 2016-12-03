@@ -41,7 +41,7 @@ open class Cluster: Object, Mappable {
   }
   
   public func mapping(map: Map) {
-    id        <- map["id"]
+    id        <- map["orig_id"]
     x         <- map["x"]// potentially convert this to geojson format
     y         <- map["y"]
     count     <- map["count"]
