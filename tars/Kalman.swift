@@ -26,7 +26,7 @@ public class Kalman {
     return sqrt(variance)
   }
   
-  init(qMetersSecDecay: Double = 3.0, minAccuracy: Double = 1.0) {
+  public init(qMetersSecDecay: Double = 3.0, minAccuracy: Double = 1.0) {
     self.y = DBL_MAX
     self.x = DBL_MAX
     self.timeStampMilliSec = DBL_MAX 
