@@ -60,8 +60,14 @@ public class Kalman {
       // NB: because K is dimensionless, it doesn't matter that variance has different units to lat and lng
       let K: Double = self.variance / (self.variance + accuracy * accuracy)
       // apply K
-      self.y += K * (y - self.y)
-      self.x += K * (x - self.x)
+      let newY = self.y + K * (y - self.y)
+      let newX = self.x + K * (x - self.x)
+      if !newY.isNaN {
+        self.y = newY
+      }
+      if !newX.isNaN {
+        self.x = newX
+      }
       // new Covarariance  matrix is (IdentityMatrix - K) * Covarariance
       self.variance = (1 - K) * variance
     }
