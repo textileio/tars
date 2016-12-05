@@ -14,7 +14,7 @@ open class AddC {
   
   public init(kmax: Int = 100) {
     self.kmax = kmax
-    self.fastpair = FastPair(min_points: kmax)
+    self.fastpair = FastPair(min_points: 3)
   }
   
   public func reload(cts: Array<Cluster>) {
