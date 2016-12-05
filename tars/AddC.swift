@@ -60,19 +60,23 @@ open class AddC {
     self.fastpair.update_point(old: pt1, new: pt1)
   }
   
-  public func add(x: Double, y: Double) {
-    self.add(pt: Cluster(x: x, y: y))
+  public func add(x: Double, y: Double, count: Int = 0) {
+    let cluster = Cluster(x: x, y: y)
+    cluster.count = count
+    self.add(pt: cluster)
   }
   
-  public func add(pt: (Double,Double)) {
-    self.add(pt: Cluster(x: pt.0, y: pt.1))
+  public func add(pt: (Double,Double), count: Int = 0) {
+    let cluster = Cluster(x: pt.0, y: pt.1)
+    cluster.count = count
+    self.add(pt: cluster)
   }
   
   public func add(pt: Cluster) {
     self.step_one(cluster: pt)
     self.step_two()
     self.step_three(cluster: pt)
-    self.npoints += 1
+    self.npoints += 1 + pt.count
   }
   
   public func batch (points: Array<Cluster>) {

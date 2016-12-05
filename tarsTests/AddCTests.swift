@@ -227,4 +227,20 @@ class AddCTests: XCTestCase {
     XCTAssert(ac2.npoints == ac1.npoints + 10)
     XCTAssert(ac2.clusters.count == kmax2)
   }
+  
+  func testAddClusterWithCount() {
+    let kmax = 10
+    let ps = FakeRandomPointArray(n: 100)
+    let ac = AddC(kmax: kmax)
+    for p in ps {
+      ac.add(pt: p)
+    }
+    XCTAssert(ac.count == kmax)
+    XCTAssert(ac.npoints == 100)
+    let cluster = Cluster(x: 0.5, y: 0.5)
+    cluster.count = 9
+    ac.add(pt: cluster)
+    XCTAssert(ac.count == kmax)
+    XCTAssert(ac.npoints == 110)
+  }
 }

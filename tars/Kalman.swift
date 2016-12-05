@@ -10,7 +10,7 @@ import Foundation
 
 
 public class Kalman {
-  private var minAccuracy: Double
+  public var minAccuracy: Double = 1.0
   private var qMetersSecDecay: Double
   public var timeStampMilliSec: Double
   public var x: Double
@@ -26,13 +26,12 @@ public class Kalman {
     return sqrt(variance)
   }
   
-  public init(qMetersSecDecay: Double = 3.0, minAccuracy: Double = 1.0) {
+  public init(qMetersSecDecay: Double = 3.0) {
     self.y = DBL_MAX
     self.x = DBL_MAX
     self.timeStampMilliSec = DBL_MAX 
     self.variance = -1
     self.qMetersSecDecay = qMetersSecDecay
-    self.minAccuracy = minAccuracy
   }
   
   public func process(x: Double, y: Double, accuracy: Double, timeStampMilliSec: Double) {
