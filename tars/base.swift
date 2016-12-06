@@ -2,20 +2,19 @@ import Foundation
 import ObjectMapper
 import RealmSwift
 
-open class Cluster: Object {
-  public dynamic var id: String = ""
-  public dynamic var count: Int = 0
-  public dynamic var size: Double = 0.0
-  public dynamic var x: Double = 0.0
-  public dynamic var y: Double = 0.0
-  public dynamic var valid: Bool = false
-  public dynamic var neighId: String = ""
-  public dynamic var neighDist: Double = DBL_MAX
-  public dynamic var externalId: String = ""
+open class Cluster: NSObject {
+  public var id: String = ""
+  public var count: Int = 0
+  public var size: Double = 0.0
+  public var x: Double = 0.0
+  public var y: Double = 0.0
+  public var valid: Bool = false
+  public var neighId: String = ""
+  public var neighDist: Double = DBL_MAX
   
-  override open static func primaryKey() -> String? {
-    return "id"
-  }
+//  override open static func primaryKey() -> String? {
+//    return "id"
+//  }
   
   override open var hashValue: Int {
     get {
