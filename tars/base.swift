@@ -3,14 +3,14 @@ import ObjectMapper
 import RealmSwift
 
 open class Cluster: Object, Mappable {
-  dynamic public var id: String = UUID().uuidString
-  dynamic public var count: Int = 0
-  dynamic public var size: Double = 0.0
-  dynamic public var x: Double = 0.0
-  dynamic public var y: Double = 0.0
-  dynamic public var valid: Bool = false
-  dynamic public var neighId: String = ""
-  dynamic public var neighDist: Double = DBL_MAX
+  public var id: String = UUID().uuidString
+  public var count: Int = 0
+  public var size: Double = 0.0
+  public var x: Double = 0.0
+  public var y: Double = 0.0
+  public var valid: Bool = false
+  public var neighId: String = ""
+  public var neighDist: Double = DBL_MAX
   
   override open var hashValue: Int {
     get {
