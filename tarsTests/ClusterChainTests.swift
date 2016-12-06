@@ -11,7 +11,8 @@ import RealmSwift
 class ClusterChainTests: XCTestCase {
   
   func testCreateChain() {
-    let UserClusters = ClusterChain(userId: "TestUser")
+    let UserClusters = ClusterChain()
+    UserClusters.setRealmForUser(userId: "TestUser")
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 0)
     XCTAssert(UserClusters.RollupHrClusters.clusters.count == 0)
     XCTAssert(UserClusters.RollupDayClusters.clusters.count == 0)
@@ -20,8 +21,8 @@ class ClusterChainTests: XCTestCase {
   
   func testAddRecords() {
     let calendar = Calendar.current
-    let UserClusters = ClusterChain(userId: "TestUser")
-    UserClusters.clearAll()
+    let UserClusters = ClusterChain()
+    UserClusters.setRealmForUser(userId: "TestUser")
     let now = Date()
     var x = 0.0
     var y = 0.0
@@ -50,8 +51,11 @@ class ClusterChainTests: XCTestCase {
   
   func testReloadClusters() {
     let calendar = Calendar.current
-    let UserClusters = ClusterChain(userId: "TestUser")
-    UserClusters.clearAll()
+    
+    let UserClusters = ClusterChain()
+    UserClusters.setRealmForUser(userId: "TestUser")
+    UserClusters.reload()
+    
     let now = Date()
     var x = 0.0
     var y = 0.0
@@ -77,7 +81,9 @@ class ClusterChainTests: XCTestCase {
     
     UserClusters.save()
     
-    let UserClusters2 = ClusterChain(userId: "TestUser")
+    let UserClusters2 = ClusterChain()
+    UserClusters2.setRealmForUser(userId: "TestUser")
+    UserClusters2.reload()
 //    UserClusters2.reload()
     print(UserClusters2.RollupHrClusters.clusters.count)
     print(UserClusters2.RollupDayClusters.clusters.count)
@@ -91,7 +97,8 @@ class ClusterChainTests: XCTestCase {
   
   func testUpdateResults() {
     let calendar = Calendar.current
-    let UserClusters = ClusterChain(userId: "TestUser")
+    let UserClusters = ClusterChain()
+    UserClusters.setRealmForUser(userId: "TestUser")
     let now = Date()
     var x = 0.0
     var y = 0.0

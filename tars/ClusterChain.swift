@@ -141,14 +141,12 @@ open class ClusterChain {
   // for converting date to time string
   private let formatter = ISO8601DateFormatter()
   
-  public init(userId: String) {
+  public init() {
     self.hrLast = 0
     self.dayLast = 0
     self.StreamingClusters = AddC(kmax: self.streamKmax)
     self.RollupHrClusters = AddC(kmax: self.hrKmax)
     self.RollupDayClusters = AddC(kmax: self.dayKmax)
-    self.setRealmForUser(userId: userId)
-    self.reload()
   }
   
   public func clearAll(){
