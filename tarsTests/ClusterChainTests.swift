@@ -78,7 +78,9 @@ class ClusterChainTests: XCTestCase {
     UserClusters.save()
     
     let UserClusters2 = ClusterChain(userId: "TestUser")
-    UserClusters2.reload()
+//    UserClusters2.reload()
+    print(UserClusters2.RollupHrClusters.clusters.count)
+    print(UserClusters2.RollupDayClusters.clusters.count)
     XCTAssert(UserClusters2.RollupHrClusters.clusters.count == 6)
     XCTAssert(UserClusters2.RollupDayClusters.clusters.count == 3)
     

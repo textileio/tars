@@ -147,6 +147,8 @@ open class ClusterChain {
     self.StreamingClusters = AddC(kmax: self.streamKmax)
     self.RollupHrClusters = AddC(kmax: self.hrKmax)
     self.RollupDayClusters = AddC(kmax: self.dayKmax)
+    self.setRealmForUser(userId: userId)
+    self.reload()
   }
   
   public func clearAll(){
@@ -158,7 +160,7 @@ open class ClusterChain {
     }
   }
   
-  open func setDefaultRealmForUser(userId: String) {
+  open func setRealmForUser(userId: String) {
     var config = Realm.Configuration()
     config.fileURL = config.fileURL!.deletingLastPathComponent().appendingPathComponent("\(userId).realm")
     Realm.Configuration.defaultConfiguration = config
