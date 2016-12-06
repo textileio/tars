@@ -169,17 +169,17 @@ class AddCTests: XCTestCase {
   }
   
   
-  func testClusterJsonInOut() {
-    let kmax = 10
-    let ps = FakeRandomPointArray()
-    let ac = AddC(kmax: kmax)
-    ac.batch(points: ps)
-    
-    let c1 = ac.clusters[0]
-    let cj = c1.toJSON()
-    let c2 = Mapper<Cluster>().map(JSON: cj)
-    XCTAssert(c1.count == c2?.count)
-  }
+//  func testClusterJsonInOut() {
+//    let kmax = 10
+//    let ps = FakeRandomPointArray()
+//    let ac = AddC(kmax: kmax)
+//    ac.batch(points: ps)
+//    
+//    let c1 = ac.clusters[0]
+//    let cj = c1.toJSON()
+//    let c2 = Mapper<Cluster>().map(JSON: cj)
+//    XCTAssert(c1.count == c2?.count)
+//  }
   
   func testRestartAddC() {
     let kmax = 6

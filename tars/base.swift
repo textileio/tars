@@ -2,15 +2,20 @@ import Foundation
 import ObjectMapper
 import RealmSwift
 
-open class Cluster: Object, Mappable {
-  public var id: String = UUID().uuidString
-  public var count: Int = 0
-  public var size: Double = 0.0
-  public var x: Double = 0.0
-  public var y: Double = 0.0
-  public var valid: Bool = false
-  public var neighId: String = ""
-  public var neighDist: Double = DBL_MAX
+open class Cluster: Object {
+  public dynamic var id: String = ""
+  public dynamic var count: Int = 0
+  public dynamic var size: Double = 0.0
+  public dynamic var x: Double = 0.0
+  public dynamic var y: Double = 0.0
+  public dynamic var valid: Bool = false
+  public dynamic var neighId: String = ""
+  public dynamic var neighDist: Double = DBL_MAX
+  public dynamic var externalId: String = ""
+  
+  override open static func primaryKey() -> String? {
+    return "id"
+  }
   
   override open var hashValue: Int {
     get {
@@ -18,12 +23,13 @@ open class Cluster: Object, Mappable {
     }
   }
   
-  required convenience public init?(map: Map) {
-    self.init()
-    neighDist = (try? map.value("neighDist")) ?? DBL_MAX
-    id = (try? map.value("id")) ?? UUID().uuidString
-    valid = true
-  }
+//  required convenience public init?(map: Map) {
+//    self.init()
+//    neighDist = (try? map.value("neighDist")) ?? DBL_MAX
+//    neighId = (try? map.value("neighbor_id")) ?? ""
+//    id = (try? map.value("id")) ?? UUID().uuidString
+//    valid = true
+//  }
   
   convenience public init(x: Double, y: Double) {
     self.init()
@@ -32,6 +38,7 @@ open class Cluster: Object, Mappable {
     self.valid = true
     self.neighId = self.id
     self.neighDist = DBL_MAX
+    self.id = UUID().uuidString
   }
   
   public func update(x: Double, y: Double) {
@@ -40,15 +47,15 @@ open class Cluster: Object, Mappable {
     if !self.valid {self.valid = true}
   }
   
-  public func mapping(map: Map) {
-    id        <- map["orig_id"]
-    x         <- map["x"]// potentially convert this to geojson format
-    y         <- map["y"]
-    count     <- map["count"]
-    size      <- map["size"]
-    neighId   <- map["neighbor_id"]
-    neighDist <- map["neighbor_distance"]
-  }
+//  public func mapping(map: Map) {
+//    id        <- map["orig_id"]
+//    x         <- map["x"]// potentially convert this to geojson format
+//    y         <- map["y"]
+//    count     <- map["count"]
+//    size      <- map["size"]
+//    neighId   <- map["neighbor_id"]
+//    neighDist <- map["neighbor_distance"]
+//  }
 }
 
 public func ==(lhs: Cluster, rhs: Cluster) -> Bool {

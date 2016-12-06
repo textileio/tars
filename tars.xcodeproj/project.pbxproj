@@ -12,13 +12,11 @@
 		A27C78D41DE4E8680078B795 /* FastPairTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78D31DE4E8680078B795 /* FastPairTests.swift */; };
 		A27C78D61DE4E8680078B795 /* tars.h in Headers */ = {isa = PBXBuildFile; fileRef = A27C78C81DE4E8680078B795 /* tars.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		A27C78E01DE4E8A60078B795 /* FastPair.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78DF1DE4E8A60078B795 /* FastPair.swift */; };
-		A27C78E11DE4E8A60078B795 /* FastPair.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78DF1DE4E8A60078B795 /* FastPair.swift */; };
 		A27C78E31DE4E9000078B795 /* AddC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E21DE4E9000078B795 /* AddC.swift */; };
-		A27C78E41DE4E9000078B795 /* AddC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E21DE4E9000078B795 /* AddC.swift */; };
 		A27C78E71DE4E90C0078B795 /* AddCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E51DE4E90C0078B795 /* AddCTests.swift */; };
 		A27C78E91DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
-		A27C78EA1DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
 		A2A93CDE1DEE404B00D0B70A /* tars.podspec in Resources */ = {isa = PBXBuildFile; fileRef = A2A93CDD1DEE404B00D0B70A /* tars.podspec */; };
+		A2E57BA71DF748D800994825 /* RealmTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E57BA61DF748D800994825 /* RealmTests.swift */; };
 		A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F03A4A1DF08C2A005DB801 /* util.swift */; };
 		A2F427DF1DF32A92008F29B3 /* Kalman.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F427DE1DF32A92008F29B3 /* Kalman.swift */; };
 		A2F427E11DF3315D008F29B3 /* KalmanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F427E01DF3315D008F29B3 /* KalmanTests.swift */; };
@@ -52,6 +50,7 @@
 		A27C78E51DE4E90C0078B795 /* AddCTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddCTests.swift; sourceTree = "<group>"; };
 		A27C78E81DE4EA500078B795 /* base.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = base.swift; sourceTree = "<group>"; };
 		A2A93CDD1DEE404B00D0B70A /* tars.podspec */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; fileEncoding = 4; path = tars.podspec; sourceTree = "<group>"; };
+		A2E57BA61DF748D800994825 /* RealmTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RealmTests.swift; sourceTree = "<group>"; };
 		A2EEA4F91DF21AFC005EB46E /* ObjectMapper.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ObjectMapper.framework; path = "../../../Library/Developer/Xcode/DerivedData/tars-bwugqkhmowndbbdsjkeyyukulovp/Build/Products/Debug-iphonesimulator/ObjectMapper/ObjectMapper.framework"; sourceTree = "<group>"; };
 		A2EEA4FB1DF21B01005EB46E /* Realm.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Realm.framework; path = "../../../Library/Developer/Xcode/DerivedData/tars-bwugqkhmowndbbdsjkeyyukulovp/Build/Products/Debug-iphonesimulator/Realm/Realm.framework"; sourceTree = "<group>"; };
 		A2EEA4FD1DF21B08005EB46E /* RealmSwift.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = RealmSwift.framework; path = "../../../Library/Developer/Xcode/DerivedData/tars-bwugqkhmowndbbdsjkeyyukulovp/Build/Products/Debug-iphonesimulator/RealmSwift/RealmSwift.framework"; sourceTree = "<group>"; };
@@ -133,6 +132,7 @@
 			children = (
 				A27C78D31DE4E8680078B795 /* FastPairTests.swift */,
 				A27C78E51DE4E90C0078B795 /* AddCTests.swift */,
+				A2E57BA61DF748D800994825 /* RealmTests.swift */,
 				A2F427E01DF3315D008F29B3 /* KalmanTests.swift */,
 				A27C78D51DE4E8680078B795 /* Info.plist */,
 			);
@@ -360,12 +360,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A27C78E11DE4E8A60078B795 /* FastPair.swift in Sources */,
 				A2F427E11DF3315D008F29B3 /* KalmanTests.swift in Sources */,
 				A27C78E71DE4E90C0078B795 /* AddCTests.swift in Sources */,
 				A27C78D41DE4E8680078B795 /* FastPairTests.swift in Sources */,
-				A27C78EA1DE4EA500078B795 /* base.swift in Sources */,
-				A27C78E41DE4E9000078B795 /* AddC.swift in Sources */,
+				A2E57BA71DF748D800994825 /* RealmTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
