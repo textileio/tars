@@ -125,7 +125,7 @@ open class ClusterChain {
   public var dayLast: Double = 0
   
   private var streamKmax: Int = 4
-  private var hrKmax: Int = 6
+  private var hrKmax: Int = 8
   private var dayKmax: Int = 50
   
   private var lastX: Double = DBL_MAX
@@ -326,7 +326,7 @@ open class ClusterChain {
     
     if interval > self.hrLast + self.hrInterval {
       // get the top clusters from our streaming data
-      for c in self.StreamingClusters.trim(p: 0.1) {
+      for c in self.StreamingClusters.trim(p: 0.5) {
         // add to our longterm clusters
         self.RollupHrClusters.add(pt: c)
         self.hourTally += 1
@@ -336,7 +336,7 @@ open class ClusterChain {
       
       if self.pointTally >= 1  {
         // upload our latest AddC cluster centroids
-        for rollup in self.RollupHrClusters.trim(p:0.1) {
+        for rollup in self.RollupHrClusters.trim(p: 0.5) {
           let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
           syncUpdates.append(result)
         }
@@ -348,14 +348,14 @@ open class ClusterChain {
     
     if interval > self.dayLast + self.dayInterval {
       // get the top clusters from our streaming data
-      for c in self.RollupHrClusters.trim(p: 0.2) {
+      for c in self.RollupHrClusters.trim(p: 0.5) {
         // add to our longterm clusters
         self.RollupDayClusters.add(pt: c)
       }
       
       if self.hourTally >= 1  {
         // upload our latest AddC cluster centroids
-        for rollup in self.RollupDayClusters.trim(p:0.1) {
+        for rollup in self.RollupDayClusters.trim(p: 0.5) {
           let result = ClusterResult(cluster: rollup, externalId: self.rollupDayId, group_id: group_id)
           syncUpdates.append(result)
         }
