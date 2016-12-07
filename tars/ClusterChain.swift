@@ -91,7 +91,6 @@ public class ClusterResult: Object {
   public dynamic var neighDist: Double = DBL_MAX
   public dynamic var externalId: String = ""
   public dynamic var group_id: String = ""
-  public dynamic let uuid: String = UUID().uuidString
   
   convenience public init(cluster: Cluster, externalId: String, group_id: String) {
     self.init()
@@ -103,10 +102,6 @@ public class ClusterResult: Object {
     self.neighDist  = cluster.neighDist
     self.externalId = externalId
     self.group_id = group_id
-  }
-  
-  override public static func primaryKey() -> String? {
-    return "uuid"
   }
 }
 
