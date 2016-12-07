@@ -121,8 +121,8 @@ open class ClusterChain {
   private var hourTally: Int = 0
   
   // status parameters (realm object)
-  private var hrLast: Double = 0
-  private var dayLast: Double = 0
+  public var hrLast: Double = 0
+  public var dayLast: Double = 0
   
   private var streamKmax: Int = 4
   private var hrKmax: Int = 6
