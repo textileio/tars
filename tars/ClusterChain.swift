@@ -322,12 +322,6 @@ open class ClusterChain {
     let interval = datetime.timeIntervalSince1970
     let group_id = self.formatter.string(from: datetime)
     
-    if motionType == 1 {
-      self.StreamingClusters.add(x: y, y: y)
-      self.pointTally+=1
-      self.lastX = x
-      self.lastY = y
-    }
     self.lastRecord = datetime.timeIntervalSince1970
     
     if interval > self.hrLast + self.hrInterval {
@@ -373,6 +367,13 @@ open class ClusterChain {
       
       // Reset our hourly clusters
       self.RollupHrClusters = AddC(kmax: self.hrKmax)
+    }
+    
+    if motionType == 1 {
+      self.StreamingClusters.add(x: y, y: y)
+      self.pointTally+=1
+      self.lastX = x
+      self.lastY = y
     }
     
     return syncUpdates
