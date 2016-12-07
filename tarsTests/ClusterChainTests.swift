@@ -26,7 +26,7 @@ class ClusterChainTests: XCTestCase {
     let now = Date()
     var x = 0.0
     var y = 0.0
-    let _ = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
+    var updates = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
     
     var points = 1
     for i in 0...750 {
@@ -34,16 +34,16 @@ class ClusterChainTests: XCTestCase {
       let next = calendar.date(byAdding: .second, value: 120 * i, to: now)!
       if (i < 300 || i > 500) {
         x += 1
-        y += 1
+        y -= 1
       } else {
         x += 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
-        y += 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
+        y -= 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
       }
-      let _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
+      updates = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
+      print(updates)
     }
-    
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 4)
-    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 6)
+    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 8)
     XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
     
     UserClusters.clearAll()
@@ -75,8 +75,9 @@ class ClusterChainTests: XCTestCase {
       let _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
     
+    
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 4)
-    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 6)
+    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 8)
     XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
     
     UserClusters.save()
@@ -84,10 +85,8 @@ class ClusterChainTests: XCTestCase {
     let UserClusters2 = ClusterChain()
     UserClusters2.setRealmForUser(userId: "TestUser")
     UserClusters2.reload()
-//    UserClusters2.reload()
-    print(UserClusters2.RollupHrClusters.clusters.count)
-    print(UserClusters2.RollupDayClusters.clusters.count)
-    XCTAssert(UserClusters2.RollupHrClusters.clusters.count == 6)
+    
+    XCTAssert(UserClusters2.RollupHrClusters.clusters.count == 8)
     XCTAssert(UserClusters2.RollupDayClusters.clusters.count == 3)
     
     UserClusters.clearAll()

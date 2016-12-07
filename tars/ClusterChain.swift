@@ -370,7 +370,7 @@ open class ClusterChain {
     }
     
     if motionType == 1 {
-      self.StreamingClusters.add(x: y, y: y)
+      self.StreamingClusters.add(x: x, y: y)
       self.pointTally+=1
       self.lastX = x
       self.lastY = y
