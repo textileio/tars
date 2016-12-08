@@ -124,7 +124,7 @@ open class ClusterChain {
   public var hrLast: Double = 0
   public var dayLast: Double = 0
   
-  private var streamKmax: Int = 250
+  private var streamKmax: Int = 30
   private var hrKmax: Int = 6
   private var dayKmax: Int = 50
   
@@ -264,10 +264,12 @@ open class ClusterChain {
     var hrClusters = [Cluster]()
     var dayClusters = [Cluster]()
     
+    var npoints = 0
     for cluster in setClusters {
       if cluster.externalId == self.streamingId {
         // assign a new id, so we can store and forget
         streamClusters.append(cluster.get())
+        npoints += cluster.count
       }
       
       if cluster.externalId == self.rollupHrId {
@@ -282,6 +284,10 @@ open class ClusterChain {
     }
     
     if streamClusters.count > 0 {
+      let nk = Int(log(Double(npoints))/log(1.075))
+      if nk > self.StreamingClusters.kmax {
+        self.StreamingClusters.kmax = nk
+      }
       self.StreamingClusters.reload(cts: streamClusters)
     }
     if hrClusters.count > 0 {
@@ -317,6 +323,13 @@ open class ClusterChain {
     
     var syncUpdates: Array<ClusterResult> = []
     
+    if self.StreamingClusters.npoints > 0  {
+      let nk = Int(log(Double(self.StreamingClusters.npoints))/log(1.075))
+      if nk > self.StreamingClusters.kmax {
+        self.StreamingClusters.kmax = nk
+      }
+    }
+    
     self.blend(x: x, y: y, datetime: datetime)
     
     let interval = datetime.timeIntervalSince1970
@@ -328,7 +341,7 @@ open class ClusterChain {
       self.hourTally += 1
       if self.pointTally >= 1  {
         // upload our latest AddC cluster centroids
-        for rollup in self.StreamingClusters.trim(p: 0.5) {
+        for rollup in self.StreamingClusters.clusters {
           let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
           syncUpdates.append(result)
         }
@@ -337,19 +350,19 @@ open class ClusterChain {
       }
     }
     
-    if interval > self.dayLast + self.dayInterval {
-      if self.hourTally >= 1  {
-        // upload our latest AddC cluster centroids
-        for rollup in self.StreamingClusters.trim(p: 0.9) {
-          let result = ClusterResult(cluster: rollup, externalId: self.rollupDayId, group_id: group_id)
-          syncUpdates.append(result)
-        }
-        self.hourTally = 0
-        // We will rollup every RollupInterval,
-        // even if a Cluster Sync didn't happen this rollup
-        self.dayLast = interval
-      }
-    }
+//    if interval > self.dayLast + self.dayInterval {
+//      if self.hourTally >= 1  {
+//        // upload our latest AddC cluster centroids
+//        for rollup in self.StreamingClusters.trim(p: 0.9) {
+//          let result = ClusterResult(cluster: rollup, externalId: self.rollupDayId, group_id: group_id)
+//          syncUpdates.append(result)
+//        }
+//        self.hourTally = 0
+//        // We will rollup every RollupInterval,
+//        // even if a Cluster Sync didn't happen this rollup
+//        self.dayLast = interval
+//      }
+//    }
     
     if motionType == 1 {
       self.StreamingClusters.add(x: x, y: y)

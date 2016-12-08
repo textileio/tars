@@ -41,9 +41,41 @@ class ClusterChainTests: XCTestCase {
       }
       updates = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
+    print(UserClusters.StreamingClusters.kmax)
+    print(log2(Double(UserClusters.StreamingClusters.npoints)))
+    var n = 1.05
+    print("n", n)
+    print(log(Double(UserClusters.StreamingClusters.npoints))/log(n))
+    print(log(10)/log(n))
+    print(log(100)/log(n))
+    print(log(1000)/log(n))
+    print(log(10000)/log(n))
+    print(log(100000)/log(n))
+    
+    
+    n = 1.075
+    print("n", n)
+    print(log(Double(UserClusters.StreamingClusters.npoints))/log(n))
+    print(log(10)/log(n))
+    print(log(100)/log(n))
+    print(log(1000)/log(n))
+    print(log(10000)/log(n))
+    print(log(100000)/log(n))
+    
+    n = 1.09
+    print("n", n)
+    print(log(Double(UserClusters.StreamingClusters.npoints))/log(n))
+    print(log(10)/log(n))
+    print(log(100)/log(n))
+    print(log(1000)/log(n))
+    print(log(10000)/log(n))
+    print(log(100000)/log(n))
+    
+    
+    print(UserClusters.StreamingClusters.npoints)
     print(UserClusters.StreamingClusters.clusters.count)
     print(UserClusters.StreamingClusters.trim(p: 0.5).count)
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 4)
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 8)
 //    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 6)
 //    XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
     
