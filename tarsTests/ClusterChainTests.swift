@@ -40,11 +40,12 @@ class ClusterChainTests: XCTestCase {
         y -= 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
       }
       updates = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
-      print(updates)
     }
+    print(UserClusters.StreamingClusters.clusters.count)
+    print(UserClusters.StreamingClusters.trim(p: 0.5).count)
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 4)
-    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 8)
-    XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
+//    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 6)
+//    XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
     
     UserClusters.clearAll()
   }
@@ -77,7 +78,7 @@ class ClusterChainTests: XCTestCase {
     
     
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 4)
-    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 8)
+    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 6)
     XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
     
     UserClusters.save()
@@ -86,7 +87,7 @@ class ClusterChainTests: XCTestCase {
     UserClusters2.setRealmForUser(userId: "TestUser")
     UserClusters2.reload()
     
-    XCTAssert(UserClusters2.RollupHrClusters.clusters.count == 8)
+    XCTAssert(UserClusters2.RollupHrClusters.clusters.count == 6)
     XCTAssert(UserClusters2.RollupDayClusters.clusters.count == 3)
     
     UserClusters.clearAll()

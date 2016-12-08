@@ -124,8 +124,8 @@ open class ClusterChain {
   public var hrLast: Double = 0
   public var dayLast: Double = 0
   
-  private var streamKmax: Int = 4
-  private var hrKmax: Int = 8
+  private var streamKmax: Int = 250
+  private var hrKmax: Int = 6
   private var dayKmax: Int = 50
   
   private var lastX: Double = DBL_MAX
@@ -325,6 +325,60 @@ open class ClusterChain {
     self.lastRecord = datetime.timeIntervalSince1970
     
     if interval > self.hrLast + self.hrInterval {
+      self.hourTally += 1
+      if self.pointTally >= 1  {
+        // upload our latest AddC cluster centroids
+        for rollup in self.StreamingClusters.trim(p: 0.5) {
+          let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
+          syncUpdates.append(result)
+        }
+        self.pointTally = 0
+        self.hrLast = interval
+      }
+    }
+    
+    if interval > self.dayLast + self.dayInterval {
+      if self.hourTally >= 1  {
+        // upload our latest AddC cluster centroids
+        for rollup in self.StreamingClusters.trim(p: 0.9) {
+          let result = ClusterResult(cluster: rollup, externalId: self.rollupDayId, group_id: group_id)
+          syncUpdates.append(result)
+        }
+        self.hourTally = 0
+        // We will rollup every RollupInterval,
+        // even if a Cluster Sync didn't happen this rollup
+        self.dayLast = interval
+      }
+    }
+    
+    if motionType == 1 {
+      self.StreamingClusters.add(x: x, y: y)
+      self.pointTally+=1
+      self.lastX = x
+      self.lastY = y
+    }
+    
+    return syncUpdates
+  }
+
+  
+  public func updateOrig(x: Double, y: Double, datetime: Date, motionType: Int) -> Array<ClusterResult> {
+    /*
+     * Accepts a SetPoint, runs it through the Streaming AddC cluster
+     * and then cascades the results up through the other clusters when necessary
+     * Returns an array of ClusterUpdates that can be sent to the server
+     */
+    
+    var syncUpdates: Array<ClusterResult> = []
+    
+    self.blend(x: x, y: y, datetime: datetime)
+    
+    let interval = datetime.timeIntervalSince1970
+    let group_id = self.formatter.string(from: datetime)
+    
+    self.lastRecord = datetime.timeIntervalSince1970
+    
+    if interval > self.hrLast + self.hrInterval {
       // get the top clusters from our streaming data
       for c in self.StreamingClusters.trim(p: 0.5) {
         // add to our longterm clusters
@@ -336,7 +390,7 @@ open class ClusterChain {
       
       if self.pointTally >= 1  {
         // upload our latest AddC cluster centroids
-        for rollup in self.RollupHrClusters.trim(p: 0.5) {
+        for rollup in self.RollupHrClusters.clusters.filter({ $0.count > 0 }) {
           let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
           syncUpdates.append(result)
         }
@@ -355,7 +409,7 @@ open class ClusterChain {
       
       if self.hourTally >= 1  {
         // upload our latest AddC cluster centroids
-        for rollup in self.RollupDayClusters.trim(p: 0.5) {
+        for rollup in self.RollupDayClusters.clusters.filter({ $0.count > 0 }) {
           let result = ClusterResult(cluster: rollup, externalId: self.rollupDayId, group_id: group_id)
           syncUpdates.append(result)
         }
@@ -378,4 +432,5 @@ open class ClusterChain {
     
     return syncUpdates
   }
+
 }
