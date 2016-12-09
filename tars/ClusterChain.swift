@@ -319,7 +319,7 @@ open class ClusterChain {
     }
   }
 
-  public func update(x: Double, y: Double, datetime: Date, motionType: Int) -> Array<ClusterResult> {
+  open func update(x: Double, y: Double, datetime: Date, motionType: Int) -> Array<ClusterResult> {
     /*
      * Accepts a SetPoint, runs it through the Streaming AddC cluster
      * and then cascades the results up through the other clusters when necessary
