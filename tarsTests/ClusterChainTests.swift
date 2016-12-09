@@ -8,15 +8,37 @@ import RealmSwift
 @testable import tars
 
 
+
+class RAND {
+  var now = Date()
+  let calendar = Calendar.current
+  
+  func double() -> Double {
+    return Double(arc4random()) / DBL_MAX
+  }
+  func increment_date() -> Date {
+    self.now = calendar.date(byAdding: .second, value: 2, to: now)!
+    return self.now
+  }
+}
+
 class ClusterChainTests: XCTestCase {
   
   func testCreateChain() {
     let UserClusters = ClusterChain()
     UserClusters.setRealmForUser(userId: "TestUser")
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 0)
-    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 0)
-    XCTAssert(UserClusters.RollupDayClusters.clusters.count == 0)
     UserClusters.clearAll()
+  }
+  
+  
+  func testClusterSpeed() {
+    let UserClusters = ClusterChain()
+    UserClusters.setRealmForUser(userId: "TestUser")
+    let rand = RAND()
+    measure {
+      _ = UserClusters.update(x: rand.double(), y: rand.double(), datetime: rand.increment_date(), motionType: 1)
+    }
   }
   
   func testAddRecords() {
@@ -83,8 +105,7 @@ class ClusterChainTests: XCTestCase {
     
     
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 4)
-    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 6)
-    XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
+    
     
     UserClusters.save()
     
@@ -92,8 +113,6 @@ class ClusterChainTests: XCTestCase {
     UserClusters2.setRealmForUser(userId: "TestUser")
     UserClusters2.reload()
     
-    XCTAssert(UserClusters2.RollupHrClusters.clusters.count == 6)
-    XCTAssert(UserClusters2.RollupDayClusters.clusters.count == 3)
     
     UserClusters.clearAll()
     UserClusters2.clearAll()
