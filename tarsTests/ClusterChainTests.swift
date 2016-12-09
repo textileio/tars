@@ -31,7 +31,7 @@ class ClusterChainTests: XCTestCase {
     var points = 1
     for i in 0...750 {
       points += 1
-      let next = calendar.date(byAdding: .second, value: 120 * i, to: now)!
+      let next = calendar.date(byAdding: .minute, value: 20 * i, to: now)!
       if (i < 300 || i > 500) {
         x += 1
         y -= 1
@@ -42,48 +42,13 @@ class ClusterChainTests: XCTestCase {
       updates = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
     print(UserClusters.StreamingClusters.kmax)
-    print(log2(Double(UserClusters.StreamingClusters.npoints)))
-    var n = 1.9
-    print("n", n)
-    print(log(Double(UserClusters.StreamingClusters.npoints))/log(n))
-    print(log(10)/log(n))
-    print(log(100)/log(n))
-    print(log(1000)/log(n))
-    print(log(10000)/log(n))
-    print(log(100000)/log(n))
-    
-    
-    n = 1.75
-    print("n", n)
-    print(log(Double(UserClusters.StreamingClusters.npoints))/log(n))
-    print(log(10)/log(n))
-    print(log(100)/log(n))
-    print(log(1000)/log(n))
-    print(log(10000)/log(n))
-    print(log(100000)/log(n))
-    
-    n = 1.5
-    print("n", n)
-    print(log(Double(UserClusters.StreamingClusters.npoints))/log(n))
-    print(log(10)/log(n))
-    print(log(100)/log(n))
-    print(log(1000)/log(n))
-    print(log(10000)/log(n))
-    print(log(100000)/log(n))
-    
-    
-    n = 1.5
-    print("n", n)
-    print(log(1000)/log(n))
-    print(log(1000)/log(n+1))
-    print(log(1000)/log(n+2))
-    print(log(1000)/log(n+3))
     
     print(UserClusters.StreamingClusters.npoints)
     print(UserClusters.StreamingClusters.clusters.count)
     print(UserClusters.StreamingClusters.trim(p: 0.5).count)
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 8)
-//    XCTAssert(UserClusters.RollupHrClusters.clusters.count == 6)
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 28)
+    XCTAssert(UserClusters.StreamingClusters.kmax == 28)
+    XCTAssert(UserClusters.StreamingClusters.npoints == 752)
 //    XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
     
     UserClusters.clearAll()

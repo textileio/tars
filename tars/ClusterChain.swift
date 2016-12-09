@@ -43,6 +43,8 @@ public class ParametersBackup: Object {
   public dynamic var lastY: Double = DBL_MAX
   public dynamic var lastRecord: Double = 0
   
+  public dynamic var totalDays: Int = 0
+  
   /*
    A single primary key possible, since only one ever per user
    */
@@ -124,9 +126,10 @@ open class ClusterChain {
   public var hrLast: Double = 0
   public var dayLast: Double = 0
   
-  private var streamKmax: Int = 4
+  private var streamKmax: Int = 5
   private var hrKmax: Int = 6
   private var dayKmax: Int = 50
+  private var totalDays: Int = 0
   
   private var lastX: Double = DBL_MAX
   private var lastY: Double = DBL_MAX
@@ -150,6 +153,7 @@ open class ClusterChain {
   }
   
   public func clearAll(){
+//    Realm.Configuration.defaultConfiguration.deleteRealmIfMigrationNeeded = true
     let realm = try! Realm()
     // Clear old clusters
     try! realm.write {
@@ -246,6 +250,7 @@ open class ClusterChain {
       status.lastX        = self.lastX
       status.lastY        = self.lastY
       status.lastRecord   = self.lastRecord
+      status.totalDays    = self.totalDays
       realm.add(status, update: true)
     }
   }
@@ -284,7 +289,7 @@ open class ClusterChain {
     }
     
     if streamClusters.count > 0 {
-      self.incrementKmax(n: npoints)
+      self.incrementKmax()
       self.StreamingClusters.reload(cts: streamClusters)
     }
     if hrClusters.count > 0 {
@@ -306,19 +311,19 @@ open class ClusterChain {
         self.lastX        = status.lastX
         self.lastY        = status.lastY
         self.lastRecord   = status.lastRecord
-        
+        self.totalDays    = status.totalDays
       }
     }
   }
-  
-  open func incrementKmax(n: Int) {
-    
-    let new = Int(pow(3, (1/Double(n))))
-    if self.StreamingClusters.kmax < new {
-      self.StreamingClusters.kmax = new
-    }
-  }
 
+  open func incrementKmax() {
+    let new = 5 + // base of 5
+              self.totalDays * 1 + // plus 1 for every day
+              min(5 , max(0,self.totalDays - 5)) * 2 + // plus 2 for every day less than 5 days
+              min(10 , max(0,self.totalDays - 10)) * 2 // plus 2 for every day less than 10 days
+    self.StreamingClusters.kmax = new
+  }
+  
   open func update(x: Double, y: Double, datetime: Date, motionType: Int) -> Array<ClusterResult> {
     /*
      * Accepts a SetPoint, runs it through the Streaming AddC cluster
@@ -328,11 +333,18 @@ open class ClusterChain {
     
     var syncUpdates: Array<ClusterResult> = []
     
-    self.incrementKmax(n: self.StreamingClusters.npoints)
+//    self.incrementKmax(n: self.StreamingClusters.npoints)
+    
+    let interval = datetime.timeIntervalSince1970
+    
+    if interval > self.dayLast + self.dayInterval {
+      self.totalDays += 1
+      self.incrementKmax()
+      self.dayLast = interval
+    }
     
     self.blend(x: x, y: y, datetime: datetime)
     
-    let interval = datetime.timeIntervalSince1970
     let group_id = self.formatter.string(from: datetime)
     
     self.lastRecord = datetime.timeIntervalSince1970
@@ -350,20 +362,6 @@ open class ClusterChain {
       }
     }
     
-//    if interval > self.dayLast + self.dayInterval {
-//      if self.hourTally >= 1  {
-//        // upload our latest AddC cluster centroids
-//        for rollup in self.StreamingClusters.trim(p: 0.9) {
-//          let result = ClusterResult(cluster: rollup, externalId: self.rollupDayId, group_id: group_id)
-//          syncUpdates.append(result)
-//        }
-//        self.hourTally = 0
-//        // We will rollup every RollupInterval,
-//        // even if a Cluster Sync didn't happen this rollup
-//        self.dayLast = interval
-//      }
-      
-//    }
     
     if motionType == 1 {
       self.StreamingClusters.add(x: x, y: y)
