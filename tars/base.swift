@@ -3,7 +3,7 @@ import ObjectMapper
 import RealmSwift
 import GLKit
 
-open class Cluster: NSObject {
+open class Cluster: Object {
   public var id: String = ""
   public var count: Int = 0
   public var size: Double = 0.0
@@ -75,10 +75,10 @@ func Haversine(p1: Cluster, p2: Cluster) -> Double {
 }
 
 func Haversine(x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
-  let y1 = Double(GLKMathDegreesToRadians(Float(x1)))
-  let x1 = Double(GLKMathDegreesToRadians(Float(y1)))
-  let y2 = Double(GLKMathDegreesToRadians(Float(x2)))
-  let x2 = Double(GLKMathDegreesToRadians(Float(y2)))
+  let x1 = Double(GLKMathDegreesToRadians(Float(x1)))
+  let y1 = Double(GLKMathDegreesToRadians(Float(y1)))
+  let x2 = Double(GLKMathDegreesToRadians(Float(x2)))
+  let y2 = Double(GLKMathDegreesToRadians(Float(y2)))
   
   let dlon = x2 - x1
   let dlat = y2 - y1

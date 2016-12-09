@@ -12,16 +12,6 @@ import XCTest
 
 class FastPairTests: XCTestCase {
   
-  override func setUp() {
-    super.setUp()
-    // Put setup code here. This method is called before the invocation of each test method in the class.
-  }
-  
-  override func tearDown() {
-    // Put teardown code here. This method is called after the invocation of each test method in the class.
-    super.tearDown()
-  }
-  
   func testPointSet() {
     let points = FakeRandomPointArray(n: 10)
     XCTAssert(points.count == 10)
@@ -81,6 +71,7 @@ class FastPairTests: XCTestCase {
     fp.add(rhs: Cluster(x: Double(0.9), y: Double(0.1)))
     let cp = fp.closest_pair()
     let bf = fp.closest_pair_brute_force()
+    
     XCTAssert(bf[0] == cp[1])
     XCTAssert(bf[1] == cp[0])
     XCTAssert(bf[1].x == 0.45)
@@ -93,7 +84,7 @@ class FastPairTests: XCTestCase {
     fp.build(pts: ps)
     let cp = fp.closest_pair()
     let bf = fp.closest_pair_brute_force()
-    print(bf, cp )
+    
     XCTAssert(bf[0] == cp[0])
     XCTAssert(bf[1] == cp[1])
   }

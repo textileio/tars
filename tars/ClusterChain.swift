@@ -160,7 +160,6 @@ open class ClusterChain {
   }
   
   public func clearAll(){
-//    Realm.Configuration.defaultConfiguration.deleteRealmIfMigrationNeeded = true
     let realm = try! Realm()
     // Clear old clusters
     try! realm.write {
@@ -173,6 +172,7 @@ open class ClusterChain {
     var config = Realm.Configuration()
     config.fileURL = config.fileURL!.deletingLastPathComponent().appendingPathComponent("\(userId).realm")
     Realm.Configuration.defaultConfiguration = config
+//    Realm.Configuration.defaultConfiguration.deleteRealmIfMigrationNeeded = true
   }
   
   public func blend(x: Double, y: Double, datetime: Date) {
@@ -279,10 +279,6 @@ open class ClusterChain {
 //      }
     }
     
-    if streamClusters.count > 0 {
-      self.incrementKmax()
-      self.StreamingClusters.reload(cts: streamClusters)
-    }
 //    if hrClusters.count > 0 {
 //      self.RollupHrClusters.reload(cts: hrClusters)
 //    }
@@ -296,14 +292,17 @@ open class ClusterChain {
     // set proper clocks
     if let status = realm.objects(ParametersBackup.self).first {
       if status.hrLast != 0 && status.dayLast != 0 {
-        
         self.hrLast       = status.hrLast
         self.dayLast      = status.dayLast
         self.lastX        = status.lastX
         self.lastY        = status.lastY
         self.lastRecord   = status.lastRecord
         self.totalDays    = status.totalDays
+        self.incrementKmax()
       }
+    }
+    if streamClusters.count > 0 {
+      self.StreamingClusters.reload(cts: streamClusters)
     }
   }
 

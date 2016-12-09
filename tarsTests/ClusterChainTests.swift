@@ -48,8 +48,7 @@ class ClusterChainTests: XCTestCase {
     let now = Date()
     var x = 0.0
     var y = 0.0
-    var closest = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
-    
+    _ = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
     var points = 1
     for i in 0...(24*25-1) {
       points += 1
@@ -61,18 +60,12 @@ class ClusterChainTests: XCTestCase {
         x += 0.00001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
         y -= 0.00001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
       }
-      closest = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
-//      print(closest)
+      _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
-    print(UserClusters.StreamingClusters.kmax)
     
-    print(UserClusters.StreamingClusters.npoints)
-    print(UserClusters.StreamingClusters.clusters.count)
-    print(UserClusters.StreamingClusters.trim(p: 0.5).count)
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 30)
-    XCTAssert(UserClusters.StreamingClusters.kmax == 30)
-    XCTAssert(UserClusters.StreamingClusters.npoints == 600)
-//    XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 59)
+    XCTAssert(UserClusters.StreamingClusters.kmax == 59)
+    XCTAssert(UserClusters.StreamingClusters.npoints == 4822)
     
     UserClusters.clearAll()
   }
@@ -103,9 +96,7 @@ class ClusterChainTests: XCTestCase {
       let _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
     
-    
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 4)
-    
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 17)
     
     UserClusters.save()
     
@@ -113,40 +104,10 @@ class ClusterChainTests: XCTestCase {
     UserClusters2.setRealmForUser(userId: "TestUser")
     UserClusters2.reload()
     
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == UserClusters2.StreamingClusters.clusters.count)
     
     UserClusters.clearAll()
     UserClusters2.clearAll()
   }
-  
-  
-  func testUpdateResults() {
-    let calendar = Calendar.current
-    let UserClusters = ClusterChain()
-    UserClusters.setRealmForUser(userId: "TestUser")
-    let now = Date()
-    var x = 0.0
-    var y = 0.0
-    
-    var points = 1
-    var hourSyncs = 0
-    var daySyncs = 0
-    for i in 0...(25*60+30) {
-      points += 1
-      let next = calendar.date(byAdding: .minute, value: i, to: now)!
-      if (i < 300 || i > 500) {
-        x += 1
-        y += 1
-      } else {
-        x += 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
-        y += 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
-      }
-      let updates = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
-    }
-    XCTAssert(daySyncs == 2)
-    XCTAssert(hourSyncs == 25)
-    
-    UserClusters.clearAll()
-  }
-
 }
 
