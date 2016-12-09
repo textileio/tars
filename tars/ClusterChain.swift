@@ -129,7 +129,7 @@ open class ClusterChain {
   private var streamKmax: Int = 5
   private var hrKmax: Int = 6
   private var dayKmax: Int = 50
-  private var totalDays: Int = 0
+  public var totalDays: Int = 0
   
   private var lastX: Double = DBL_MAX
   private var lastY: Double = DBL_MAX
@@ -319,9 +319,18 @@ open class ClusterChain {
   open func incrementKmax() {
     let new = 5 + // base of 5
               self.totalDays * 1 + // plus 1 for every day
-              min(5 , max(0,self.totalDays - 5)) * 2 + // plus 2 for every day less than 5 days
+              min(5 , max(0,self.totalDays - 5)) * 4 + // plus 2 for every day less than 5 days
               min(10 , max(0,self.totalDays - 10)) * 2 // plus 2 for every day less than 10 days
     self.StreamingClusters.kmax = new
+  }
+  
+  open func addPoint(x: Double, y: Double, motionType: Int) {
+    if motionType == 1 {
+      self.StreamingClusters.add(x: x, y: y)
+      self.pointTally+=1
+      self.lastX = x
+      self.lastY = y
+    }
   }
   
   open func update(x: Double, y: Double, datetime: Date, motionType: Int) -> Array<ClusterResult> {
@@ -362,13 +371,7 @@ open class ClusterChain {
       }
     }
     
-    
-    if motionType == 1 {
-      self.StreamingClusters.add(x: x, y: y)
-      self.pointTally+=1
-      self.lastX = x
-      self.lastY = y
-    }
+    self.addPoint(x: x, y: y, motionType: motionType)
     
     return syncUpdates
   }

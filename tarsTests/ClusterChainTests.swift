@@ -29,7 +29,7 @@ class ClusterChainTests: XCTestCase {
     var updates = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
     
     var points = 1
-    for i in 0...750 {
+    for i in 0...(24*25-1) {
       points += 1
       let next = calendar.date(byAdding: .minute, value: 20 * i, to: now)!
       if (i < 300 || i > 500) {
