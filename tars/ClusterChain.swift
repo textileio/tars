@@ -284,10 +284,7 @@ open class ClusterChain {
     }
     
     if streamClusters.count > 0 {
-      let nk = Int(log(Double(npoints))/log(1.075))
-      if nk > self.StreamingClusters.kmax {
-        self.StreamingClusters.kmax = nk
-      }
+      self.incrementKmax(n: npoints)
       self.StreamingClusters.reload(cts: streamClusters)
     }
     if hrClusters.count > 0 {
@@ -314,6 +311,18 @@ open class ClusterChain {
     }
   }
   
+  public func incrementKmax(n: Int) {
+    if self.StreamingClusters.kmax < Int(Double(n)/50.0) {
+      self.StreamingClusters.kmax = Int(Double(n)/50.0)
+    }
+//    if n > 0  {
+//      let nk = Int(log(Double(n))/log(1.075))
+//      if nk > self.StreamingClusters.kmax {
+//        self.StreamingClusters.kmax = nk
+//      }
+//    }
+  }
+
   public func update(x: Double, y: Double, datetime: Date, motionType: Int) -> Array<ClusterResult> {
     /*
      * Accepts a SetPoint, runs it through the Streaming AddC cluster
@@ -323,12 +332,7 @@ open class ClusterChain {
     
     var syncUpdates: Array<ClusterResult> = []
     
-    if self.StreamingClusters.npoints > 0  {
-      let nk = Int(log(Double(self.StreamingClusters.npoints))/log(1.075))
-      if nk > self.StreamingClusters.kmax {
-        self.StreamingClusters.kmax = nk
-      }
-    }
+    self.incrementKmax(n: self.StreamingClusters.npoints)
     
     self.blend(x: x, y: y, datetime: datetime)
     

@@ -43,7 +43,7 @@ class ClusterChainTests: XCTestCase {
     }
     print(UserClusters.StreamingClusters.kmax)
     print(log2(Double(UserClusters.StreamingClusters.npoints)))
-    var n = 1.05
+    var n = 1.9
     print("n", n)
     print(log(Double(UserClusters.StreamingClusters.npoints))/log(n))
     print(log(10)/log(n))
@@ -53,7 +53,7 @@ class ClusterChainTests: XCTestCase {
     print(log(100000)/log(n))
     
     
-    n = 1.075
+    n = 1.75
     print("n", n)
     print(log(Double(UserClusters.StreamingClusters.npoints))/log(n))
     print(log(10)/log(n))
@@ -62,7 +62,7 @@ class ClusterChainTests: XCTestCase {
     print(log(10000)/log(n))
     print(log(100000)/log(n))
     
-    n = 1.09
+    n = 1.5
     print("n", n)
     print(log(Double(UserClusters.StreamingClusters.npoints))/log(n))
     print(log(10)/log(n))
@@ -71,6 +71,13 @@ class ClusterChainTests: XCTestCase {
     print(log(10000)/log(n))
     print(log(100000)/log(n))
     
+    
+    n = 1.5
+    print("n", n)
+    print(log(1000)/log(n))
+    print(log(1000)/log(n+1))
+    print(log(1000)/log(n+2))
+    print(log(1000)/log(n+3))
     
     print(UserClusters.StreamingClusters.npoints)
     print(UserClusters.StreamingClusters.clusters.count)
