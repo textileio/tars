@@ -26,29 +26,30 @@ class ClusterChainTests: XCTestCase {
     let now = Date()
     var x = 0.0
     var y = 0.0
-    var updates = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
+    var closest = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
     
     var points = 1
     for i in 0...(24*25-1) {
       points += 1
       let next = calendar.date(byAdding: .minute, value: 20 * i, to: now)!
       if (i < 300 || i > 500) {
-        x += 1
-        y -= 1
+        x += 0.01
+        y -= 0.01
       } else {
-        x += 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
-        y -= 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
+        x += 0.00001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
+        y -= 0.00001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
       }
-      updates = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
+      closest = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
+//      print(closest)
     }
     print(UserClusters.StreamingClusters.kmax)
     
     print(UserClusters.StreamingClusters.npoints)
     print(UserClusters.StreamingClusters.clusters.count)
     print(UserClusters.StreamingClusters.trim(p: 0.5).count)
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 28)
-    XCTAssert(UserClusters.StreamingClusters.kmax == 28)
-    XCTAssert(UserClusters.StreamingClusters.npoints == 752)
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 30)
+    XCTAssert(UserClusters.StreamingClusters.kmax == 30)
+    XCTAssert(UserClusters.StreamingClusters.npoints == 600)
 //    XCTAssert(UserClusters.RollupDayClusters.clusters.count == 3)
     
     UserClusters.clearAll()
@@ -121,22 +122,6 @@ class ClusterChainTests: XCTestCase {
         y += 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
       }
       let updates = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
-      
-      var hour = false
-      var day = false
-      for update in updates {
-        if update.externalId == "3600" {
-          hour = true
-        } else if update.externalId == "86400" {
-          day = true
-        }
-      }
-      if day {
-        daySyncs+=1
-      }
-      if hour {
-        hourSyncs+=1
-      }
     }
     XCTAssert(daySyncs == 2)
     XCTAssert(hourSyncs == 25)

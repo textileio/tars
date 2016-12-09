@@ -117,7 +117,6 @@ open class ClusterChain {
   // Interval definitions, for when to trigger a rollup
   private let hrInterval: Double = 3600 // seconds
   private let dayInterval: Double = 86400
-  public let pointInterval: Double = 60
   
   // simple triggers
   private var pointTally: Int = 0
@@ -126,7 +125,6 @@ open class ClusterChain {
   // status parameters (realm object)
   public var hrLast: Double = 0
   public var dayLast: Double = 0
-  public var pointLast: Double = 0
   
   private var streamKmax: Int = 5
   private var hrKmax: Int = 6
@@ -142,6 +140,8 @@ open class ClusterChain {
   public var StreamingClusters: AddC
   public var RollupHrClusters: AddC
   public var RollupDayClusters: AddC
+  
+  public var updates: Array<ClusterResult> = []
   
   // for converting date to time string
   private let formatter = ISO8601DateFormatter()
@@ -170,22 +170,6 @@ open class ClusterChain {
     Realm.Configuration.defaultConfiguration = config
   }
   
-  public func euclidean (x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
-    let xDist: Double = pow(x2 - x1, 2)
-    let yDist: Double = pow(y2 - y1, 2)
-    var d = 0.0
-    if xDist > 0 || yDist > 0 {
-      if xDist > 0 && yDist > 0 {
-        d = sqrt((xDist) + (yDist))
-      } else if (xDist > 0) {
-        d = sqrt(xDist)
-      } else {
-        d = sqrt(yDist)
-      }
-    }
-    return d
-  }
-  
   public func blend(x: Double, y: Double, datetime: Date) {
     /*
      * Check if the last point seen was in a reasonable time frame and
@@ -196,14 +180,14 @@ open class ClusterChain {
     let timeDiff = (datetime.timeIntervalSince1970 - self.lastRecord) / 60.0
     
     if self.lastX < DBL_MAX {
-      let distance = euclidean(x1: self.lastX, y1: self.lastY, x2: x, y2: y)
+      let distance = Haversine(x1: self.lastX, y1: self.lastY, x2: x, y2: y)
       // are the points reasonably close...
-      if distance < 0.0005 {
+      if distance < 20 {
         // did the points happen within 15 minutes and 4 hours (arb)
         if timeDiff < 120 && timeDiff > 5 {
-          let count = Int(timeDiff * 2) // one for every 30 seconds
+          let count = Int(timeDiff) // one for every 30 seconds
           // adds a bunch more records of that last point where we dwelled
-          self.StreamingClusters.add(x: self.lastX, y: self.lastY, count: count)
+          _ = self.StreamingClusters.add(x: self.lastX, y: self.lastY, count: count)
         }
       }
     }
@@ -326,23 +310,14 @@ open class ClusterChain {
     self.StreamingClusters.kmax = new
   }
   
-  open func addPoint(x: Double, y: Double, motionType: Int) {
-    if motionType == 1 {
-      self.StreamingClusters.add(x: x, y: y)
-      self.pointTally+=1
-      self.lastX = x
-      self.lastY = y
-    }
-  }
-  
-  open func update(x: Double, y: Double, datetime: Date, motionType: Int) -> Array<ClusterResult> {
+  open func update(x: Double, y: Double, datetime: Date, motionType: Int) -> (Double, String) {
     /*
      * Accepts a SetPoint, runs it through the Streaming AddC cluster
      * and then cascades the results up through the other clusters when necessary
      * Returns an array of ClusterUpdates that can be sent to the server
      */
     
-    var syncUpdates: Array<ClusterResult> = []
+    self.updates = []
     
 //    self.incrementKmax(n: self.StreamingClusters.npoints)
     
@@ -366,18 +341,22 @@ open class ClusterChain {
         // upload our latest AddC cluster centroids
         for rollup in self.StreamingClusters.clusters.filter({ $0.count>0 }) {
           let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
-          syncUpdates.append(result)
+          self.updates.append(result)
         }
         self.pointTally = 0
         self.hrLast = interval
       }
     }
-    if interval > self.pointLast + self.pointInterval {
-      self.addPoint(x: x, y: y, motionType: motionType)
-      self.pointLast = interval
+    
+    var result: (Double, String) = (0.0, "")
+    if motionType == 1 {
+      result = self.StreamingClusters.add(x: x, y: y)
+      self.pointTally+=1
+      self.lastX = x
+      self.lastY = y
     }
     
-    return syncUpdates
+    return result
   }
 
   

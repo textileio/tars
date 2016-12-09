@@ -97,7 +97,7 @@ public class FastPair {
       var nbd = Double(FLT_MAX)
       
       for j in i+1...np {
-        let d = Euclidean(p1: self.points[i], p2: self.points[j])
+        let d = Haversine(p1: self.points[i], p2: self.points[j])
         if d < nbd {
           nbr = j
           nbd = d
@@ -133,7 +133,7 @@ public class FastPair {
     //    (or a lambda version) as the `key` argument to `min`.
 //    return self.points.filter { $0 != p }.map { p2 in return (dist: Euclidean(p1: p, p2: p2), point: p2) }
     
-    let arr = self.points.filter { $0 != p }.map { p2 in return (dist: Euclidean(p1: p, p2: p2), point: p2) }
+    let arr = self.points.filter { $0 != p }.map { p2 in return (dist: Haversine(p1: p, p2: p2), point: p2) }
     if arr.count == 0 && self.points.count > 1 {
       // the array is full of duplicates
       if self.points[0].id != p.id {
@@ -201,7 +201,7 @@ public class FastPair {
 
       for (i, q) in self.points.enumerated() {
         if q.id != new.id {
-          let d = Euclidean(p1: new, p2: q)
+          let d = Haversine(p1: new, p2: q)
           if d < new.neighDist {
             self.points[self.points.count - 1].neighId = q.id
             self.points[self.points.count - 1].neighDist = d
@@ -238,11 +238,11 @@ public class FastPair {
 
 
       var new_neigh = self.points[first_nbr]
-      var dist = Euclidean(p1: p, p2: new_neigh)
+      var dist = Haversine(p1: p, p2: new_neigh)
       // Now test whether each other point is closer
       for q in self.points[first_nbr+1..<self.points.endIndex] {
         if p.id != q.id {
-          let d = Euclidean(p1: p, p2: q)
+          let d = Haversine(p1: p, p2: q)
           if d < dist{
             new_neigh = q
             dist = d
@@ -274,7 +274,7 @@ public class FastPair {
     var d: Double = Double(FLT_MAX)
     var p: Array<Cluster> = []
     for points in array {
-      let new = Euclidean(p1: points[0], p2: points[1])
+      let new = Haversine(p1: points[0], p2: points[1])
       if (new < d) {
         d = new
         p = points

@@ -60,23 +60,29 @@ open class AddC {
     self.fastpair.update_point(old: pt1, new: pt1)
   }
   
-  public func add(x: Double, y: Double, count: Int = 0) {
+  public func add(x: Double, y: Double, count: Int = 0) -> (Double, String) {
     let cluster = Cluster(x: x, y: y)
     cluster.count = count
-    self.add(pt: cluster)
+    return self.add(pt: cluster)
   }
   
-  public func add(pt: (Double,Double), count: Int = 0) {
+  public func add(pt: (Double,Double), count: Int = 0) -> (Double, String) {
     let cluster = Cluster(x: pt.0, y: pt.1)
     cluster.count = count
-    self.add(pt: cluster)
+    return self.add(pt: cluster)
   }
   
-  public func add(pt: Cluster) {
-    self.step_one(cluster: pt)
+  public func add(pt: Cluster) -> (Double, String) {
+    var result: (Double, String)  = (0.0, "")
+    if self.fastpair.count > 0 {
+      result = self.step_one(cluster: pt)
+    } else {
+      result = (0.0, pt.id)
+    }
     self.step_two()
     self.step_three(cluster: pt)
     self.npoints += 1 + pt.count
+    return result
   }
   
   public func batch (points: Array<Cluster>) {
@@ -107,26 +113,26 @@ open class AddC {
     }
   }
 
-  func step_one(cluster: Cluster) {
+  func step_one(cluster: Cluster) -> (Double, String) {
     // Step 1: Move the closest Cluster towards the point
-    if self.fastpair.count > 0 {
-      // Single pass through list of neighbor points... this could also
-      // be sped up with a spatial index, though harder to do with
-      // kernel-induced distances
-      // Alternatively, if it was possible to insert the new data point
-      // _before_ querying for the closest pair (`step_two`), then we
-      // could do it that way...
-      let old: Cluster
-      
-      if self.fastpair.count == 1 {
-        old = self.fastpair.points[0]
-      } else {
-        old = self.fastpair.sdist(p: cluster).sorted {
-          ($0.0 ) <= ($1.0 )
-          }[0].1 as Cluster
-      }
-      self.addClusters(pt1: old, pt2: cluster)
+    // Single pass through list of neighbor points... this could also
+    // be sped up with a spatial index, though harder to do with
+    // kernel-induced distances
+    // Alternatively, if it was possible to insert the new data point
+    // _before_ querying for the closest pair (`step_two`), then we
+    // could do it that way...
+    let closest: (Double, Cluster)
+    
+    if self.fastpair.count == 1 {
+      let other = self.fastpair.points[0]
+      closest = (Haversine(p1: cluster, p2: other) , other)
+    } else {
+      closest = self.fastpair.sdist(p: cluster).sorted {
+        ($0.0 ) <= ($1.0 )
+        }[0]
     }
+    self.addClusters(pt1: closest.1 as Cluster, pt2: cluster)
+    return (closest.0, closest.1.id)
   }
 
   public func trim(p:Double = 0.01) -> Array<Cluster> {

@@ -1,6 +1,7 @@
 import Foundation
 import ObjectMapper
 import RealmSwift
+import GLKit
 
 open class Cluster: NSObject {
   public var id: String = ""
@@ -67,6 +68,24 @@ class Kernel {
   func gaussian (pt1: Cluster, pt2: Cluster, sigma: Int = 1) -> Double {
     return exp(-(Double(Euclidean(p1: pt1, p2: pt2))/2*pow(Double(sigma), 2)))
   }
+}
+
+func Haversine(p1: Cluster, p2: Cluster) -> Double {
+  return Haversine(x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y)
+}
+
+func Haversine(x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
+  let y1 = Double(GLKMathDegreesToRadians(Float(x1)))
+  let x1 = Double(GLKMathDegreesToRadians(Float(y1)))
+  let y2 = Double(GLKMathDegreesToRadians(Float(x2)))
+  let x2 = Double(GLKMathDegreesToRadians(Float(y2)))
+  
+  let dlon = x2 - x1
+  let dlat = y2 - y1
+  
+  let a = pow(sin(dlat/2),2.0) + cos(y1) * cos(y2) * pow(sin(dlon/2),2.0)
+  let c = 2 * asin(sqrt(a))
+  return c * 63710000 //earth raius in meters
 }
 
 public func Euclidean (p1: Cluster, p2: Cluster) -> Double {
