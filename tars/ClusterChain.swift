@@ -116,7 +116,8 @@ open class ClusterChain {
   
   // Interval definitions, for when to trigger a rollup
   private let hrInterval: Double = 3600 // seconds
-  public let dayInterval: Double = 60
+  private let dayInterval: Double = 86400
+  public let pointInterval: Double = 60
   
   // simple triggers
   private var pointTally: Int = 0
@@ -125,6 +126,7 @@ open class ClusterChain {
   // status parameters (realm object)
   public var hrLast: Double = 0
   public var dayLast: Double = 0
+  public var pointLast: Double = 0
   
   private var streamKmax: Int = 5
   private var hrKmax: Int = 6
@@ -370,10 +372,9 @@ open class ClusterChain {
         self.hrLast = interval
       }
     }
-    
-    if interval > self.dayLast + self.dayInterval {
+    if interval > self.pointLast + self.pointInterval {
       self.addPoint(x: x, y: y, motionType: motionType)
-      self.dayLast = interval
+      self.pointLast = interval
     }
     
     return syncUpdates
