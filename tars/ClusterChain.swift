@@ -124,7 +124,7 @@ open class ClusterChain {
   public var hrLast: Double = 0
   public var dayLast: Double = 0
   
-  private var streamKmax: Int = 30
+  private var streamKmax: Int = 4
   private var hrKmax: Int = 6
   private var dayKmax: Int = 50
   
@@ -311,16 +311,12 @@ open class ClusterChain {
     }
   }
   
-  public func incrementKmax(n: Int) {
-    if self.StreamingClusters.kmax < Int(Double(n)/50.0) {
-      self.StreamingClusters.kmax = Int(Double(n)/50.0)
+  open func incrementKmax(n: Int) {
+    
+    let new = Int(pow(3, (1/Double(n))))
+    if self.StreamingClusters.kmax < new {
+      self.StreamingClusters.kmax = new
     }
-//    if n > 0  {
-//      let nk = Int(log(Double(n))/log(1.075))
-//      if nk > self.StreamingClusters.kmax {
-//        self.StreamingClusters.kmax = nk
-//      }
-//    }
   }
 
   public func update(x: Double, y: Double, datetime: Date, motionType: Int) -> Array<ClusterResult> {
@@ -345,7 +341,7 @@ open class ClusterChain {
       self.hourTally += 1
       if self.pointTally >= 1  {
         // upload our latest AddC cluster centroids
-        for rollup in self.StreamingClusters.clusters {
+        for rollup in self.StreamingClusters.clusters.filter({ $0.count>0 }) {
           let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
           syncUpdates.append(result)
         }
@@ -366,6 +362,7 @@ open class ClusterChain {
 //        // even if a Cluster Sync didn't happen this rollup
 //        self.dayLast = interval
 //      }
+      
 //    }
     
     if motionType == 1 {
