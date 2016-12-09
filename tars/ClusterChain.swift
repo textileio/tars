@@ -116,7 +116,7 @@ open class ClusterChain {
   
   // Interval definitions, for when to trigger a rollup
   private let hrInterval: Double = 3600 // seconds
-  private let dayInterval: Double = 86400
+  public let dayInterval: Double = 60
   
   // simple triggers
   private var pointTally: Int = 0
@@ -371,7 +371,10 @@ open class ClusterChain {
       }
     }
     
-    self.addPoint(x: x, y: y, motionType: motionType)
+    if interval > self.dayLast + self.dayInterval {
+      self.addPoint(x: x, y: y, motionType: motionType)
+      self.dayLast = interval
+    }
     
     return syncUpdates
   }
