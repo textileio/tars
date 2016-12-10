@@ -302,7 +302,7 @@ open class ClusterChain {
       }
     }
     if streamClusters.count > 0 {
-      self.StreamingClusters.reload(cts: streamClusters)
+//      self.StreamingClusters.reload(cts: streamClusters)
     }
   }
 

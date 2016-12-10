@@ -133,9 +133,9 @@
 		A27C78D21DE4E8680078B795 /* tarsTests */ = {
 			isa = PBXGroup;
 			children = (
+				A27C78E51DE4E90C0078B795 /* AddCTests.swift */,
 				A2E57BAA1DF7552A00994825 /* ClusterChainTests.swift */,
 				A27C78D31DE4E8680078B795 /* FastPairTests.swift */,
-				A27C78E51DE4E90C0078B795 /* AddCTests.swift */,
 				A2F427E01DF3315D008F29B3 /* KalmanTests.swift */,
 				A27C78D51DE4E8680078B795 /* Info.plist */,
 			);

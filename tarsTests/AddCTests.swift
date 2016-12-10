@@ -16,6 +16,13 @@ import RealmSwift
 
 
 class AddCTests: XCTestCase {
+  override func setUp() {
+    super.setUp()
+    let realm = try! Realm()
+    try! realm.write {
+      realm.delete(realm.objects(Cluster.self))
+    }
+  }
   
   func testInit() {
     let ac = AddC()
@@ -23,6 +30,8 @@ class AddCTests: XCTestCase {
   }
   
   func testAdd() {
+    
+    
     let kmax = 10
     let ps = FakeRandomPointArray()
     let ac = AddC(kmax: kmax)
@@ -48,20 +57,15 @@ class AddCTests: XCTestCase {
     let pcount = 100
     let ps = FakeRandomPointArray(n:pcount)
     let ac1 = AddC(kmax: kmax)
-    let ac2 = AddC(kmax: kmax)
     for p in ps {
       _ = ac1.add(pt: p)
     }
-    ac2.batch(points: ps)
     var sumCount = 0
-    for ab in zip(ac1.clusters, ac2.clusters) {
-      if(ab.0.x > 0) {
-        XCTAssert(abs(ab.0.x - ab.1.x) < 1e-8)
-        XCTAssert(ab.0.count == ab.1.count)
-      }
-      sumCount += ab.0.count
+    for ab in ac1.clusters {
+      sumCount += ab.count
     }
-    XCTAssert(sumCount == pcount - 1)
+    print(pcount, sumCount)
+    XCTAssert(sumCount == pcount)
   }
   
   func testCallAndClusters(){
@@ -78,7 +82,6 @@ class AddCTests: XCTestCase {
     let means: Array<(Double, Double)> = [(0.6, 0.5), (0.3, 0.8), (0.2, 0.4)]
     let sd: Double = 0.03
     let ps = FakeClusterPointArray(n: 400, means: means, sd: sd)
-    
     let kmax=6
     let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
@@ -86,7 +89,6 @@ class AddCTests: XCTestCase {
     // not coming out true all the time... need to dig deeper. 
     // might be my random Gaussian method doesn't match python's close enough
     XCTAssert(clusters.count == means.count)
-    
   }
   
   func testPointCluster() {
@@ -184,7 +186,7 @@ class AddCTests: XCTestCase {
     }
     
     let ac2 = AddC(kmax: kmax)
-    ac2.reload(cts: clusters)
+//    ac2.reload(cts: clusters)
     
     XCTAssert(ac1.npoints == ac2.npoints)
     let id1 = ac1.clusters.map{ s in s.id }
@@ -205,7 +207,7 @@ class AddCTests: XCTestCase {
     }
     let kmax2 = 8
     let ac2 = AddC(kmax: kmax2)
-    ac2.reload(cts: clusters)
+//    ac2.reload(cts: clusters)
     XCTAssert(ac1.npoints == ac2.npoints)
     
     let id1 = ac1.clusters.map{ s in s.id }
