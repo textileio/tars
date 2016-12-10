@@ -16,15 +16,6 @@ import RealmSwift
 
 
 class AddCTests: XCTestCase {
-  override func setUp() {
-    super.setUp()
-    // Put setup code here. This method is called before the invocation of each test method in the class.
-  }
-  
-  override func tearDown() {
-    // Put teardown code here. This method is called after the invocation of each test method in the class.
-    super.tearDown()
-  }
   
   func testInit() {
     let ac = AddC()
@@ -36,7 +27,7 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray()
     let ac = AddC(kmax: kmax)
     for p in ps {
-      ac.add(pt: p)
+      _ = ac.add(pt: p)
     }
     
     XCTAssert(ac.count == kmax)
@@ -59,7 +50,7 @@ class AddCTests: XCTestCase {
     let ac1 = AddC(kmax: kmax)
     let ac2 = AddC(kmax: kmax)
     for p in ps {
-      ac1.add(pt: p)
+      _ = ac1.add(pt: p)
     }
     ac2.batch(points: ps)
     var sumCount = 0
@@ -106,7 +97,7 @@ class AddCTests: XCTestCase {
     let kmax=6
     let ac = AddC(kmax: kmax)
     ac.batch(points: ps)
-    ac.add(pt: ps[0])
+    _ = ac.add(pt: ps[0])
     let clusters = ac.trim(p: 0.2)
     XCTAssert(abs(clusters.count - means.count) < 2)
   }
@@ -115,13 +106,13 @@ class AddCTests: XCTestCase {
     let kmax=4
     let ac = AddC(kmax: kmax)
     for _ in 0...100 {
-      ac.add(x: 0.3, y: 0.8001)
+      _ = ac.add(x: 0.3, y: 0.8001)
     }
     XCTAssert(ac.trim(p: 0.2).count == 1)
-    ac.add(x: 0.31, y: 7)
-    ac.add(x: 0.41, y: 7)
-    ac.add(x: 0.51, y: 7)
-    ac.add(x: 0.61, y: 7)
+    _ = ac.add(x: 0.31, y: 7)
+    _ = ac.add(x: 0.41, y: 7)
+    _ = ac.add(x: 0.51, y: 7)
+    _ = ac.add(x: 0.61, y: 7)
     XCTAssert(ac.clusters.count == 4)
   }
   
@@ -233,7 +224,7 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray(n: 100)
     let ac = AddC(kmax: kmax)
     for p in ps {
-      ac.add(pt: p)
+      _ = ac.add(pt: p)
     }
     XCTAssert(ac.count == kmax)
     XCTAssert(ac.npoints == 100)

@@ -106,7 +106,7 @@ class FastPairTests: XCTestCase {
     let set = FakeRandomPointArray()
     let rando = Cluster(x: set[0].0, y: set[0].1)
     let neigh = fp.find_neighbor(p: rando)  // Abusing find_neighbor!
-    let dist = Euclidean(p1: rando, p2: neigh.1)
+    let dist = Haversine(p1: rando, p2: neigh.1)
     XCTAssert(abs(dist - neigh.0) < 1e-8)
     XCTAssert(fp.count == ps.count)  // Make sure we didn't add a point...
     
