@@ -4,7 +4,6 @@
 //
 
 import Foundation
-import ObjectiveC
 import RealmSwift
 
 open class AddC {

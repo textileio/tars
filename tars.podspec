@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.name = "tars"
   s.summary = "i am tars"
 
-  s.version = "0.1.4"
+  s.version = "0.1.7"
 
   s.license = { :type => "MIT", :file => "LICENSE" }
   s.author = { "Andrew Hill" => "andrew@set.gl" }
@@ -13,7 +13,6 @@ Pod::Spec.new do |s|
   s.source = { :git => "git@gitlab.com:weareset/tars.git", :tag => "#{s.version}"}
 
 #  s.frameworks = ['ObjectMapper', 'RealmSwift']
-  s.dependency 'ObjectMapper'
   s.dependency 'RealmSwift'
 
 #  s.libraries = "ObjectMapper", "~> 2.2"
