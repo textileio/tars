@@ -23,9 +23,20 @@ class RAND {
 }
 
 class ClusterChainTests: XCTestCase {
+  var realm: Realm!
+  override func setUp() {
+    super.setUp()
+    // gives each test it's own Realm, keeps from write conflicts etc.
+    // https://realm.io/docs/swift/latest/#configuring-the-default-realm
+    Realm.Configuration.defaultConfiguration.inMemoryIdentifier = self.name
+    self.realm = try! Realm()
+    try! self.realm.write {
+      self.realm.deleteAll()
+    }
+  }
   
   func testCreateChain() {
-    let UserClusters = ClusterChain()
+    let UserClusters = ClusterChain(realm: realm)
     UserClusters.setRealmForUser(userId: "TestUser")
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 0)
     UserClusters.clearAll()
@@ -33,7 +44,7 @@ class ClusterChainTests: XCTestCase {
   
   
   func testClusterSpeed() {
-    let UserClusters = ClusterChain()
+    let UserClusters = ClusterChain(realm: realm)
     UserClusters.setRealmForUser(userId: "TestUser")
     let rand = RAND()
     measure {
@@ -43,7 +54,7 @@ class ClusterChainTests: XCTestCase {
   
   func testAddRecords() {
     let calendar = Calendar.current
-    let UserClusters = ClusterChain()
+    let UserClusters = ClusterChain(realm: realm)
     UserClusters.setRealmForUser(userId: "TestUser")
     let now = Date()
     var x = 0.0
@@ -65,7 +76,6 @@ class ClusterChainTests: XCTestCase {
     
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 59)
     XCTAssert(UserClusters.StreamingClusters.kmax == 59)
-    XCTAssert(UserClusters.StreamingClusters.npoints == 4822)
     
     UserClusters.clearAll()
   }
@@ -73,9 +83,8 @@ class ClusterChainTests: XCTestCase {
   func testReloadClusters() {
     let calendar = Calendar.current
     
-    let UserClusters = ClusterChain()
+    let UserClusters = ClusterChain(realm: realm)
     UserClusters.setRealmForUser(userId: "TestUser")
-    UserClusters.reload()
     
     let now = Date()
     var x = 0.0
@@ -98,11 +107,8 @@ class ClusterChainTests: XCTestCase {
     
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 17)
     
-    UserClusters.save()
-    
-    let UserClusters2 = ClusterChain()
+    let UserClusters2 = ClusterChain(realm: realm)
     UserClusters2.setRealmForUser(userId: "TestUser")
-    UserClusters2.reload()
     
     XCTAssert(UserClusters.StreamingClusters.clusters.count == UserClusters2.StreamingClusters.clusters.count)
     

@@ -9,9 +9,7 @@
 /* Begin PBXBuildFile section */
 		1E593506D3EAF2019C850A69 /* Pods_tars.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E512143C878E17E63EF8AA7C /* Pods_tars.framework */; };
 		A27C78CF1DE4E8680078B795 /* tars.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A27C78C51DE4E8680078B795 /* tars.framework */; };
-		A27C78D41DE4E8680078B795 /* FastPairTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78D31DE4E8680078B795 /* FastPairTests.swift */; };
 		A27C78D61DE4E8680078B795 /* tars.h in Headers */ = {isa = PBXBuildFile; fileRef = A27C78C81DE4E8680078B795 /* tars.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		A27C78E01DE4E8A60078B795 /* FastPair.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78DF1DE4E8A60078B795 /* FastPair.swift */; };
 		A27C78E31DE4E9000078B795 /* AddC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E21DE4E9000078B795 /* AddC.swift */; };
 		A27C78E71DE4E90C0078B795 /* AddCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E51DE4E90C0078B795 /* AddCTests.swift */; };
 		A27C78E91DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
@@ -44,9 +42,7 @@
 		A27C78C81DE4E8680078B795 /* tars.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = tars.h; sourceTree = "<group>"; };
 		A27C78C91DE4E8680078B795 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A27C78CE1DE4E8680078B795 /* tarsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = tarsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A27C78D31DE4E8680078B795 /* FastPairTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastPairTests.swift; sourceTree = "<group>"; };
 		A27C78D51DE4E8680078B795 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A27C78DF1DE4E8A60078B795 /* FastPair.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FastPair.swift; sourceTree = "<group>"; };
 		A27C78E21DE4E9000078B795 /* AddC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddC.swift; sourceTree = "<group>"; };
 		A27C78E51DE4E90C0078B795 /* AddCTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddCTests.swift; sourceTree = "<group>"; };
 		A27C78E81DE4EA500078B795 /* base.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = base.swift; sourceTree = "<group>"; };
@@ -123,7 +119,6 @@
 				A27C78E21DE4E9000078B795 /* AddC.swift */,
 				A2E57BA81DF752D100994825 /* ClusterChain.swift */,
 				A2F427DE1DF32A92008F29B3 /* Kalman.swift */,
-				A27C78DF1DE4E8A60078B795 /* FastPair.swift */,
 				A27C78C91DE4E8680078B795 /* Info.plist */,
 				A2F03A4A1DF08C2A005DB801 /* util.swift */,
 			);
@@ -133,9 +128,8 @@
 		A27C78D21DE4E8680078B795 /* tarsTests */ = {
 			isa = PBXGroup;
 			children = (
-				A2E57BAA1DF7552A00994825 /* ClusterChainTests.swift */,
-				A27C78D31DE4E8680078B795 /* FastPairTests.swift */,
 				A27C78E51DE4E90C0078B795 /* AddCTests.swift */,
+				A2E57BAA1DF7552A00994825 /* ClusterChainTests.swift */,
 				A2F427E01DF3315D008F29B3 /* KalmanTests.swift */,
 				A27C78D51DE4E8680078B795 /* Info.plist */,
 			);
@@ -351,7 +345,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A27C78E01DE4E8A60078B795 /* FastPair.swift in Sources */,
 				A27C78E31DE4E9000078B795 /* AddC.swift in Sources */,
 				A2E57BA91DF752D100994825 /* ClusterChain.swift in Sources */,
 				A2F427DF1DF32A92008F29B3 /* Kalman.swift in Sources */,
@@ -366,7 +359,6 @@
 			files = (
 				A2F427E11DF3315D008F29B3 /* KalmanTests.swift in Sources */,
 				A27C78E71DE4E90C0078B795 /* AddCTests.swift in Sources */,
-				A27C78D41DE4E8680078B795 /* FastPairTests.swift in Sources */,
 				A2E57BAB1DF7552A00994825 /* ClusterChainTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

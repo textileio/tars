@@ -5,59 +5,34 @@
 
 import Foundation
 import ObjectiveC
+import RealmSwift
 
 open class AddC {
-
+  
   public var kmax: Int
-  var npoints: Int = 0
-  var fastpair: FastPair
+  public var clusters: Results<Cluster>
+  private let realm: Realm!
   
-  public init(kmax: Int = 100) {
+  public init(realm: Realm, kmax: Int = 10) {
+    self.realm = realm 
     self.kmax = kmax
-    self.fastpair = FastPair(min_points: 3)
+    self.clusters = self.realm.objects(Cluster.self)
   }
   
-  public func reload(cts: Array<Cluster>) {
-    for (i, cluster) in cts.enumerated() {
-      if i < self.kmax {
-        self.fastpair.add(rhs: cluster)
-        self.npoints += cluster.count
-      } else {
-        self.add(pt: cluster)
-      }
+  public func clearAll(){
+    // Clear old clusters
+    try! self.realm.write {
+      self.realm.delete(clusters)
     }
-    self.npoints += 1
   }
-
+  
   public var count: Int {
-    return self.fastpair.count
+    return clusters.count
   }
   
-  public func mergeClusters(pt1: Cluster, pt2: Cluster) {
-    if (pt1.x != pt2.x || pt1.y != pt2.y ) {
-      let x = ((pt1.x * pt1.size) + (pt2.x * pt2.size)) / (pt1.size + pt2.size)
-      let y = ((pt1.y * pt1.size) + (pt2.y * pt2.size)) / (pt1.size + pt2.size)
-      pt1.x = x
-      pt1.y = y
-    }
-    pt1.count += pt2.count
-    pt1.size += pt2.size
-    self.fastpair.update_point(old: pt1, new: pt1)
-  }
-  
-  public func addClusters(pt1: Cluster, pt2: Cluster) {
-    let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
-    
-    if (pt1.x != pt2.x || pt1.y != pt2.y ) {
-      let x = pt1.x + (pt2.x - pt1.x) / size
-      let y = pt1.y + (pt2.y - pt1.y) / size
-      pt1.x = x
-      pt1.y = y
-    }
-    
-    pt1.size = size
-    pt1.count += 1
-    self.fastpair.update_point(old: pt1, new: pt1)
+  func remove(_ cluster: Cluster) {
+    self.unlinkNeighbors(cluster.id)
+    self.realm.delete(cluster)
   }
   
   public func add(x: Double, y: Double, count: Int = 0) -> (Double, String) {
@@ -73,76 +48,150 @@ open class AddC {
   }
   
   public func add(pt: Cluster) -> (Double, String) {
-    var result: (Double, String)  = (0.0, "")
-    if self.fastpair.count > 0 {
-      result = self.step_one(cluster: pt)
-    } else {
+    var result: (Double, String) = (DBL_MAX, "")
+    try! self.realm.write {
+      result = self._add(pt: pt)
+    }
+    if self.count == 0 {
       result = (0.0, pt.id)
     }
-    self.step_two()
-    self.step_three(cluster: pt)
-    self.npoints += 1 + pt.count
     return result
   }
   
-  public func batch (points: Array<Cluster>) {
-    // No checks, no nothing... just batch processing, pure and simple
-    for point in points {
-      self.add(pt: point)
+  private func _add(pt: Cluster) -> (Double, String) {//
+    let result = self.step_one(cluster: pt)
+    self.step_two()
+    self.step_three(cluster: pt)
+    return result
+  }
+  
+  func step_one(cluster: Cluster) -> (Double, String) {
+    
+    var minDist = DBL_MAX
+    var neighbor: Cluster = cluster
+    for oldie in self.clusters {
+      if oldie.id != cluster.id {
+        let distance = Haversine(p1: cluster, p2: oldie)
+        if distance < minDist {
+          neighbor = oldie
+          minDist = distance
+        }
+      }
+    }
+    self.addClusters(pt1: neighbor as Cluster, pt2: cluster)
+    return (minDist, neighbor.id)
+  }
+  
+  func step_two() {
+    // Step 2: Merge the two closest Clusters
+    if self.count >= self.kmax && self.count > 1 {
+      let sortedClusters = clusters.sorted(byProperty: "neighDist")
+      if sortedClusters.count > 1 {
+        let a = sortedClusters[0]
+        var b: Cluster?
+        for i in 1..<sortedClusters.count{
+          if sortedClusters[i].id == a.neighId {
+            b = sortedClusters[i]
+          }
+        }
+        self.mergeClusters(pt1: a, pt2: b!)
+        self.remove(b!)
+      }
     }
   }
   
-  public func batch (points: Array<(Double,Double)>) {
-    // No checks, no nothing... just batch processing, pure and simple
-    for point in points {
-      self.add(pt: Cluster(x: point.0, y: point.1))
-    }
-  }
-
   func step_three(cluster: Cluster) {
-    // Step 3: Set redundant Cluster equal to new point
-    self.fastpair.add(rhs: cluster)
+    self.realm.add(cluster)
+    self.calculateNeighbors()
   }
-
-  func step_two() {
-    // Step 2: Merge the two closest Clusters
-    if self.fastpair.count >= self.kmax && self.fastpair.count > 1 {
-      let ab = fastpair.closest_pair()
-      self.fastpair.subtract(rhs: ab[1])
-      self.mergeClusters(pt1: ab[0], pt2: ab[1])
+  
+  public func batch (points: Array<Cluster>) -> Array<(Double, String)> {
+    // No checks, no nothing... just batch processing, pure and simple
+    var results: Array<(Double, String)> = []
+    try! self.realm.write {
+      for point in points {
+        results.append(self._add(pt: point))
+      }
     }
+    return results
   }
-
-  func step_one(cluster: Cluster) -> (Double, String) {
-    // Step 1: Move the closest Cluster towards the point
-    // Single pass through list of neighbor points... this could also
-    // be sped up with a spatial index, though harder to do with
-    // kernel-induced distances
-    // Alternatively, if it was possible to insert the new data point
-    // _before_ querying for the closest pair (`step_two`), then we
-    // could do it that way...
-    let closest: (Double, Cluster)
-    
-    if self.fastpair.count == 1 {
-      let other = self.fastpair.points[0]
-      closest = (Haversine(p1: cluster, p2: other) , other)
-    } else {
-      closest = self.fastpair.sdist(p: cluster).sorted {
-        ($0.0 ) <= ($1.0 )
-        }[0]
-    }
-    self.addClusters(pt1: closest.1 as Cluster, pt2: cluster)
-    return (closest.0, closest.1.id)
-  }
-
+  
   public func trim(p:Double = 0.01) -> Array<Cluster> {
     // Return only clusters over threshold.//
-    let sub = self.fastpair.points.filter { $0.size > 0.0 }.map { s in s.size }
+    let predicate = NSPredicate(format: "count > %d", 0)
+    let all = Array(clusters.filter(predicate))
+    let sub = all.map { s in s.size }
     let t = sub.reduce(0, +) / Double(sub.count) * p
-    return self.fastpair.points.filter { $0.size > t }
+    return all.filter { $0.size > t }
   }
-
-  public var clusters: Array<Cluster> {
-    return self.fastpair.points
+  
+  public func unlinkNeighbors(_ id: String) {
+    let predicate = NSPredicate(format: "neighId = %@", id)
+    let all = clusters.filter(predicate)
+    all.setValue("", forKey: "neighId")
+    all.setValue(DBL_MAX, forKey: "neighDist")
+  }
+  
+  func calculateNeighbors(){
+    let orphans = clusters.filter("neighId = ''")
+    for orphan in orphans {
+      var minDist = DBL_MAX
+      var neighId = ""
+      for cluster in self.clusters {
+        if cluster.id != orphan.id {
+          let distance = Haversine(p1: cluster, p2: orphan)
+          if distance < minDist {
+            minDist = distance
+            neighId = cluster.id
+          }
+          if distance < cluster.neighDist {
+            cluster.neighDist = distance
+            cluster.neighId = orphan.id
+          }
+        }
+      }
+      orphan.neighDist = minDist
+      orphan.neighId = neighId
+    }
+  }
+  
+  public func mergeClusters(pt1: Cluster, pt2: Cluster) {
+    var nx = pt1.x
+    var ny = pt1.y
+    if (pt1.x != pt2.x || pt1.y != pt2.y ) {
+      let x = ((pt1.x * pt1.size) + (pt2.x * pt2.size)) / (pt1.size + pt2.size)
+      let y = ((pt1.y * pt1.size) + (pt2.y * pt2.size)) / (pt1.size + pt2.size)
+      nx = x
+      ny = y
+    }
+    
+      pt1.x = nx
+      pt1.y = ny
+      pt1.count += pt2.count
+      pt1.size += pt2.size
+    
+    self.unlinkNeighbors(pt1.id)
+    self.calculateNeighbors()
+  }
+  
+  public func addClusters(pt1: Cluster, pt2: Cluster) {
+    let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
+    
+    var nx = pt1.x
+    var ny = pt1.y
+    if (pt1.x != pt2.x || pt1.y != pt2.y ) {
+      let x = pt1.x + (pt2.x - pt1.x) / size
+      let y = pt1.y + (pt2.y - pt1.y) / size
+      nx = x
+      ny = y
+    }
+    
+    
+      pt1.x = nx
+      pt1.y = ny
+      pt1.size = size
+      pt1.count += 1
+    self.unlinkNeighbors(pt1.id)
+    self.calculateNeighbors()
   }
 }
