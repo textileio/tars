@@ -33,39 +33,6 @@ public class ParametersBackup: Object {
   }
 }
 
-public class ClusterBackup: Object {
-  public dynamic var count: Int = 0
-  public dynamic var size: Double = 0.0
-  public dynamic var x: Double = 0.0
-  public dynamic var y: Double = 0.0
-  public dynamic var neighId: String = ""
-  public dynamic var neighDist: Double = DBL_MAX
-  public dynamic var externalId: String = ""
-  public dynamic var orig_id: String = ""
-  
-  convenience public init(cluster: Cluster, externalId: String) {
-    self.init()
-    self.orig_id    = cluster.id
-    self.count      = cluster.count
-    self.size       = cluster.size
-    self.x          = cluster.x
-    self.y          = cluster.y
-    self.neighId    = cluster.neighId
-    self.neighDist  = cluster.neighDist
-    self.externalId = externalId
-  }
-  
-  public func get() -> Cluster {
-    let cluster = Cluster(x: self.x, y: self.y)
-    cluster.id         = self.orig_id
-    cluster.size       = self.size
-    cluster.neighId    = self.neighId
-    cluster.neighDist  = self.neighDist
-    return cluster
-  }
-}
-
-
 public class ClusterResult: Object {
   public dynamic var count: Int = 0
   public dynamic var size: Double = 0.0
@@ -137,8 +104,6 @@ open class ClusterChain {
     self.dayLast = 0
     self.realm = realm
     self.StreamingClusters = AddC(realm: realm, kmax: self.streamKmax)
-//    self.RollupHrClusters = AddC(kmax: self.hrKmax)
-//    self.RollupDayClusters = AddC(kmax: self.dayKmax)
   }
   
   public func clearAll(){
@@ -147,13 +112,37 @@ open class ClusterChain {
     try! self.realm.write {
       self.realm.delete(realm.objects(ParametersBackup.self))
     }
+    self.hrLast       = 0
+    self.dayLast      = 0
+    self.lastX        = DBL_MAX
+    self.lastY        = DBL_MAX
+    self.lastRecord   = 0
+    self.save()
   }
   
-  open func setRealmForUser(userId: String) {
-    var config = Realm.Configuration()
-    config.fileURL = config.fileURL!.deletingLastPathComponent().appendingPathComponent("\(userId).realm")
-    Realm.Configuration.defaultConfiguration = config
-//    Realm.Configuration.defaultConfiguration.deleteRealmIfMigrationNeeded = true
+  public func save() {
+    try! self.realm.write {
+      let status = ParametersBackup()
+      status.hrLast       = self.hrLast
+      status.dayLast      = self.dayLast
+      status.lastX        = self.lastX
+      status.lastY        = self.lastY
+      status.lastRecord   = self.lastRecord
+      realm.add(status, update: true)
+    }
+  }
+
+  public func reload() {
+    // set proper clocks
+    if let status = self.realm.objects(ParametersBackup.self).first {
+      if status.hrLast != 0 && status.dayLast != 0 {
+        self.hrLast       = status.hrLast
+        self.dayLast      = status.dayLast
+        self.lastX        = status.lastX
+        self.lastY        = status.lastY
+        self.lastRecord   = status.lastRecord
+      }
+    }
   }
   
   public func blend(x: Double, y: Double, datetime: Date) {
@@ -234,6 +223,7 @@ open class ClusterChain {
       self.lastX = x
       self.lastY = y
     }
+    self.save()
     return result
   }
 }

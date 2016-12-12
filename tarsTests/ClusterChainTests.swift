@@ -37,7 +37,6 @@ class ClusterChainTests: XCTestCase {
   
   func testCreateChain() {
     let UserClusters = ClusterChain(realm: realm)
-    UserClusters.setRealmForUser(userId: "TestUser")
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 0)
     UserClusters.clearAll()
   }
@@ -45,7 +44,6 @@ class ClusterChainTests: XCTestCase {
   
   func testClusterSpeed() {
     let UserClusters = ClusterChain(realm: realm)
-    UserClusters.setRealmForUser(userId: "TestUser")
     let rand = RAND()
     measure {
       _ = UserClusters.update(x: rand.double(), y: rand.double(), datetime: rand.increment_date(), motionType: 1)
@@ -55,7 +53,6 @@ class ClusterChainTests: XCTestCase {
   func testAddRecords() {
     let calendar = Calendar.current
     let UserClusters = ClusterChain(realm: realm)
-    UserClusters.setRealmForUser(userId: "TestUser")
     let now = Date()
     var x = 0.0
     var y = 0.0
@@ -84,7 +81,6 @@ class ClusterChainTests: XCTestCase {
     let calendar = Calendar.current
     
     let UserClusters = ClusterChain(realm: realm)
-    UserClusters.setRealmForUser(userId: "TestUser")
     
     let now = Date()
     var x = 0.0
@@ -108,7 +104,6 @@ class ClusterChainTests: XCTestCase {
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 17)
     
     let UserClusters2 = ClusterChain(realm: realm)
-    UserClusters2.setRealmForUser(userId: "TestUser")
     
     XCTAssert(UserClusters.StreamingClusters.clusters.count == UserClusters2.StreamingClusters.clusters.count)
     
