@@ -22,12 +22,12 @@ open class AddC {
   public func clearAll(){
     // Clear old clusters
     try! self.realm.write {
-      self.realm.delete(self.realm.objects(Cluster.self))
+      self.realm.delete(clusters)
     }
   }
   
   public var count: Int {
-    return self.realm.objects(Cluster.self).count
+    return clusters.count
   }
   
   func remove(_ cluster: Cluster) {
@@ -85,7 +85,7 @@ open class AddC {
   func step_two() {
     // Step 2: Merge the two closest Clusters
     if self.count >= self.kmax && self.count > 1 {
-      let sortedClusters = self.realm.objects(Cluster.self).sorted(byProperty: "neighDist")
+      let sortedClusters = clusters.sorted(byProperty: "neighDist")
       if sortedClusters.count > 1 {
         let a = sortedClusters[0]
         var b: Cluster?
@@ -119,7 +119,7 @@ open class AddC {
   public func trim(p:Double = 0.01) -> Array<Cluster> {
     // Return only clusters over threshold.//
     let predicate = NSPredicate(format: "count > %d", 0)
-    let all = Array(self.realm.objects(Cluster.self).filter(predicate))
+    let all = Array(clusters.filter(predicate))
     let sub = all.map { s in s.size }
     let t = sub.reduce(0, +) / Double(sub.count) * p
     return all.filter { $0.size > t }
@@ -127,13 +127,13 @@ open class AddC {
   
   public func unlinkNeighbors(_ id: String) {
     let predicate = NSPredicate(format: "neighId = %@", id)
-    let all = self.realm.objects(Cluster.self).filter(predicate)
+    let all = clusters.filter(predicate)
     all.setValue("", forKey: "neighId")
     all.setValue(DBL_MAX, forKey: "neighDist")
   }
   
   func calculateNeighbors(){
-    let orphans = self.realm.objects(Cluster.self).filter("neighId = ''")
+    let orphans = clusters.filter("neighId = ''")
     for orphan in orphans {
       var minDist = DBL_MAX
       var neighId = ""
