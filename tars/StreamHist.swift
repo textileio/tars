@@ -169,6 +169,29 @@ extension Array where Element: Bin {
   public func bisect_right(value: Double) -> Int {
     return self.index(where: {$0.value < value})! + 1
   }
+  public mutating func sortedInsert (_ new: Element){
+    guard self.count > 1 else { self.append(new); return }
+    var y = 0
+    while y < self.count && self[y].value < new.value {
+      y += 1
+    }
+    self.insert(new, at: y)
+  }
+  public mutating func resort (at: Int){
+    guard self.count > 1 else { return } // nothing to sort
+    guard at < self.count - 1 else { return } // it's already max
+    var y = at + 1
+    var update = false
+    while y < self.count && self[y].value < self[at].value {
+      y += 1
+      update = true
+    }
+    if update {
+      // the old binswitcheroo
+      let element = self.remove(at: at)
+      self.insert(element, at: y - 1)
+    }
+  }
 }
 
 //extension Collection {
@@ -213,21 +236,16 @@ class StreamHist {
   public var weighted: Bool
   public var _min: Double?
   public var _max: Double?
-  public var total: Int
-  public var missing_count: Int
+  public var total: Int = 0
+  public var missing_count: Int = 0
   
-  public init (maxbins: Int = 64, weighted: Bool = false, freeze: Int?) {
+  public init (maxbins: Int = 64, weighted: Bool = false) {
     /*Create a Histogram with a max of n bins. */
 //    super(StreamHist, self).__init__()
     // self.bins = []
-    self.bins = [] //SortedListWithKey(key=lambda b: b.value)
+    // self.bins = [] //SortedListWithKey(key=lambda b: b.value)
     self.maxbins = maxbins  // A useful property
-    self.total = 0
     self.weighted = weighted
-    self._min = nil   // A useful property
-    self._max = nil   // A useful property
-    self.freeze = freeze
-    self.missing_count = 0
   }
   
   func update(_ mm: Array<Double?>, count: Int = 1) {
@@ -301,7 +319,7 @@ class StreamHist {
           self.bins[idx].count += count
         }
       }else{
-        self.bins.append(b)
+        self.bins.sortedInsert(b)
       }
     }
   }
@@ -394,6 +412,7 @@ class StreamHist {
       let count = self.bins[idx!].count
       self.bins.remove(at: idx!)
       self.bins[idx!].merge(value: value, count: count)
+      self.bins.resort(at: idx!)
     }
   }
   
