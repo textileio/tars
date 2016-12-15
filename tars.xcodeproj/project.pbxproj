@@ -14,11 +14,10 @@
 		A27C78E71DE4E90C0078B795 /* AddCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E51DE4E90C0078B795 /* AddCTests.swift */; };
 		A27C78E91DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
 		A2A93CDE1DEE404B00D0B70A /* tars.podspec in Resources */ = {isa = PBXBuildFile; fileRef = A2A93CDD1DEE404B00D0B70A /* tars.podspec */; };
+		A2DE716E1E02080D00F922CE /* location_data.json in Resources */ = {isa = PBXBuildFile; fileRef = A2DE716D1E02080D00F922CE /* location_data.json */; };
 		A2E57BA91DF752D100994825 /* ClusterChain.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E57BA81DF752D100994825 /* ClusterChain.swift */; };
 		A2E57BAB1DF7552A00994825 /* ClusterChainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E57BAA1DF7552A00994825 /* ClusterChainTests.swift */; };
 		A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F03A4A1DF08C2A005DB801 /* util.swift */; };
-		A2F427DF1DF32A92008F29B3 /* Kalman.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F427DE1DF32A92008F29B3 /* Kalman.swift */; };
-		A2F427E11DF3315D008F29B3 /* KalmanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F427E01DF3315D008F29B3 /* KalmanTests.swift */; };
 		F694FC75914F6B40C79519C1 /* Pods_tarsTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D140C569849614F6B1CBC05 /* Pods_tarsTests.framework */; };
 /* End PBXBuildFile section */
 
@@ -47,14 +46,13 @@
 		A27C78E51DE4E90C0078B795 /* AddCTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddCTests.swift; sourceTree = "<group>"; };
 		A27C78E81DE4EA500078B795 /* base.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = base.swift; sourceTree = "<group>"; };
 		A2A93CDD1DEE404B00D0B70A /* tars.podspec */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; fileEncoding = 4; path = tars.podspec; sourceTree = "<group>"; };
+		A2DE716D1E02080D00F922CE /* location_data.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = location_data.json; sourceTree = "<group>"; };
 		A2E57BA81DF752D100994825 /* ClusterChain.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ClusterChain.swift; sourceTree = "<group>"; };
 		A2E57BAA1DF7552A00994825 /* ClusterChainTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ClusterChainTests.swift; sourceTree = "<group>"; };
 		A2EEA4F91DF21AFC005EB46E /* ObjectMapper.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ObjectMapper.framework; path = "../../../Library/Developer/Xcode/DerivedData/tars-bwugqkhmowndbbdsjkeyyukulovp/Build/Products/Debug-iphonesimulator/ObjectMapper/ObjectMapper.framework"; sourceTree = "<group>"; };
 		A2EEA4FB1DF21B01005EB46E /* Realm.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Realm.framework; path = "../../../Library/Developer/Xcode/DerivedData/tars-bwugqkhmowndbbdsjkeyyukulovp/Build/Products/Debug-iphonesimulator/Realm/Realm.framework"; sourceTree = "<group>"; };
 		A2EEA4FD1DF21B08005EB46E /* RealmSwift.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = RealmSwift.framework; path = "../../../Library/Developer/Xcode/DerivedData/tars-bwugqkhmowndbbdsjkeyyukulovp/Build/Products/Debug-iphonesimulator/RealmSwift/RealmSwift.framework"; sourceTree = "<group>"; };
 		A2F03A4A1DF08C2A005DB801 /* util.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = util.swift; sourceTree = "<group>"; };
-		A2F427DE1DF32A92008F29B3 /* Kalman.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Kalman.swift; sourceTree = "<group>"; };
-		A2F427E01DF3315D008F29B3 /* KalmanTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KalmanTests.swift; sourceTree = "<group>"; };
 		E512143C878E17E63EF8AA7C /* Pods_tars.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_tars.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -118,7 +116,6 @@
 				A27C78E81DE4EA500078B795 /* base.swift */,
 				A27C78E21DE4E9000078B795 /* AddC.swift */,
 				A2E57BA81DF752D100994825 /* ClusterChain.swift */,
-				A2F427DE1DF32A92008F29B3 /* Kalman.swift */,
 				A27C78C91DE4E8680078B795 /* Info.plist */,
 				A2F03A4A1DF08C2A005DB801 /* util.swift */,
 			);
@@ -130,10 +127,18 @@
 			children = (
 				A27C78E51DE4E90C0078B795 /* AddCTests.swift */,
 				A2E57BAA1DF7552A00994825 /* ClusterChainTests.swift */,
-				A2F427E01DF3315D008F29B3 /* KalmanTests.swift */,
+				A2DE716D1E02080D00F922CE /* location_data.json */,
+				A2DE716A1E02063000F922CE /* Datafiles */,
 				A27C78D51DE4E8680078B795 /* Info.plist */,
 			);
 			path = tarsTests;
+			sourceTree = "<group>";
+		};
+		A2DE716A1E02063000F922CE /* Datafiles */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Datafiles;
 			sourceTree = "<group>";
 		};
 		AF95012F7FB310113CD2A8DC /* Frameworks */ = {
@@ -257,6 +262,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A2DE716E1E02080D00F922CE /* location_data.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -347,7 +353,6 @@
 			files = (
 				A27C78E31DE4E9000078B795 /* AddC.swift in Sources */,
 				A2E57BA91DF752D100994825 /* ClusterChain.swift in Sources */,
-				A2F427DF1DF32A92008F29B3 /* Kalman.swift in Sources */,
 				A27C78E91DE4EA500078B795 /* base.swift in Sources */,
 				A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */,
 			);
@@ -357,7 +362,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A2F427E11DF3315D008F29B3 /* KalmanTests.swift in Sources */,
 				A27C78E71DE4E90C0078B795 /* AddCTests.swift in Sources */,
 				A2E57BAB1DF7552A00994825 /* ClusterChainTests.swift in Sources */,
 			);
