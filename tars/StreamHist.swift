@@ -164,18 +164,21 @@ extension Array where Element: Bin {
     return self.index(where: {$0.value >= value})!
   }
   public func bisect_left(value: Double) -> Int {
-    return self.index(where: {$0.value > value})! - 1
+    return self.index(where: {$0.value >= value})!
   }
   public func bisect_right(value: Double) -> Int {
-    return self.index(where: {$0.value < value})! + 1
+    return self.index(where: {$0.value < value})!
   }
   public mutating func sortedInsert (_ new: Element){
-    guard self.count > 1 else { self.append(new); return }
-    var y = 0
-    while y < self.count && self[y].value < new.value {
-      y += 1
+    if self.count <= 1 {
+      self.append(new)
+    } else {
+      var y = 0
+      while y < self.count && self[y].value < new.value {
+        y += 1
+      }
+      self.insert(new, at: y)
     }
-    self.insert(new, at: y)
   }
   public mutating func resort (at: Int){
     guard self.count > 1 else { return } // nothing to sort
@@ -248,16 +251,16 @@ class StreamHist {
     self.weighted = weighted
   }
   
-  func update(_ mm: Array<Double?>, count: Int = 1) {
+  public func update(_ mm: Array<Double?>, count: Int = 1) {
     for m in mm {
       self.update(n: m, count: count)
     }
   }
   
-  func update(n: Double?, count: Int = 1) {
+  public func update(n: Double?, count: Int = 1) {
     /*Add a point to the histogram.*/
     if let newN = n {
-      self.insert(newN, count: count)
+      self.insert(n: newN, count: count)
     } else if n == nil {
       // We simply keep a count of the number of missing values
       self.missing_count += count
@@ -265,7 +268,7 @@ class StreamHist {
     self.trim()
   }
   
-  func insert(_ n: Double, count: Int = 1) {
+  public func insert(n: Double, count: Int = 1) {
     /*Inserts a point to the histogram.
      
      This method implements Steps 1-4 from Algorithm 1 (Update) in ref [1].
@@ -300,6 +303,8 @@ class StreamHist {
     }
     
     if let idx = self.bins.index(where: {$0.value == n}) {
+      print("match")
+      print(self.bins[idx].value, n)
       self.bins[idx].count += count
     } else {
       let b = Bin(value: n, count: count)
@@ -334,13 +339,13 @@ class StreamHist {
     return self.density(x) / Double(self.total)
   }
   
-//  func bounds() -> (Double, Double) {
-//    /*Return the upper (max( && lower (min) bounds of the distribution.*/
-//    if self.count {
-//      return (self._min, self._max)
-//    }
-//    return (nil, nil)
-//  }
+  func bounds() -> (Double?, Double?) {
+    /*Return the upper (max( && lower (min) bounds of the distribution.*/
+    if self.count > 0 {
+      return (self._min, self._max)
+    }
+    return (nil, nil)
+  }
   
   public var count: Int {
     /*Return the number of bins in this histogram.*/
@@ -362,6 +367,7 @@ class StreamHist {
       // Return the 'exact' median when possible
       let mid = (self.total)/2
       if self.total % 2 == 0 {
+        print(self.bins.count, mid)
         return (self.bins[mid-1] + self.bins[mid]).value
       }
       return self.bins[mid].value
@@ -416,8 +422,9 @@ class StreamHist {
     }
   }
   
-  func report(){
+  func report() -> String{
     /*Return a string reprentation of the histogram.*/
+    let fingerprint = "\(self.bins.count)-\(self.missing_count)-\(self.total)-\(self.mean)-\(self.density)"
     if self.bins.count > 0 {
       print("Mean\tCount\n----\t-----\n")
       for b in self.bins{
@@ -427,6 +434,7 @@ class StreamHist {
       print("Total count:", self.total)
     }
     print( "Empty histogram")
+    return fingerprint
   }
   
 //  public var count: Int {
@@ -439,14 +447,14 @@ class StreamHist {
   }
   
   func sum(_ x: Double) -> Double {
-    /*Return the estimated number of points in the interval [−∞, b].*/
+    /* Return the estimated number of points in the interval [−∞, b].*/
     var ss = 0.0
     if x >= self._max!{
       ss = Double(self.total)
-    } else if x == self.bins[-1].value {
+    } else if x == self.bins.last?.value {
       // Shortcut for when i == max bin (see Steps 3-6)
-      let last = self.bins[-1]
-      ss = Double(self.total) - (Double(last.count) / 2.0)
+      let last = self.bins.last
+      ss = Double(self.total) - (Double((last?.count)!) / 2.0)
       
     } else if x >= self._min! {
       var bin_i = self.floor(x)
@@ -529,7 +537,7 @@ class StreamHist {
       return self._max!
     } else {
 //      let idx = sums.bisect_left(target_sum)
-      let idx = sums.index(where: {$0 > target_sum})! - 1
+      let idx = sums.index(where: {$0 >= target_sum})! 
       let bin_i = self.bins[idx]
       var bin_i1 = self.bins[idx]
       if idx < sums.count {
@@ -611,7 +619,7 @@ func _compute_quantile(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> 
   if a == 0 {
     let offset = d / (Double(bin_i.count + bin_i1.count) / 2.0)
     u = bin_i.value + (offset * (bin_i1.value - bin_i.value))
-  }else{
+  } else {
     let b = 2.0 * Double(bin_i.count)
     let c = -2.0 * d
     let z = _find_z(a: Double(a), b: b, c: c)
@@ -635,6 +643,8 @@ func _compute_sum(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Doubl
 
 func _find_z(a: Double, b: Double, c: Double) -> Double? {
   let candidate_roots = roots(a: a, b: b, c: c)
+  print(a, b, c)
+  print(candidate_roots)
   for candidate_root in candidate_roots {
     if candidate_root >= 0 && candidate_root <= 1{
       return candidate_root
@@ -645,21 +655,20 @@ func _find_z(a: Double, b: Double, c: Double) -> Double? {
 
 func roots(a: Double, b: Double, c: Double) -> Array<Double> {
   // Super simple quadratic solver.
-  let d = pow(b,2.0) - (4.0 * a * c)
-  if d == 0 {
-    let x = (-b + sqrt(d)) / (2.0 * a)
-    return [x, x]
-  } else {
-    let x1 = (-b + sqrt(d)) / (2.0 * a)
-    let x2 = (-b - sqrt(d)) / (2.0 * a)
+  var d = pow(b,2.0) - (4.0 * a * c)
+  if d >= 0 {
+    d = sqrt(d)
+    let x1 = (-b + d)/(2.0*a)
+    let x2 = (-b - d)/(2.0*a)
     return [x1, x2]
   }
+  return []
 }
 
 func bin_sums(bins: Array<Bin>, less: Double?) -> Array<Double> {
   let max = bins.count
   var results: Array<Double> = []
-  for i in 0...max {
+  for i in 0..<max {
     let a = bins[i]
     if i + 1 < bins.count {
       let b = bins[i+1]
@@ -674,7 +683,7 @@ func bin_sums(bins: Array<Bin>, less: Double?) -> Array<Double> {
 func bin_diff(bins: Array<Bin>, weighted: Bool = false) -> Array<Double> {
   let max = bins.count
   var results: Array<Double> = []
-  for i in 0...max {
+  for i in 0..<max {
     let a = bins[i]
     if i + 1 < bins.count {
       let b = bins[i+1]
