@@ -5,6 +5,7 @@
 
 import XCTest
 import RealmSwift
+import SwiftyJSON
 @testable import tars
 
 
@@ -109,6 +110,69 @@ class ClusterChainTests: XCTestCase {
     
     UserClusters.clearAll()
     UserClusters2.clearAll()
+  }
+  
+  func testGPXData() {
+    let UserClusters = ClusterChain(realm: realm)
+    let testBundle = Bundle(for: type(of: self))
+    var geoJson: [JSON] = []
+    if let path = testBundle.path(forResource: "location_data", ofType: "json") {
+      do {
+        let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
+        let result = JSON(data: data)
+        if result != JSON.null {
+          var latestUpdates: [ClusterResult]?
+          var ct = 0
+          
+          for (_, row) in result {
+            if ct < 1500 {
+              let x: Double = row["longitude"].double!
+              let y: Double = row["latitude"].double!
+              let epoch: Int = row["epoch"].int!
+              let date = Date(timeIntervalSince1970: TimeInterval(epoch))
+              
+              _ = UserClusters.update(x: x, y: y, datetime: date, motionType: 1)
+              if UserClusters.updates.count > 0 {
+                latestUpdates = UserClusters.updates
+              }
+            }
+            ct += 1
+          }
+          for update in latestUpdates! {
+            if update.size > 50 {
+              let geoRow: JSON = [
+                "type": "Feature",
+                "properties": [
+                  "size": update.size,
+                  "count": update.count
+                ],
+                "geometry": [
+                  "type": "Point",
+                  "coordinates": [update.x, update.y]
+                ]
+              ]
+              geoJson.append(geoRow)
+            }
+          }
+          
+          let outJson: JSON = [
+            "type": "FeatureCollection",
+            "features": geoJson
+          ]
+          print("C/P The follwing int geojson.io")
+          print("===============================")
+          print(outJson)
+          print("===============================")
+          
+        } else {
+          print("Could not get json from file, make sure that file contains valid json.")
+        }
+      } catch let error {
+        print(error.localizedDescription)
+      }
+    } else {
+      print("Invalid filename/path.")
+    }
   }
 }
 
