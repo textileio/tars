@@ -65,7 +65,7 @@ public func !=(lhs: Cluster, rhs: Cluster) -> Bool {
 
 class Kernel {
   func gaussian (pt1: Cluster, pt2: Cluster, sigma: Int = 1) -> Double {
-    return exp(-(Double(Euclidean(p1: pt1, p2: pt2))/2*pow(Double(sigma), 2)))
+    return exp(-(Double(Haversine(p1: pt1, p2: pt2))/2*pow(Double(sigma), 2)))
   }
 }
 
@@ -84,7 +84,7 @@ func Haversine(x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
   
   let a = pow(sin(dlat/2),2.0) + cos(y1) * cos(y2) * pow(sin(dlon/2),2.0)
   let c = 2 * asin(sqrt(a))
-  return c * 63710000 //earth raius in meters
+  return c * 6371 //earth raius in km
 }
 
 public func Euclidean (p1: Cluster, p2: Cluster) -> Double {
