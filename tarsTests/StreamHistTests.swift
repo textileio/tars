@@ -14,12 +14,15 @@ import GameplayKit
 
 
 
-let random = GKRandomSource()
-let roll = GKGaussianDistribution(randomSource: random, mean: 0.0, deviation: 1.0)
 func randNormal() -> Double{
-  let result = Double(roll.nextUniform())
-  print(result)
-  return Double(random.nextUniform())
+  let random = GKRandomSource()
+  let linrand = GKLinearCongruentialRandomSource()
+//  let roll = GKGaussianDistribution(lowestValue: -10, highestValue: 10)
+  let roll = GKGaussianDistribution(randomSource: linrand, mean: 0.0, deviation: 1000.0)
+  let result = roll.nextUniform() / 1000.0
+  return Double(result)
+//  print(result)
+//  return Double(random.nextUniform())
 }
 
 func make_normal(_ size: Int) -> Array<Double> {
@@ -27,7 +30,7 @@ func make_normal(_ size: Int) -> Array<Double> {
 }
 
 func make_uniform(_ size: Int) -> Array<Double> {
-  return Array(0..<size).map{ t in drand48() }
+  return Array(0..<size).map{ t in Double(Float(arc4random()) / Float(UINT32_MAX)) }
 }
 
 func about(_ v1: Double, _ v2: Double, _ epsilon: Double) -> Bool{
@@ -133,14 +136,11 @@ class StreamHistTests: XCTestCase {
   func test_median_mean() {
     let points = 10000
     var h = StreamHist()
-    for p in make_normal(points) {
+    for p in make_uniform(points) {
       h.update(n: p)
     }
-    XCTAssert(about(h.median!, 0.5, 0.05))
-    h = StreamHist()
-    for p in make_normal(points) {
-      h.update(n: p)
-    }
+    print(h.median)
+    print(h.mean)
     XCTAssert(about(h.median!, 0, 0.05))
     XCTAssert(about(h.mean!, 0, 0.05))
   }
