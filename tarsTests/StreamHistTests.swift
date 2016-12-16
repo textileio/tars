@@ -30,7 +30,7 @@ func make_normal(_ size: Int) -> Array<Double> {
 }
 
 func make_uniform(_ size: Int) -> Array<Double> {
-  return Array(0..<size).map{ t in Double(Float(arc4random()) / Float(UINT32_MAX)) }
+  return Array(0..<size).map{ t in Double(Float(arc4random()) / Float(UINT32_MAX)) * 2 - 1 }
 }
 
 func about(_ v1: Double, _ v2: Double, _ epsilon: Double) -> Bool{
@@ -133,103 +133,91 @@ class StreamHistTests: XCTestCase {
     
   }
   
-  func test_median_mean() {
+  func testMedianMean() {
     let points = 10000
-    var h = StreamHist()
+    let h = StreamHist()
     for p in make_uniform(points) {
       h.update(n: p)
     }
-    print(h.median)
-    print(h.mean)
     XCTAssert(about(h.median!, 0, 0.05))
     XCTAssert(about(h.mean!, 0, 0.05))
   }
-//
-//  func test_exact_median() {
-//    points = range(15)  # Odd number of points
-//    h = StreamHist(maxbins=17)
-//    h.update(points)
-//    XCTAssert h.median() == 7
-//    points = range(16)  # Even number of points
-//    h = StreamHist(maxbins=17)
-//    h.update(points)
-//    XCTAssert h.median() == 7.5
-//  }
-//  
-//  func test_mean() {
-//    points = 1001
-//    h = StreamHist()
-//    for p in range(points) {
-//      h.update(p)
+
+  func testExactMedian() {
+    let points = (0..<15).map { Double($0) }
+    let h = StreamHist(maxbins: 17)
+    h.update(points)
+    XCTAssert(h.median == 7 )
+    let points2 = (0..<16).map { Double($0) }
+    let h2 = StreamHist(maxbins:17)
+    h2.update(points2)
+    XCTAssert(h2.median == 7.5)
+  }
+  
+  func testMean() {
+    let points = 1001
+    let h = StreamHist()
+    for p in (0..<points).map({ Double($0) }) {
+      h.update(n: p)
+    }
+    XCTAssert(h.mean == (Double(points)-1)/2.0)
+  }
+  
+  func testVariance() {
+    let v = StreamHist()
+    v.update(n: 1)
+    XCTAssert(v.variance == nil)
+    let h = StreamHist()
+    for p in [1, 1, 2, 3, 4, 5, 6, 6] {
+      h.update(n: Double(p))
+    }
+    print(h.variance)
+    XCTAssert(h.variance == 3.75)
+    let h2 = StreamHist()
+    for p in make_normal(10000) {
+      h2.update(n: p)
+    }
+    print(h2.variance)
+    XCTAssert(about(h2.variance!, 1, 0.05))
+  }
+  
+  func test_min_max() {
+    let h = StreamHist()
+    XCTAssert(h.min == nil)
+    XCTAssert(h.max == nil)
+    for _ in (0..<1000).map({ Double($0) }) {
+      h.update(n: Double(Int(arc4random_uniform(10))))
+    }
+    XCTAssert(h.min == 0)
+    XCTAssert(h.max == 10)
+    // haven't implemented hist merge yet...
+//    let h1 = StreamHist()
+//    let h2 = StreamHist()
+//    for p in (0..<4).map { Double($0) } {
+//      h1.update(n: p)
+//      h2.update(n: p+2)
 //    }
-//    XCTAssert h.mean() == (points-1)/2.0
-//  }
-//  
-//  func test_var() {
-//    XCTAssert StreamHist().update(1).var() is None
-//    h = StreamHist()
-//    for p in [1, 1, 2, 3, 4, 5, 6, 6] {
-//      h.update(p)
-//    }
-//    XCTAssert h.var() == 3.75
-//    h = StreamHist()
-//    for p in make_normal(10000) {
-//      h.update(p)
-//    }
-//    XCTAssert about(h.var(), 1, 0.05)
-//  }
-//  
-//  func test_min_max() {
-//    h = StreamHist()
-//    XCTAssert h.min() is None
-//    XCTAssert h.max() is None
-//    for _ in range(1000) {
-//      h.update(rand_int(10))
-//    }
-//    XCTAssert h.min() == 0
-//    XCTAssert h.max() == 10
-//    h1 = StreamHist()
-//    h2 = StreamHist()
-//    for p in range(4) {
-//      h1.update(p)
-//      h2.update(p+2)
-//    }
-//    merged = h1.merge(h2)
+//    let merged = h1.merge(h2)
 //    XCTAssert merged.min() == 0
 //    XCTAssert merged.max() == 5
-//  }
-//  
-//  func test_trim() {
-//    points = 1000
-//    h = StreamHist(maxbins=10)
-//    for _ in range(points) {
-//      h.update(rand_int(10))
-//    }
-//    XCTAssert len(h.bins) == 10 and h.total == points
-//    h = StreamHist(maxbins=10)
-//    for _ in range(points) {
-//      h.insert(rand_int(10), 1)
-//      h.trim()
-//    }
-//    XCTAssert len(h.bins) == 10 and h.total == points
-//  }
-//  
-//  func test_string() {
-//    h = StreamHist(maxbins=5)
-//    XCTAssert str(h) == "Empty histogram"
-//    h.update(range(5))
-//    string = "Mean\tCount\n----\t-----\n"
-//    string += "0\t1\n1\t1\n2\t1\n3\t1\n4\t1"
-//    string += "\n----\t-----\nMissing values: 0\nTotal count: 5"
-//    XCTAssert str(h) == string
-//  }
-//  
-//  func test_round_trip() {
-//    // Tests to_dict and from_dict
-//    h = StreamHist().update([1, 1, 4])
-//    XCTAssert h.to_dict() == h.from_dict(h.to_dict()).to_dict()
-//  }
-//  
+  }
+  
+  func test_trim() {
+    let points = 1000
+    let h = StreamHist(maxbins: 10)
+    for p in (0..<points).map({ Double($0) }) {
+      h.update(n: Double(Int(arc4random_uniform(10)))
+      )
+    }
+    XCTAssert(h.bins.count == 10 && h.total == points)
+    let h2 = StreamHist(maxbins:10)
+    for p in (0..<points).map({ Double($0) }) {
+      h2.insert(n: Double(Int(arc4random_uniform(10))), count: 1)
+      h2.trim()
+    }
+    XCTAssert(h2.bins.count == 10 && h2.total == points)
+  }
+  
 //  func test_len() {
 //    h = StreamHist(maxbins=5)
 //    XCTAssert len(h) == 0
@@ -427,7 +415,7 @@ class StreamHistTests: XCTestCase {
 //    XCTAssert about(h.sum(0), points/2.0, points/50.0)
 //    XCTAssert about(h.median(), 0, 0.05)
 //    XCTAssert about(h.mean(), 0, 0.05)
-//    XCTAssert about(h.var(), 1, 0.05)
+//    XCTAssert about(h.variance, 1, 0.05)
 //  }
 //  
 //  func test_counts() {

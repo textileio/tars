@@ -303,8 +303,6 @@ class StreamHist {
     }
     
     if let idx = self.bins.index(where: {$0.value == n}) {
-      print("match")
-      print(self.bins[idx].value, n)
       self.bins[idx].count += count
     } else {
       let b = Bin(value: n, count: count)
@@ -367,7 +365,6 @@ class StreamHist {
       // Return the 'exact' median when possible
       let mid = (self.total)/2
       if self.total % 2 == 0 {
-        print(self.bins.count, mid)
         return (self.bins[mid-1] + self.bins[mid]).value
       }
       return self.bins[mid].value
@@ -393,8 +390,12 @@ class StreamHist {
     }
     var s = 0.0
     for b in self.bins {
-      s += pow(Double(b.count) * (b.value - self.mean!), 2.0 )
+      s += Double(b.count) * pow((b.value - self.mean!), 2.0 )
+      
+      
+      
     }
+    print(self.total, s)
     return s / Double(self.total)
   }
   public var min: Double? {
@@ -643,8 +644,6 @@ func _compute_sum(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Doubl
 
 func _find_z(a: Double, b: Double, c: Double) -> Double? {
   let candidate_roots = roots(a: a, b: b, c: c)
-  print(a, b, c)
-  print(candidate_roots)
   for candidate_root in candidate_roots {
     if candidate_root >= 0 && candidate_root <= 1{
       return candidate_root
