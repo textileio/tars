@@ -167,7 +167,7 @@ extension Array where Element: Bin {
     return self.index(where: {$0.value >= value})!
   }
   public func bisect_right(value: Double) -> Int {
-    return self.index(where: {$0.value < value})!
+    return self.index(where: {$0.value > value})!
   }
   public mutating func sortedInsert (_ new: Element){
     if self.count <= 1 {
@@ -395,7 +395,6 @@ class StreamHist {
       
       
     }
-    print(self.total, s)
     return s / Double(self.total)
   }
   public var min: Double? {
@@ -594,9 +593,21 @@ class StreamHist {
     }
     return nil
   }
+  
+  func compute_breaks(n: Int = 50) -> Array<Double> {
+    /*Return output like that of numpy.histogram.*/
+    var last = 0.0
+    var counts: Array<Double> = []
+    let Lbounds = self.bounds()
+    var bounds = linspace(start: Lbounds.0!, stop: Lbounds.1!, num: n)
+    for e in bounds[1..<bounds.count] {
+      let new = self.sum(e)
+      counts.append(new-last)
+      last = new
+    }
+    return counts
+  }
 }
-// Utility functions (should not be included in __all__)
-
 
 func _compute_density(p: Double, bin_i: Bin, bin_i1: Bin) -> Double {
   /*Finding the density starting from the sum.
@@ -607,10 +618,13 @@ func _compute_density(p: Double, bin_i: Bin, bin_i1: Bin) -> Double {
    */
   let b_diff = p - bin_i.value
   let p_diff = bin_i1.value - bin_i.value
+//  if p_diff == 0 {
+//    return 0.0
+//  }
   let bp_ratio = b_diff / p_diff
   
   let inner = Double(bin_i1.count - bin_i.count) * bp_ratio
-  return (Double(bin_i.count) + inner) * (1.0 / (bin_i1.value - bin_i.value))
+  return (Double(bin_i.count) + inner) * (1.0 / p_diff)
 }
 
 func _compute_quantile(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Double {
@@ -702,6 +716,19 @@ func diff(a: Bin, b: Bin, weighted: Bool) -> Double {
   return diff
 }
 
+func linspace(start: Double, stop: Double, num: Int) -> Array<Double> {
+  let itr = (stop - start) / Double(num)
+  var result: Array<Double> = []
+  var curr = start
+  result.append(start)
+  while curr < stop {
+    curr += itr
+    result.append(curr)
+  }
+  return result
+}
+
+
 
 
 //
@@ -713,18 +740,7 @@ func diff(a: Bin, b: Bin, weighted: Bool) -> Double {
 //    names += ["%i%%" % round(q*100., 0) for q in quantiles] + ["max"]
 //    return dict(zip(names, data))
 //  }
-//  func compute_breaks(n=50){
-//    /*Return output like that of numpy.histogram.*/
-//    last = 0.0
-//    counts = []
-//    bounds = linspace(*self.bounds(), num=n)
-//    for e in bounds[1:]{
-//      new = self.sum(e)
-//      counts.append(new-last)
-//      last = new
-//    }
-//    return counts, bounds
-//  }
+
 //  func print_breaks(num=50){
 //    /*Print a string reprentation of the histogram.*/
 //    string = ""

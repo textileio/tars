@@ -7,30 +7,126 @@
 //
 
 import XCTest
-import GameplayKit
 
 @testable import tars
 
 
 
 
-func randNormal() -> Double{
-  let random = GKRandomSource()
-  let linrand = GKLinearCongruentialRandomSource()
-//  let roll = GKGaussianDistribution(lowestValue: -10, highestValue: 10)
-  let roll = GKGaussianDistribution(randomSource: linrand, mean: 0.0, deviation: 1000.0)
-  let result = roll.nextUniform() / 1000.0
-  return Double(result)
-//  print(result)
-//  return Double(random.nextUniform())
+//func randNormal() -> Double{
+//  let random = GKRandomSource()
+//  let linrand = GKLinearCongruentialRandomSource()
+////  let roll = GKGaussianDistribution(lowestValue: -10, highestValue: 10)
+//  let roll = GKGaussianDistribution(randomSource: linrand, mean: 0.0, deviation: 100.0)
+//  let result = roll.nextUniform() / 100.0
+//  return Double(result)
+////  print(result)
+////  return Double(random.nextUniform())
+//}
+
+public class Uniform {
+  // a and b are endpoints, that is
+  // values will be distributed uniformly between points a and b
+  var a: Double
+  var b: Double
+
+  public init(_ a: Double, _ b: Double) {
+    self.a = a
+    self.b = b
+  }
+
+  public func Quantile(_ p: Double) -> Double {
+    if p>=0 && p<=1{
+      return p*(b-a)+a
+    }
+    return Double.nan
+  }
+  
+  // single continuous Random value
+  public func Random() -> Double {
+    return self.Quantile(Double(drand48()))
+  }
+  
+  // array of discrete Random values
+  public func Random(_ n: Int) -> [Double] {
+    var results: [Double] = []
+    for _ in 0..<n {
+      results.append(self.Random())
+    }
+    return results
+  }
 }
 
+
+public class Normal {
+  // mean and variance
+  var m: Double
+  var v: Double
+  let pi = M_PI
+
+  public init(_ m: Double, _ v: Double) {
+    self.m = m
+    self.v = v
+  }
+
+  public func Quantile(_ p: Double) -> Double {
+    return self.m + pow(self.v*2,0.5)*self.erfinv(2*p - 1)
+  }
+  // single continuous Random value
+  public func Random() -> Double {
+    return self.Quantile(Double(drand48()))
+  }
+  // array of discrete Random values
+  public func Random(_ n: Int) -> [Double] {
+    var results: [Double] = []
+    for _ in 0..<n {
+      results.append(self.Random())
+    }
+    return results
+  }
+  
+  public func erfinv(_ y: Double) -> Double {
+		let center = 0.7
+		let a = [ 0.886226899, -1.645349621,  0.914624893, -0.140543331]
+		let b = [-2.118377725,  1.442710462, -0.329097515,  0.012229801]
+		let c = [-1.970840454, -1.624906493,  3.429567803,  1.641345311]
+		let d = [ 3.543889200,  1.637067800]
+		if abs(y) <= center {
+      let z = pow(y,2)
+      let num = (((a[3]*z + a[2])*z + a[1])*z) + a[0]
+      let den = ((((b[3]*z + b[2])*z + b[1])*z + b[0])*z + 1.0)
+      var x = y*num/den
+      x = x - (erf(x) - y)/(2.0/sqrt(M_PI)*exp(-x*x))
+      x = x - (erf(x) - y)/(2.0/sqrt(M_PI)*exp(-x*x))
+      return x
+		} else if abs(y) > center && abs(y) < 1.0 {
+      let z = pow(-log((1.0-abs(y))/2),0.5)
+      let num = ((c[3]*z + c[2])*z + c[1])*z + c[0]
+      let den = (d[1]*z + d[0])*z + 1
+      // should use the sign public static function instead of pow(pow(y,2),0.5)
+      var x = y/pow(pow(y,2),0.5)*num/den
+      x = x - (erf(x) - y)/(2.0/sqrt(M_PI)*exp(-x*x))
+      x = x - (erf(x) - y)/(2.0/sqrt(M_PI)*exp(-x*x))
+      return x
+		} else if abs(y) == 1 {
+      return y*Double(Int.max)
+		} else {
+      // this should throw an error instead
+      return Double.nan
+		}
+  }
+}
+
+
 func make_normal(_ size: Int) -> Array<Double> {
-  return Array(0..<size).map{ t in randNormal() }
+  let n = Normal(0, 1.0)
+  return Array(0..<size).map{ t in n.Random() }
 }
 
 func make_uniform(_ size: Int) -> Array<Double> {
-  return Array(0..<size).map{ t in Double(Float(arc4random()) / Float(UINT32_MAX)) * 2 - 1 }
+  let u = Uniform(0.0, 1.0)
+  return Array(0..<size).map{ t in u.Random() }
+//  return Array(0..<size).map{ t in Double(Float(arc4random()) / Float(UINT32_MAX)) * 2 - 1 }
 }
 
 func about(_ v1: Double, _ v2: Double, _ epsilon: Double) -> Bool{
@@ -75,7 +171,6 @@ class StreamHistTests: XCTestCase {
   func testUpdateVsInsert() {
     let points = 10000
     let data = make_normal(points)
-    print(data)
     let h1 = StreamHist(maxbins:50)
     h1.update(data)
     let h2 = StreamHist(maxbins:50)
@@ -92,18 +187,9 @@ class StreamHistTests: XCTestCase {
     let h = StreamHist()
     let data = make_normal(points)
     h.update(data)
-    print(h.sum(0), Double(points)/2.0, Double(points)/50.0)
     XCTAssert(about(h.sum(0), Double(points)/2.0, Double(points)/50.0))
   }
   
-  
-  //  func testUpdateVsInsert() {
-  //    let points = 10000
-  //    let data = make_normal(points)
-  //    let h1 = StreamHist(maxbins:50)
-  //    h1.update(data)
-  //  }
-//  
   func test_bounds() {
     let points = (0...14).map { Double($0) }
     var h = StreamHist(maxbins:8)
@@ -116,22 +202,6 @@ class StreamHistTests: XCTestCase {
     XCTAssert(bounds.0 == nil)
     XCTAssert(bounds.1 == nil)
   }
-
-  func test_Sometest() {
-    
-    var sum = 0.0
-    var temp = [1.0,2.0,3.0,4.0,5.0]
-    let sums = temp.map { (sum += $0, sum).1 }
-    print(sums)
-    var target_sum = 10.0
-    print(sums.index(where: {$0 > target_sum})!) //right
-    print(sums.index(where: {$0 >= target_sum})!) //left
-    target_sum = 9
-    print(sums.index(where: {$0 > target_sum})!) //right
-    print(sums.index(where: {$0 >= target_sum})!) //left
-    XCTAssert(true )
-    
-  }
   
   func testMedianMean() {
     let points = 10000
@@ -139,8 +209,15 @@ class StreamHistTests: XCTestCase {
     for p in make_uniform(points) {
       h.update(n: p)
     }
-    XCTAssert(about(h.median!, 0, 0.05))
-    XCTAssert(about(h.mean!, 0, 0.05))
+    XCTAssert(about(h.median!, 0.5 , 0.05))
+    XCTAssert(about(h.mean!, 0.5, 0.05))
+    
+    let h2 = StreamHist()
+    for p in make_normal(points) {
+      h2.update(n: p)
+    }
+    XCTAssert(about(h2.median!, 0.0 , 0.05))
+    XCTAssert(about(h2.mean!, 0.0, 0.05))
   }
 
   func testExactMedian() {
@@ -171,13 +248,11 @@ class StreamHistTests: XCTestCase {
     for p in [1, 1, 2, 3, 4, 5, 6, 6] {
       h.update(n: Double(p))
     }
-    print(h.variance)
     XCTAssert(h.variance == 3.75)
     let h2 = StreamHist()
     for p in make_normal(10000) {
       h2.update(n: p)
     }
-    print(h2.variance)
     XCTAssert(about(h2.variance!, 1, 0.05))
   }
   
@@ -186,7 +261,7 @@ class StreamHistTests: XCTestCase {
     XCTAssert(h.min == nil)
     XCTAssert(h.max == nil)
     for _ in (0..<1000).map({ Double($0) }) {
-      h.update(n: Double(Int(arc4random_uniform(10))))
+      h.update(n: Double(Int(arc4random_uniform(11))))
     }
     XCTAssert(h.min == 0)
     XCTAssert(h.max == 10)
@@ -202,39 +277,44 @@ class StreamHistTests: XCTestCase {
 //    XCTAssert merged.max() == 5
   }
   
-  func test_trim() {
+  func testTrim() {
     let points = 1000
     let h = StreamHist(maxbins: 10)
-    for p in (0..<points).map({ Double($0) }) {
-      h.update(n: Double(Int(arc4random_uniform(10)))
+    for _ in (0..<points).map({ Double($0) }) {
+      h.update(n: Double(Int(arc4random_uniform(11)))
       )
     }
     XCTAssert(h.bins.count == 10 && h.total == points)
     let h2 = StreamHist(maxbins:10)
-    for p in (0..<points).map({ Double($0) }) {
-      h2.insert(n: Double(Int(arc4random_uniform(10))), count: 1)
+    for _ in (0..<points).map({ Double($0) }) {
+      h2.insert(n: Double(Int(arc4random_uniform(11))), count: 1)
       h2.trim()
     }
     XCTAssert(h2.bins.count == 10 && h2.total == points)
   }
   
-//  func test_len() {
-//    h = StreamHist(maxbins=5)
-//    XCTAssert len(h) == 0
-//    h.update(range(5))
-//    XCTAssert len(h) == len(h.bins) == 5
-//    h.update(range(5))
-//    XCTAssert len(h) == len(h.bins) == 5
-//  }
-//  
-//  func test_update_total() {
-//    h = StreamHist(maxbins=5)
-//    h.update(range(5))
-//    XCTAssert h.total == h.count() == 5
-//    h.update(range(5))
-//    XCTAssert h.total == h.count() == 10
-//  }
-//  
+  func testLen() {
+    let h = StreamHist(maxbins:5)
+    XCTAssert(h.count == 0)
+    h.update((0..<5).map { Double($0) })
+    XCTAssert(h.count == h.bins.count)
+    XCTAssert(h.bins.count == 5)
+    h.update((0..<5).map { Double($0) })
+    print(h.count, h.bins.count)
+    XCTAssert(h.count == 10)
+    XCTAssert(h.bins.count == 5)
+  }
+  
+  func testUpdateTotal() {
+    let h = StreamHist(maxbins: 5)
+    h.update((0..<5).map { Double($0) })
+    XCTAssert(h.total == h.count)
+    XCTAssert(h.count == 5)
+    h.update((0..<5).map { Double($0) })
+    XCTAssert(h.total == h.count)
+    XCTAssert(h.count == 10)
+  }
+  
 //  func test_merge() {
 //    XCTAssert len(StreamHist().merge(StreamHist()).bins) == 0
 //    XCTAssert len(StreamHist().merge(StreamHist().update(1)).bins) == 1
@@ -256,8 +336,8 @@ class StreamHistTests: XCTestCase {
 //    merged = h1.merge(h2)
 //    XCTAssert merged.total == 2
 //  }
-//  
-//  func test_copy() {
+  
+//  func testCopy() {
 //    h1 = StreamHist()
 //    h2 = h1.copy()
 //    XCTAssert h1.bins == h2.bins
@@ -269,209 +349,150 @@ class StreamHistTests: XCTestCase {
 //    h2 = h1.copy()
 //    XCTAssert h1.to_dict() == h2.to_dict()
 //  }
-//  
-//  func test_describe() {
-//    points = 10000
-//    data = make_uniform(points)
-//    h = StreamHist().update(data)
-//    d = h.describe(quantiles=[0.5])
-//    print(d)
-//    XCTAssert about(d["50%"], 0.5, 0.05)
-//    XCTAssert about(d["min"], 0.0, 0.05)
-//    XCTAssert about(d["max"], 1.0, 0.05)
-//    XCTAssert about(d["mean"], 0.5, 0.05)
-//    XCTAssert about(d["var"], 0.08, 0.05)
-//    XCTAssert d["count"] == points
-//  }
-//  
-//  func test_compute_breaks() {
-//    points = 10000
-//    bins = 25
-//    from numpy import histogram, allclose
-//    data = make_normal(points)
-//    h1 = StreamHist().update(data)
-//    h2, es2 = histogram(data, bins=bins)
-//    h3, es3 = h1.compute_breaks(bins)
+  
+
+  
+  func test_compute_breaks() {
+    // incomplete, not sure how to replicate numpy histograms function
+    let points = 10000
+    let bins = 25
+    
+    let data = make_normal(points)
+    let h1 = StreamHist()
+      h1.update(data)
+    
+    let h3 = h1.compute_breaks(n: bins)
+    print(h3)
 //    XCTAssert allclose(es2, es3)
 //    XCTAssert allclose(h2, h3, rtol=1, atol=points/(bins**2))
-//  }
-//  
-//  func test_sum() {
-//    points = 10000
-//    h = StreamHist()
-//    data = make_normal(points)
-//    h.update(data)
-//    XCTAssert about(h.sum(0), points/2.0, points/50.0)
-//  }
-//  
-//  func test_quantiles() {
-//    points = 10000
-//    h = StreamHist()
-//    for p in make_uniform(points) {
-//      h.update(p)
-//    }
-//    XCTAssert about(h.quantiles(0.5)[0], 0.5, 0.05)
-//    h = StreamHist()
-//    for p in make_normal(points) {
-//      h.update(p)
-//    }
-//    a, b, c = h.quantiles(0.25, 0.5, 0.75)
-//    XCTAssert about(a, -0.66, 0.05)
-//    XCTAssert about(b, 0.00, 0.05)
-//    XCTAssert about(c, 0.66, 0.05)
-//  }
-//  
-//  func test_density() {
-//    h = StreamHist()
-//    for p in [1., 2., 2., 3.] {
-//      h.update(p)
-//    }
-//    XCTAssert about(0.0, h.density(0.0), 1e-10)
-//    XCTAssert about(0.0, h.density(0.5), 1e-10)
-//    XCTAssert about(0.5, h.density(1.0), 1e-10)
-//    XCTAssert about(1.5, h.density(1.5), 1e-10)
-//    XCTAssert about(2.0, h.density(2.0), 1e-10)
-//    XCTAssert about(1.5, h.density(2.5), 1e-10)
-//    XCTAssert about(0.5, h.density(3.0), 1e-10)
-//    XCTAssert about(0.0, h.density(3.5), 1e-10)
-//    XCTAssert about(0.0, h.density(4.0), 1e-10)
-//  }
-//  
-//  func test_weighted_gap() {
-//    *
-//    Histograms using weighted gaps are less eager to merge bins with large
-//    counts. This test builds weighted and non-weighted histograms using samples
-//    from a normal distribution. The non-weighted histogram should spend more of
-//    its bins capturing the tails of the distribution. With that in mind this
-//    test makes sure the bins bracketing the weighted histogram have larger
-//    counts than the bins bracketing the non-weighted histogram.
-//    */
-//    points = 10000
-//    h1 = StreamHist(maxbins=32, weighted=True)
-//    h2 = StreamHist(maxbins=32, weighted=False)
-//    for p in make_normal(points) {
-//      h1.update(p)
-//      h2.update(p)
-//    }
-//    wt = h1.bins
-//    nm = h2.bins
-//    XCTAssert wt[0].count + wt[-1].count > nm[0].count + nm[-1].count
-//  }
-//  
-//  func test_hist() {
-//    XCTAssert StreamHist() is not None
-//  }
-//  
-//  func test_negative_densities() {
-//    points = 10000
-//    h = StreamHist()
-//    data = make_normal(points)
-//    h.update(data)
-//    from numpy import linspace
-//    x = linspace(h.min(), h.max(), 100)
-//    XCTAssert all([h.pdf(t) >= 0. for t in x])
-//  }
-//  
-//  func test_weighted() {
-//    data = [1, 2, 2, 3, 4]
-//    h = StreamHist(maxbins=3, weighted=True)
-//    for p in data{
-//      h.update(p)
-//    }
-//    XCTAssert h.total == len(data)
-//  }
-//  
-//  func test_missing() {
-//    data = [1, None, 1, 4, 6]
-//    h = StreamHist(maxbins=2)
-//    for p in data {
-//      h.update(p)
-//    }
-//    XCTAssert h.missing_count == 1
-//    XCTAssert len(h.bins) == 2
-//    XCTAssert h.bins[0][0] == 1 and h.bins[1][0] == 5
-//  }
-//  
-//  func test_missing_merge() {
-//    h1 = StreamHist(maxbins=8).update(None)
-//    h2 = StreamHist(maxbins=8)
-//    XCTAssert h1.merge(h2) is not None
-//    h1 = StreamHist().update(None)
-//    h2 = StreamHist().update(None)
-//    merged = StreamHist().merge(h1.merge(h2))
-//    XCTAssert merged.missing_count == 2
-//  }
-//  
-//  func test_negative_zero() {
-//    XCTAssert len(StreamHist().update(0.0).update(-0.0).bins) == 1
-//  }
-//  
-//  func test_freeze() {
-//    points = 100000
-//    h = StreamHist(freeze=500)
-//    for p in make_normal(points) {
-//      h.update(p)
-//    }
-//    XCTAssert about(h.sum(0), points/2.0, points/50.0)
-//    XCTAssert about(h.median(), 0, 0.05)
-//    XCTAssert about(h.mean(), 0, 0.05)
-//    XCTAssert about(h.variance, 1, 0.05)
-//  }
-//  
-//  func test_counts() {
-//    data = [605, 760, 610, 615, 605, 780, 605, 905]
-//    h = StreamHist(maxbins=4, weighted=False)
-//    for p in data{
-//      h.update(p)
-//    }
+  }
+  
+  func testSum() {
+    let points = 10000
+    let h = StreamHist()
+    let data = make_normal(points)
+    h.update(data)
+    XCTAssert(about(h.sum(0), Double(points)/2.0, Double(points)/50.0))
+  }
+  
+  func testQuantiles() {
+    let points = 10000
+    let h = StreamHist()
+    for p in make_uniform(points) {
+      h.update(n: p)
+    }
+    XCTAssert(about(h.quantiles(0.5), 0.5, 0.05))
+    
+    let h2 = StreamHist()
+    for p in make_normal(points) {
+      h2.update(n: p)
+    }
+    let a = h2.quantiles(0.25)
+    let b = h2.quantiles(0.5)
+    let c = h2.quantiles(0.75)
+    
+    print(a, b, c)
+    XCTAssert(about(a, -0.66, 0.05))
+    XCTAssert(about(b, 0.00, 0.05))
+    XCTAssert(about(c, 0.66, 0.05))
+  }
+  
+  func testDensity() {
+    let h = StreamHist()
+    for p in [1.0, 2.0, 2.0, 3.0] {
+      h.update(n: p)
+    }
+    XCTAssert(about(0.0, h.density(0.0), 1e-10))
+    XCTAssert(about(0.0, h.density(0.5), 1e-10))
+    XCTAssert(about(0.5, h.density(1.0), 1e-10))
+    XCTAssert(about(1.5, h.density(1.5), 1e-10))
+    XCTAssert(about(2.0, h.density(2.0), 1e-10))
+    XCTAssert(about(1.5, h.density(2.5), 1e-10))
+    XCTAssert(about(0.5, h.density(3.0), 1e-10))
+    XCTAssert(about(0.0, h.density(3.5), 1e-10))
+    XCTAssert(about(0.0, h.density(4.0), 1e-10))
+  }
+
+  func testWeightedGap() {
+    /*
+    Histograms using weighted gaps are less eager to merge bins with large
+    counts. This test builds weighted and non-weighted histograms using samples
+    from a normal distribution. The non-weighted histogram should spend more of
+    its bins capturing the tails of the distribution. With that in mind this
+    test makes sure the bins bracketing the weighted histogram have larger
+    counts than the bins bracketing the non-weighted histogram.
+    */
+    let points = 10000
+    let h1 = StreamHist(maxbins: 32, weighted: true)
+    let h2 = StreamHist(maxbins: 32, weighted: false)
+    for p in make_normal(points) {
+      h1.update(n: p)
+      h2.update(n: p)
+    }
+    let wt = h1.bins
+    let nm = h2.bins
+    XCTAssert(wt[0].count + (wt.last?.count)! > nm[0].count + (nm.last?.count)!)
+  }
+  
+  func testWeighted() {
+    let data = [1, 2, 2, 3, 4]
+    let h = StreamHist(maxbins: 3, weighted: true)
+    for p in data {
+      h.update(n: Double(p))
+    }
+    XCTAssert(h.total == data.count)
+  }
+  
+  func testNegativeZero() {
+    let h = StreamHist()
+    h.update(n: 0.0)
+    h.update(n: -0.0)
+    XCTAssert(h.bins.count == 1)
+  }
+  
+  func testFreeze() {
+    let points = 100000
+    let h = StreamHist()
+    h.freeze = 500
+    for p in make_normal(points) {
+      h.update(n: p)
+    }
+    XCTAssert(about(h.sum(0), Double(points)/2.0, Double(points)/50.0))
+    XCTAssert(about(h.median!, 0, 0.05))
+    XCTAssert(about(h.mean!, 0, 0.05))
+    XCTAssert(about(h.variance!, 1, 0.05))
+  }
+  
+  func testCounts() {
+    let data = [605, 760, 610, 615, 605, 780, 605, 905]
+    let h = StreamHist(maxbins: 4, weighted: false)
+    for p in data {
+      h.update(n: Double(p))
+    }
+    // coming back
 //    counts = [b[1] for b in h.bins]
 //    XCTAssert len(data) == reduce(operator.add, counts) == h.total
-//  }
-//  
-//  func test_multi_merge() {
-//    points = 100000
-//    data = make_uniform(points)
-//    samples = [data[x:x+100] for x in xrange(0, len(data), 100)]
-//    hists = [StreamHist().update(s) for s in samples]
-//    h1 = sum(hists)
-//    h2 = StreamHist().update(data)
-//    q1 = h1.quantiles(.1, .2, .3, .4, .5, .6, .7, .8, .9)
-//    q2 = h2.quantiles(.1, .2, .3, .4, .5, .6, .7, .8, .9)
-//    from numpy import allclose
-//    XCTAssert allclose(q1, q2, rtol=1, atol=0.025)
-//  }
-//  
-//  func test_exception() {
-//    with pytest.raises(TypeError) {
-//      StreamHist().sum(5)
-//      StreamHist().update(4).sum(None)
-//    }
-//  }
-//  
-//  func test_point_density_at_zero() {
-//    h = StreamHist().update(-1).update(0).update(1)
-//    XCTAssert h.density(0) == 1
-//    h = StreamHist().update(0)
-//    XCTAssert h.density(0) == Double("inf")
-//  }
-//  
-//  func test_sum_edges() {
-//    h = StreamHist().update(0).update(10)
-//    XCTAssert h.sum(5) == 1
-//    XCTAssert h.sum(0) == 0.5
-//    XCTAssert h.sum(10) == 2
-//  }
-//  
-//  func test_iterable() {
-//    h = StreamHist().update([p for p in range(4)])
-//    XCTAssert h.total == 4
-//    nested = [[1, 2, 3], 4, [5, 6], 7, 8, [9], [10, 11, 12], 13, 14, 15]
-//    h = StreamHist().update(nested)
-//    XCTAssert h.total == 15
-//    XCTAssert h.mean() == 8
-//  }
+  }
   
+
+  func testPointDensityAtZero() {
+    let h = StreamHist()
+    h.update(n: -1)
+    h.update(n: 0)
+    h.update(n: 1)
+    XCTAssert(h.density(0) == 1)
+    let h2 = StreamHist()
+    h2.update(n: 0)
+    XCTAssert(h2.density(0) == DBL_MAX)
+  }
   
-  
+  func testSumEdges() {
+    let h = StreamHist()
+    h.update(n: 0)
+    h.update(n: 10)
+    XCTAssert(h.sum(5) == 1)
+    XCTAssert(h.sum(0) == 0.5)
+    XCTAssert(h.sum(10) == 2)
+  }
   
 }
