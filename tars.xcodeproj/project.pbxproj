@@ -12,7 +12,6 @@
 		A27C78D61DE4E8680078B795 /* tars.h in Headers */ = {isa = PBXBuildFile; fileRef = A27C78C81DE4E8680078B795 /* tars.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		A27C78E31DE4E9000078B795 /* AddC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E21DE4E9000078B795 /* AddC.swift */; };
 		A27C78E71DE4E90C0078B795 /* AddCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E51DE4E90C0078B795 /* AddCTests.swift */; };
-		A27C78E91DE4EA500078B795 /* base.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E81DE4EA500078B795 /* base.swift */; };
 		A29232D21E05E94200237D25 /* TestUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29232D11E05E94200237D25 /* TestUtils.swift */; };
 		A29232D41E05E9FC00237D25 /* DataTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29232D31E05E9FC00237D25 /* DataTypes.swift */; };
 		A2A93CDE1DEE404B00D0B70A /* tars.podspec in Resources */ = {isa = PBXBuildFile; fileRef = A2A93CDD1DEE404B00D0B70A /* tars.podspec */; };
@@ -48,7 +47,6 @@
 		A27C78D51DE4E8680078B795 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A27C78E21DE4E9000078B795 /* AddC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddC.swift; sourceTree = "<group>"; };
 		A27C78E51DE4E90C0078B795 /* AddCTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddCTests.swift; sourceTree = "<group>"; };
-		A27C78E81DE4EA500078B795 /* base.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = base.swift; sourceTree = "<group>"; };
 		A29232D11E05E94200237D25 /* TestUtils.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TestUtils.swift; sourceTree = "<group>"; };
 		A29232D31E05E9FC00237D25 /* DataTypes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DataTypes.swift; sourceTree = "<group>"; };
 		A2A93CDD1DEE404B00D0B70A /* tars.podspec */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; fileEncoding = 4; path = tars.podspec; sourceTree = "<group>"; };
@@ -121,7 +119,6 @@
 			isa = PBXGroup;
 			children = (
 				A27C78C81DE4E8680078B795 /* tars.h */,
-				A27C78E81DE4EA500078B795 /* base.swift */,
 				A27C78E21DE4E9000078B795 /* AddC.swift */,
 				A2E57BA81DF752D100994825 /* ClusterChain.swift */,
 				A2DE71711E02670D00F922CE /* StreamHist.swift */,
@@ -365,7 +362,6 @@
 			files = (
 				A27C78E31DE4E9000078B795 /* AddC.swift in Sources */,
 				A2E57BA91DF752D100994825 /* ClusterChain.swift in Sources */,
-				A27C78E91DE4EA500078B795 /* base.swift in Sources */,
 				A29232D41E05E9FC00237D25 /* DataTypes.swift in Sources */,
 				A2DE71721E02670D00F922CE /* StreamHist.swift in Sources */,
 				A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */,

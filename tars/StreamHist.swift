@@ -58,7 +58,6 @@ class StreamHist {
   public var total: Int = 0
   public var missing_count: Int = 0
   
-  
   /*Exponentially weighted streaming histogram.
    WeightedHist implements bin values as exponentially-weighted moving
    averages. This allows the histogram to be used for long periods of time
