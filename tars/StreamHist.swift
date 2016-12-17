@@ -754,4 +754,52 @@ func linspace(start: Double, stop: Double, num: Int) -> Array<Double> {
 //    print(string)
 //  }
 
-    
+class WeightedHist: StreamHist {
+  /*Exponentially weighted streaming histogram.
+   WeightedHist implements bin values as exponentially-weighted moving
+   averages. This allows the histogram to be used for long periods of time
+   with many values without worrying too much about overflows. Moving
+   averages also give more recent values more weight (via the alpha
+   parameter), which in turn means we can approximate quantiles with recency
+   factored in.
+   */
+  public var alpha: Double = 2/31
+  
+  public convenience init(maxbins: Int = 50, weighted: Bool = false, alpha: Double = 2/31) {
+    /*Create a histogram with a max of n bins and a decay factor of alpha.
+     Alpha should be set to 2 / (N+1), where N represents the average age of
+     the moving window. For example, a 60-second window with an average age
+     of 30 seconds would yield an alpha of 0.064516129.
+     */
+    self.init(maxbins: maxbins, weighted: weighted)
+    self.alpha = alpha
+  }
+  
+  func scale_down(exclude: Int) {
+    // Not a very optimal way to implement this...
+    for (i, b) in self.bins.enumerated() {
+      if i != exclude {
+        b.count = ewma(old: b.count, new: 0, alpha: self.alpha)
+      }
+    }
+  }
+  
+  func update_total() {
+    // Not a very optimal way to implement this...
+    var total = 0
+    for b in self.bins {
+      total += b.count
+    }
+    self.total = total
+  }
+}
+
+func ewma(old: Int, new: Int, alpha: Double) -> Int {
+  return Int(Double(new)*(1 - alpha) + Double(old)*alpha)
+}
+
+func _estimate_alpha(_ N: Double) -> Double {
+  return 2.0 / (N + 1)
+}
+
+
