@@ -52,9 +52,9 @@ class StreamHist {
   /* A StreamHist implementation. */
   
   public var bins: Array<Bin> = []
-  public var maxbins: Int
-  public var freeze: Int?
-  public var weighted: Bool
+  public var maxbins: Int = 64
+  public var freeze: Int = -1
+  public var weighted: Bool = false
   public var _min: Double = DBL_MAX
   public var _max: Double = DBL_MIN
   public var total: Int = 0
@@ -73,11 +73,8 @@ class StreamHist {
   
   public var alpha: Double = 2/31
   
-  public init (maxbins: Int = 64, weighted: Bool = false) {
+  public init (maxbins: Int, weighted: Bool) {
     /*Create a Histogram with a max of n bins. */
-//    super(StreamHist, self).__init__()
-    // self.bins = []
-    // self.bins = [] //SortedListWithKey(key=lambda b: b.value)
     self.maxbins = maxbins  // A useful property
     self.weighted = weighted
   }
@@ -151,7 +148,7 @@ class StreamHist {
       self.bins[idx].count += count
     } else {
       let b = Bin(value: n, count: count)
-      if self.freeze != nil && self.total >= self.freeze! {
+      if self.freeze > -1 && self.total >= self.freeze {
         let idx = self.bins.bisect(value: n)
         var next_dist = DBL_MAX
         var prev_dist = DBL_MAX

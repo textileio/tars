@@ -17,7 +17,7 @@ class StreamHistTests: XCTestCase {
   }
   
   func testInit() {
-    let sh = StreamHist()
+    let sh = StreamHist(maxbins: 64, weighted: false)
     XCTAssert(sh.bins.count == 0)
   }
   
@@ -36,7 +36,7 @@ class StreamHistTests: XCTestCase {
   }
   
   func testMaxBins() {
-    let h1 = StreamHist(maxbins: 10 )
+    let h1 = StreamHist(maxbins: 10, weighted: false)
     XCTAssert(h1.bins.count == 0)
     let points = 10000
     let data = make_normal(points)
@@ -48,9 +48,9 @@ class StreamHistTests: XCTestCase {
   func testUpdateVsInsert() {
     let points = 10000
     let data = make_normal(points)
-    let h1 = StreamHist(maxbins:50)
+    let h1 = StreamHist(maxbins: 50, weighted: false)
     h1.update(data)
-    let h2 = StreamHist(maxbins:50)
+    let h2 = StreamHist(maxbins: 50, weighted: false)
     for (_, p) in data.enumerated() {
       h2.insert(n: p, count: 1)
       h2.trim()
@@ -61,7 +61,7 @@ class StreamHistTests: XCTestCase {
   
   func test_cdf_pdf() {
     let points = 10000
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     let data = make_normal(points)
     h.update(data)
     XCTAssert(about(h.sum(0), Double(points)/2.0, Double(points)/50.0))
@@ -69,12 +69,12 @@ class StreamHistTests: XCTestCase {
   
   func test_bounds() {
     let points = (0...14).map { Double($0) }
-    var h = StreamHist(maxbins:8)
+    var h = StreamHist(maxbins: 8, weighted: false)
     h.update(points)
     var bounds = h.bounds()
     XCTAssert(bounds.0 == 0)
     XCTAssert(bounds.1 == 14)
-    h = StreamHist()
+    h = StreamHist(maxbins: 64, weighted: false)
     bounds = h.bounds()
     XCTAssert(bounds.0 == nil)
     XCTAssert(bounds.1 == nil)
@@ -82,14 +82,14 @@ class StreamHistTests: XCTestCase {
   
   func testMedianMean() {
     let points = 10000
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     for p in make_uniform(points) {
       h.update(n: p)
     }
     XCTAssert(about(h.median!, 0.5 , 0.05))
     XCTAssert(about(h.mean!, 0.5, 0.05))
     
-    let h2 = StreamHist()
+    let h2 = StreamHist(maxbins: 64, weighted: false)
     for p in make_normal(points) {
       h2.update(n: p)
     }
@@ -99,18 +99,18 @@ class StreamHistTests: XCTestCase {
 
   func testExactMedian() {
     let points = (0..<15).map { Double($0) }
-    let h = StreamHist(maxbins: 17)
+    let h = StreamHist(maxbins: 17, weighted: false)
     h.update(points)
     XCTAssert(h.median == 7 )
     let points2 = (0..<16).map { Double($0) }
-    let h2 = StreamHist(maxbins:17)
+    let h2 = StreamHist(maxbins: 17, weighted: false)
     h2.update(points2)
     XCTAssert(h2.median == 7.5)
   }
   
   func testMean() {
     let points = 1001
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     for p in (0..<points).map({ Double($0) }) {
       h.update(n: p)
     }
@@ -118,15 +118,15 @@ class StreamHistTests: XCTestCase {
   }
   
   func testVariance() {
-    let v = StreamHist()
+    let v = StreamHist(maxbins: 64, weighted: false)
     v.update(n: 1)
     XCTAssert(v.variance == nil)
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     for p in [1, 1, 2, 3, 4, 5, 6, 6] {
       h.update(n: Double(p))
     }
     XCTAssert(h.variance == 3.75)
-    let h2 = StreamHist()
+    let h2 = StreamHist(maxbins: 64, weighted: false)
     for p in make_normal(10000) {
       h2.update(n: p)
     }
@@ -134,7 +134,7 @@ class StreamHistTests: XCTestCase {
   }
   
   func test_min_max() {
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     XCTAssert(h._min == DBL_MAX)
     XCTAssert(h._max == DBL_MIN)
     for _ in (0..<1000).map({ Double($0) }) {
@@ -156,13 +156,13 @@ class StreamHistTests: XCTestCase {
   
   func testTrim() {
     let points = 1000
-    let h = StreamHist(maxbins: 10)
+    let h = StreamHist(maxbins: 10, weighted: false)
     for _ in (0..<points).map({ Double($0) }) {
       h.update(n: Double(Int(arc4random_uniform(11)))
       )
     }
     XCTAssert(h.bins.count == 10 && h.total == points)
-    let h2 = StreamHist(maxbins:10)
+    let h2 = StreamHist(maxbins:10, weighted: false)
     for _ in (0..<points).map({ Double($0) }) {
       h2.insert(n: Double(Int(arc4random_uniform(11))), count: 1)
       h2.trim()
@@ -171,7 +171,7 @@ class StreamHistTests: XCTestCase {
   }
   
   func testLen() {
-    let h = StreamHist(maxbins:5)
+    let h = StreamHist(maxbins:5, weighted: false)
     XCTAssert(h.count == 0)
     h.update((0..<5).map { Double($0) })
     XCTAssert(h.count == h.bins.count)
@@ -183,7 +183,7 @@ class StreamHistTests: XCTestCase {
   }
   
   func testUpdateTotal() {
-    let h = StreamHist(maxbins: 5)
+    let h = StreamHist(maxbins: 5, weighted: false)
     h.update((0..<5).map { Double($0) })
     XCTAssert(h.total == h.count)
     XCTAssert(h.count == 5)
@@ -235,7 +235,7 @@ class StreamHistTests: XCTestCase {
     let bins = 25
     
     let data = make_normal(points)
-    let h1 = StreamHist()
+    let h1 = StreamHist(maxbins: 64, weighted: false)
       h1.update(data)
     
     let h3 = h1.compute_breaks(n: bins)
@@ -246,7 +246,7 @@ class StreamHistTests: XCTestCase {
   
   func testSum() {
     let points = 10000
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     let data = make_normal(points)
     h.update(data)
     XCTAssert(about(h.sum(0), Double(points)/2.0, Double(points)/50.0))
@@ -254,13 +254,13 @@ class StreamHistTests: XCTestCase {
   
   func testQuantiles() {
     let points = 10000
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     for p in make_uniform(points) {
       h.update(n: p)
     }
     XCTAssert(about(h.quantiles(0.5), 0.5, 0.05))
     
-    let h2 = StreamHist()
+    let h2 = StreamHist(maxbins: 64, weighted: false)
     for p in make_normal(points) {
       h2.update(n: p)
     }
@@ -275,7 +275,7 @@ class StreamHistTests: XCTestCase {
   }
   
   func testDensity() {
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     for p in [1.0, 2.0, 2.0, 3.0] {
       h.update(n: p)
     }
@@ -321,7 +321,7 @@ class StreamHistTests: XCTestCase {
   }
   
   func testNegativeZero() {
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     h.update(n: 0.0)
     h.update(n: -0.0)
     XCTAssert(h.bins.count == 1)
@@ -329,7 +329,7 @@ class StreamHistTests: XCTestCase {
   
   func testFreeze() {
     let points = 100000
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     h.freeze = 500
     for p in make_normal(points) {
       h.update(n: p)
@@ -353,18 +353,18 @@ class StreamHistTests: XCTestCase {
   
 
   func testPointDensityAtZero() {
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     h.update(n: -1)
     h.update(n: 0)
     h.update(n: 1)
     XCTAssert(h.density(0) == 1)
-    let h2 = StreamHist()
+    let h2 = StreamHist(maxbins: 64, weighted: false)
     h2.update(n: 0)
     XCTAssert(h2.density(0) == DBL_MAX)
   }
   
   func testSumEdges() {
-    let h = StreamHist()
+    let h = StreamHist(maxbins: 64, weighted: false)
     h.update(n: 0)
     h.update(n: 10)
     XCTAssert(h.sum(5) == 1)
