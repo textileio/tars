@@ -88,7 +88,7 @@ public class Bin: Object {
   dynamic public var value: Double = 0
   dynamic public var count: Int = 1
   
-  convenience init(value: Double, count: Int){
+  convenience public init(value: Double, count: Int){
     /*Create a Bin with a given mean && count.
      
      Parameters

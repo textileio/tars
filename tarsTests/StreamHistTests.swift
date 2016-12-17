@@ -135,8 +135,8 @@ class StreamHistTests: XCTestCase {
   
   func test_min_max() {
     let h = StreamHist()
-    XCTAssert(h._min == nil)
-    XCTAssert(h._max == nil)
+    XCTAssert(h._min == DBL_MAX)
+    XCTAssert(h._max == DBL_MIN)
     for _ in (0..<1000).map({ Double($0) }) {
       h.update(n: Double(Int(arc4random_uniform(11))))
     }

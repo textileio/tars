@@ -55,8 +55,8 @@ class StreamHist {
   public var maxbins: Int
   public var freeze: Int?
   public var weighted: Bool
-  public var _min: Double?
-  public var _max: Double?
+  public var _min: Double = DBL_MAX
+  public var _max: Double = DBL_MIN
   public var total: Int = 0
   public var missing_count: Int = 0
   
@@ -139,11 +139,11 @@ class StreamHist {
       self.update_total()
     }
     
-    if self._min == nil || self._min! > n {
+    if self._min == DBL_MAX || self._min > n {
       self._min = n
     }
     
-    if self._max == nil || self._max! < n {
+    if self._max == DBL_MIN || self._max < n {
       self._max = n
     }
     
@@ -296,21 +296,21 @@ class StreamHist {
   func sum(_ x: Double) -> Double {
     /* Return the estimated number of points in the interval [−∞, b].*/
     var ss = 0.0
-    if x >= self._max!{
+    if x >= self._max {
       ss = Double(self.total)
     } else if x == self.bins.last?.value {
       // Shortcut for when i == max bin (see Steps 3-6)
       let last = self.bins.last
       ss = Double(self.total) - (Double((last?.count)!) / 2.0)
       
-    } else if x >= self._min! {
+    } else if x >= self._min {
       var bin_i = self.floor(x)
       if bin_i == nil {
-        bin_i = Bin(value: self._min!, count: 0)
+        bin_i = Bin(value: self._min, count: 0)
       }
       var bin_i1 = self.higher(x)
       if bin_i1 == nil {
-        bin_i1 = Bin(value: self._max!, count: 0)
+        bin_i1 = Bin(value: self._max, count: 0)
       }
       
       var prev_sum = Double(self.bins[0].count) / 2.0
@@ -332,7 +332,7 @@ class StreamHist {
   
   func density(_ p: Double) -> Double {
     var dd = 0.0
-    if p < self._min! || p > self._max!{
+    if p < self._min || p > self._max {
       dd = 0.0
     } else if p == self._min && p == self._max {
       dd = DBL_MAX
@@ -344,11 +344,11 @@ class StreamHist {
     } else {
       var bin_i = self.lower(p)
       if bin_i == nil {
-        bin_i = Bin(value: self._min!, count: 0)
+        bin_i = Bin(value: self._min, count: 0)
       }
       var bin_i1 = self.higher(p)
       if bin_i1 == nil {
-        bin_i1 = Bin(value: self._max!, count: 0)
+        bin_i1 = Bin(value: self._max, count: 0)
       }
       dd = _compute_density(p: p, bin_i: bin_i!, bin_i1: bin_i1!)
     }
@@ -379,9 +379,9 @@ class StreamHist {
     let target_sum = q * Double(self.total)
     
     if q <= 0 {
-      return self._min!
+      return self._min
     } else if q >= Double(self.total) {
-      return self._max!
+      return self._max
     } else {
 //      let idx = sums.bisect_left(target_sum)
       let idx = sums.index(where: {$0 >= target_sum})! 
@@ -470,15 +470,15 @@ class StreamHist {
       self.maxbins = size!
     }
     self.trim()
-    if self._min == nil && other._min != nil {
+    if self._min == DBL_MAX && other._min != DBL_MAX {
       self._min = other._min
-    } else if other._min != nil {
-      self._min = Double(min(self._min!, other._min!))
+    } else if other._min != DBL_MAX {
+      self._min = Double(min(self._min, other._min))
     }
-    if self._max == nil && other._max != nil {
+    if self._max == DBL_MIN && other._max != DBL_MIN {
       self._max = other._max
-    } else if other._max != nil {
-      self._max = Double(max(self._max!, other._max!))
+    } else if other._max != DBL_MIN {
+      self._max = Double(max(self._max, other._max))
     }
   }
 }
