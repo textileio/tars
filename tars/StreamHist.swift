@@ -246,6 +246,20 @@ class StreamHist {
   public var total: Int = 0
   public var missing_count: Int = 0
   
+  
+  /*Exponentially weighted streaming histogram.
+   WeightedHist implements bin values as exponentially-weighted moving
+   averages. This allows the histogram to be used for long periods of time
+   with many values without worrying too much about overflows. Moving
+   averages also give more recent values more weight (via the alpha
+   parameter), which in turn means we can approximate quantiles with recency
+   factored in.
+   */
+  public var is_exponential: Bool = true
+  
+  
+  public var alpha: Double = 2/31
+  
   public init (maxbins: Int = 64, weighted: Bool = false) {
     /*Create a Histogram with a max of n bins. */
 //    super(StreamHist, self).__init__()
@@ -253,6 +267,16 @@ class StreamHist {
     // self.bins = [] //SortedListWithKey(key=lambda b: b.value)
     self.maxbins = maxbins  // A useful property
     self.weighted = weighted
+  }
+  
+  func scale_down(exclude: Int) {
+    // used if is_exponential
+    // Not a very optimal way to implement this...
+    for (i, b) in self.bins.enumerated() {
+      if i != exclude {
+        b.count = ewma(old: b.count, new: 0, alpha: self.alpha)
+      }
+    }
   }
   
   public func update(_ mm: Array<Double?>, count: Int = 1) {
@@ -296,7 +320,11 @@ class StreamHist {
      >>> h = StreamHist().update([1, 2, 3])
      */
     
-    self.update_total(count)
+    if self.is_exponential {
+      self.update_total(count)
+    } else {
+      self.update_total()
+    }
     
     if self._min == nil || self._min! > n {
       self._min = n
@@ -441,6 +469,15 @@ class StreamHist {
   public func update_total(_ size: Int = 1){
     /*Update the internally-stored total number of points.*/
     self.total += size
+  }
+  
+  public func update_total() {
+    // Not a very optimal way to implement this...
+    var total = 0
+    for b in self.bins {
+      total += b.count
+    }
+    self.total = total
   }
   
   func sum(_ x: Double) -> Double {
@@ -604,6 +641,7 @@ class StreamHist {
     }
     return counts
   }
+  
   func merge(other: StreamHist, size: Int? = nil) {
     // Merge another StreamHist object into this one.
     // This method implements Algorithm 2 (Merge) in ref [1].
@@ -632,45 +670,6 @@ class StreamHist {
   }
 }
 
-class WeightedHist: StreamHist {
-  /*Exponentially weighted streaming histogram.
-   WeightedHist implements bin values as exponentially-weighted moving
-   averages. This allows the histogram to be used for long periods of time
-   with many values without worrying too much about overflows. Moving
-   averages also give more recent values more weight (via the alpha
-   parameter), which in turn means we can approximate quantiles with recency
-   factored in.
-   */
-  public var alpha: Double = 2/31
-  
-  public convenience init(maxbins: Int = 50, weighted: Bool = false, alpha: Double = 2/31) {
-    /*Create a histogram with a max of n bins and a decay factor of alpha.
-     Alpha should be set to 2 / (N+1), where N represents the average age of
-     the moving window. For example, a 60-second window with an average age
-     of 30 seconds would yield an alpha of 0.064516129.
-     */
-    self.init(maxbins: maxbins, weighted: weighted)
-    self.alpha = alpha
-  }
-  
-  func scale_down(exclude: Int) {
-    // Not a very optimal way to implement this...
-    for (i, b) in self.bins.enumerated() {
-      if i != exclude {
-        b.count = ewma(old: b.count, new: 0, alpha: self.alpha)
-      }
-    }
-  }
-  
-  func update_total() {
-    // Not a very optimal way to implement this...
-    var total = 0
-    for b in self.bins {
-      total += b.count
-    }
-    self.total = total
-  }
-}
 
 func ewma(old: Int, new: Int, alpha: Double) -> Int {
   return Int(Double(new)*(1 - alpha) + Double(old)*alpha)
