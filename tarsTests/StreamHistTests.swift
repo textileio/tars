@@ -129,6 +129,10 @@ func make_uniform(_ size: Int) -> Array<Double> {
 //  return Array(0..<size).map{ t in Double(Float(arc4random()) / Float(UINT32_MAX)) * 2 - 1 }
 }
 
+func about(_ v1: Int, _ v2: Int, _ epsilon: Double) -> Bool{
+  return about(Double(v1), Double(v2), epsilon)
+}
+
 func about(_ v1: Double, _ v2: Double, _ epsilon: Double) -> Bool{
   return abs(v1 - v2) <= epsilon
 }
@@ -258,13 +262,13 @@ class StreamHistTests: XCTestCase {
   
   func test_min_max() {
     let h = StreamHist()
-    XCTAssert(h.min == nil)
-    XCTAssert(h.max == nil)
+    XCTAssert(h._min == nil)
+    XCTAssert(h._max == nil)
     for _ in (0..<1000).map({ Double($0) }) {
       h.update(n: Double(Int(arc4random_uniform(11))))
     }
-    XCTAssert(h.min == 0)
-    XCTAssert(h.max == 10)
+    XCTAssert(h._min == 0)
+    XCTAssert(h._max == 10)
     // haven't implemented hist merge yet...
 //    let h1 = StreamHist()
 //    let h2 = StreamHist()
@@ -495,4 +499,27 @@ class StreamHistTests: XCTestCase {
     XCTAssert(h.sum(10) == 2)
   }
   
+  func testMerge() {
+    let points = 10000
+    let all = StreamHist(maxbins: 32, weighted: true)
+    let evens = StreamHist(maxbins: 32, weighted: false)
+    let odds = StreamHist(maxbins: 32, weighted: false)
+    var bool = false
+    for p in make_uniform(points) {
+      all.update(n: p)
+      if bool {
+        evens.update(n: p)
+        bool = false
+      } else {
+        odds.update(n: p)
+        bool = true
+      }
+    }
+    evens.merge(other: odds)
+    XCTAssert(evens.total == all.total)
+    XCTAssert(about(evens.variance!, all.variance!, 1e-4)) //seems low
+    XCTAssert(evens._min == all._min)
+    XCTAssert(about(evens.mean!, all.mean!, 1e-7))
+    XCTAssert(about(evens.median!, all.median!, 1e-2)) //seems low
+  }
 }

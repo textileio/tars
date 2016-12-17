@@ -161,7 +161,11 @@ public class Bin {
 extension Array where Element: Bin {
   // maybe do fancy sutff here
   public func bisect (value: Double) -> Int {
-    return self.index(where: {$0.value >= value})!
+    if let result = self.index(where: {$0.value >= value}) {
+      return result
+    } else {
+      return self.count
+    }
   }
   public func bisect_left(value: Double) -> Int {
     return self.index(where: {$0.value >= value})!
@@ -397,14 +401,7 @@ class StreamHist {
     }
     return s / Double(self.total)
   }
-  public var min: Double? {
-    /*Return the minimum value in the histogram.*/
-    return self._min
-  }
-  public var max: Double? {
-    /*Return the maximum value in the histogram.*/
-    return self._max
-  }
+  
   func trim(){
     /*Merge adjacent bins to decrease bin count to the maximum value.
      
@@ -412,8 +409,8 @@ class StreamHist {
      */
     while self.bins.count > self.maxbins {
       let diffs = bin_diff(bins: self.bins, weighted: self.weighted)
-      let min = diffs.min()
-      let idx = diffs.index(where: {$0 == min})
+      let min_d = diffs.min()
+      let idx = diffs.index(where: {$0 == min_d})
       let value = self.bins[idx!].value
       let count = self.bins[idx!].count
       self.bins.remove(at: idx!)
@@ -607,7 +604,82 @@ class StreamHist {
     }
     return counts
   }
+  func merge(other: StreamHist, size: Int? = nil) {
+    // Merge another StreamHist object into this one.
+    // This method implements Algorithm 2 (Merge) in ref [1].
+    
+    if other.total == 0 {   // Probably using sum here...
+      return
+    }
+    for b in other.bins {
+      self.bins.sortedInsert(b)
+    }
+    self.total += other.total
+    if size != nil {
+      self.maxbins = size!
+    }
+    self.trim()
+    if self._min == nil && other._min != nil {
+      self._min = other._min
+    } else if other._min != nil {
+      self._min = Double(min(self._min!, other._min!))
+    }
+    if self._max == nil && other._max != nil {
+      self._max = other._max
+    } else if other._max != nil {
+      self._max = Double(max(self._max!, other._max!))
+    }
+  }
 }
+
+class WeightedHist: StreamHist {
+  /*Exponentially weighted streaming histogram.
+   WeightedHist implements bin values as exponentially-weighted moving
+   averages. This allows the histogram to be used for long periods of time
+   with many values without worrying too much about overflows. Moving
+   averages also give more recent values more weight (via the alpha
+   parameter), which in turn means we can approximate quantiles with recency
+   factored in.
+   */
+  public var alpha: Double = 2/31
+  
+  public convenience init(maxbins: Int = 50, weighted: Bool = false, alpha: Double = 2/31) {
+    /*Create a histogram with a max of n bins and a decay factor of alpha.
+     Alpha should be set to 2 / (N+1), where N represents the average age of
+     the moving window. For example, a 60-second window with an average age
+     of 30 seconds would yield an alpha of 0.064516129.
+     */
+    self.init(maxbins: maxbins, weighted: weighted)
+    self.alpha = alpha
+  }
+  
+  func scale_down(exclude: Int) {
+    // Not a very optimal way to implement this...
+    for (i, b) in self.bins.enumerated() {
+      if i != exclude {
+        b.count = ewma(old: b.count, new: 0, alpha: self.alpha)
+      }
+    }
+  }
+  
+  func update_total() {
+    // Not a very optimal way to implement this...
+    var total = 0
+    for b in self.bins {
+      total += b.count
+    }
+    self.total = total
+  }
+}
+
+func ewma(old: Int, new: Int, alpha: Double) -> Int {
+  return Int(Double(new)*(1 - alpha) + Double(old)*alpha)
+}
+
+func _estimate_alpha(_ N: Double) -> Double {
+  return 2.0 / (N + 1)
+}
+
 
 func _compute_density(p: Double, bin_i: Bin, bin_i1: Bin) -> Double {
   /*Finding the density starting from the sum.
@@ -618,9 +690,9 @@ func _compute_density(p: Double, bin_i: Bin, bin_i1: Bin) -> Double {
    */
   let b_diff = p - bin_i.value
   let p_diff = bin_i1.value - bin_i.value
-//  if p_diff == 0 {
-//    return 0.0
-//  }
+  //  if p_diff == 0 {
+  //    return 0.0
+  //  }
   let bp_ratio = b_diff / p_diff
   
   let inner = Double(bin_i1.count - bin_i.count) * bp_ratio
@@ -729,77 +801,5 @@ func linspace(start: Double, stop: Double, num: Int) -> Array<Double> {
 }
 
 
-
-
-//
-//  func describe(quantiles=[0.25, 0.50, 0.75]){
-//    /*Generate various summary statistics.*/
-//    data = [self.count(), self.mean(), self.var(), self.min()]
-//    data += self.quantiles(*quantiles) + [self.max()]
-//    names = ["count", "mean", "var", "min"]
-//    names += ["%i%%" % round(q*100., 0) for q in quantiles] + ["max"]
-//    return dict(zip(names, data))
-//  }
-
-//  func print_breaks(num=50){
-//    /*Print a string reprentation of the histogram.*/
-//    string = ""
-//    for c, b in zip(*self.compute_breaks(num)){
-//      bar = str()
-//      for i in range(int(c/float(self.total)*200)){
-//        bar += "."
-//      }
-//      string += str(b) + "\t" + bar + "\n"
-//    }
-//    print(string)
-//  }
-
-class WeightedHist: StreamHist {
-  /*Exponentially weighted streaming histogram.
-   WeightedHist implements bin values as exponentially-weighted moving
-   averages. This allows the histogram to be used for long periods of time
-   with many values without worrying too much about overflows. Moving
-   averages also give more recent values more weight (via the alpha
-   parameter), which in turn means we can approximate quantiles with recency
-   factored in.
-   */
-  public var alpha: Double = 2/31
-  
-  public convenience init(maxbins: Int = 50, weighted: Bool = false, alpha: Double = 2/31) {
-    /*Create a histogram with a max of n bins and a decay factor of alpha.
-     Alpha should be set to 2 / (N+1), where N represents the average age of
-     the moving window. For example, a 60-second window with an average age
-     of 30 seconds would yield an alpha of 0.064516129.
-     */
-    self.init(maxbins: maxbins, weighted: weighted)
-    self.alpha = alpha
-  }
-  
-  func scale_down(exclude: Int) {
-    // Not a very optimal way to implement this...
-    for (i, b) in self.bins.enumerated() {
-      if i != exclude {
-        b.count = ewma(old: b.count, new: 0, alpha: self.alpha)
-      }
-    }
-  }
-  
-  func update_total() {
-    // Not a very optimal way to implement this...
-    var total = 0
-    for b in self.bins {
-      total += b.count
-    }
-    self.total = total
-  }
-}
-
-func ewma(old: Int, new: Int, alpha: Double) -> Int {
-  return Int(Double(new)*(1 - alpha) + Double(old)*alpha)
-}
-
-func _estimate_alpha(_ N: Double) -> Double {
-  return 2.0 / (N + 1)
-}
 
 
