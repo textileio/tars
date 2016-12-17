@@ -7,8 +7,11 @@
 //
 
 import Foundation
+import RealmSwift
 
 /*
+ Original text from Python library 
+ 
  A streaming approximate histogram based on the algorithms found in Ben-Haim &
  Tom-Tov's Streaming Parallel Decision Tree Algorithm [1]_. Histogram bins do
  not have a preset size. As values stream into the histogram, bins are
@@ -44,7 +47,6 @@ import Foundation
  # Licensed under the Apache License, Version 2.0
  
  */
-
 
 class StreamHist {
   /* A StreamHist implementation. */

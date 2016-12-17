@@ -24,7 +24,7 @@ class StreamHistTests: XCTestCase {
   func testBinArray() {
     var bins: Array<Bin> = []
     for _ in 0...5 {
-      let bin = Bin(value: drand48())
+      let bin = Bin(value: drand48(), count: 1)
       bins.sortedInsert(bin)
     }
     XCTAssert(bins.count == 6)

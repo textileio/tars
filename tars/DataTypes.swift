@@ -77,7 +77,7 @@ func interact(u: Cluster, v: Cluster) -> Cluster {
   )
 }
 
-public class Bin {
+public class Bin: Object {
   /*Histogram bin object.
    
    This class implements a simple (value, count) histogram bin pair with
@@ -85,10 +85,10 @@ public class Bin {
    methods, && the ability to export && import from dictionaries . The Bin
    class should be used in conjunction with the StreamHist.
    */
-  public var value: Double = 0
-  public var count: Int = 1
+  dynamic public var value: Double = 0
+  dynamic public var count: Int = 1
   
-  public init(value: Double, count: Int=1){
+  convenience init(value: Double, count: Int){
     /*Create a Bin with a given mean && count.
      
      Parameters
@@ -100,6 +100,7 @@ public class Bin {
      `count` points surrounding `value`, of which `count/2` points are
      to the left && `count/2` points are to the right.
      */
+    self.init()
     self.value = value
     self.count = count
   }

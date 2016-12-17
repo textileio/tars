@@ -121,8 +121,8 @@
 				A27C78C81DE4E8680078B795 /* tars.h */,
 				A27C78E21DE4E9000078B795 /* AddC.swift */,
 				A2E57BA81DF752D100994825 /* ClusterChain.swift */,
-				A2DE71711E02670D00F922CE /* StreamHist.swift */,
 				A29232D31E05E9FC00237D25 /* DataTypes.swift */,
+				A2DE71711E02670D00F922CE /* StreamHist.swift */,
 				A27C78C91DE4E8680078B795 /* Info.plist */,
 				A2F03A4A1DF08C2A005DB801 /* util.swift */,
 			);
