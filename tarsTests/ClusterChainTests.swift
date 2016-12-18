@@ -102,7 +102,8 @@ class ClusterChainTests: XCTestCase {
       let _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
     
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 17)
+    // result dependant on the kmax scaling through time
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
     
     let UserClusters2 = ClusterChain(realm: realm)
     
