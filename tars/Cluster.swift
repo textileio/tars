@@ -20,10 +20,9 @@ open class Cluster: Object {
   dynamic public var valid: Bool = false
   dynamic public var neighId: String = ""
   dynamic public var neighDist: Double = DBL_MAX
+  let histogram: StreamHist = StreamHist(maxbins: 144, weighted: false, locationId: "")
   
-  //  dynamic public var histogram: StreamHist = StreamHist(maxbins: 144, weighted: false, locationId: "")
-  
-  convenience public init(x: Double, y: Double) {
+  convenience public init(x: Double, y: Double, d: Double) {
     self.init()
     self.x = x
     self.y = y
@@ -31,7 +30,8 @@ open class Cluster: Object {
     self.neighId = self.id
     self.neighDist = DBL_MAX
     self.id = UUID().uuidString
-    //    self.histogram = StreamHist(maxbins: 144, weighted: false, locationId: "")
+    self.histogram.locationId = self.id
+    self.histogram.update(n: d)
   }
   
   override open static func primaryKey() -> String? {
@@ -44,9 +44,10 @@ open class Cluster: Object {
     }
   }
   
-  public func update(x: Double, y: Double) {
+  public func update(x: Double, y: Double, d: Double) {
     self.x = x
     self.y = y
+    self.histogram.update(n: d)
     if !self.valid {self.valid = true}
   }
 }
@@ -56,10 +57,11 @@ public func ==(lhs: Cluster, rhs: Cluster) -> Bool {
 public func !=(lhs: Cluster, rhs: Cluster) -> Bool {
   return !(lhs.id == rhs.id)
 }
-func interact(u: Cluster, v: Cluster) -> Cluster {
-  return Cluster(
-    x: (u.x + v.x) / 2.0,
-    y: (u.y + v.y) / 2.0
-  )
-}
+
+//func interact(u: Cluster, v: Cluster) -> Cluster {
+//  return Cluster(
+//    x: (u.x + v.x) / 2.0,
+//    y: (u.y + v.y) / 2.0
+//  )
+//}
 

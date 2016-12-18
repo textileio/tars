@@ -48,7 +48,7 @@ import RealmSwift
  
  */
 
-class StreamHist: Object {
+public class StreamHist: Object {
   /* A StreamHist implementation. */
   
   dynamic public var locationId: String = ""

@@ -34,14 +34,14 @@ open class AddC {
     self.realm.delete(cluster)
   }
   
-  public func add(x: Double, y: Double, count: Int = 0) -> (Double, String) {
-    let cluster = Cluster(x: x, y: y)
+  public func add(x: Double, y: Double, d: Double, count: Int = 0) -> (Double, String) {
+    let cluster = Cluster(x: x, y: y, d: d)
     cluster.count = count
     return self.add(pt: cluster)
   }
   
-  public func add(pt: (Double,Double), count: Int = 0) -> (Double, String) {
-    let cluster = Cluster(x: pt.0, y: pt.1)
+  public func add(pt: (Double,Double), d: Double, count: Int = 0) -> (Double, String) {
+    let cluster = Cluster(x: pt.0, y: pt.1, d: d)
     cluster.count = count
     return self.add(pt: cluster)
   }
@@ -167,6 +167,9 @@ open class AddC {
     pt1.y = ny
     pt1.count += pt2.count
     pt1.size += pt2.size
+    
+    // merge histograms
+    pt1.histogram.merge(pt2.histogram)
     
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()

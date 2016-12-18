@@ -13,8 +13,6 @@ import RealmSwift
 
 @testable import tars
 
-
-
 class AddCTests: XCTestCase {
   var realm: Realm!
   
@@ -39,7 +37,7 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray()
     let ac = AddC(realm: realm, kmax: kmax)
     for p in ps {
-      _ = ac.add(pt: p)
+      _ = ac.add(pt: p, d: 0)
     }
     
     XCTAssert(ac.count == kmax)
@@ -48,7 +46,7 @@ class AddCTests: XCTestCase {
   func testBatch() {
     let kmax = 10
     let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, d: 0) }
     let ac = AddC(realm: realm, kmax: kmax)
     
     XCTAssert(ac.count == 0)
@@ -62,7 +60,7 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray(n:pcount)
     let ac1 = AddC(realm: realm, kmax: kmax)
     for p in ps {
-      _ = ac1.add(pt: p)
+      _ = ac1.add(pt: p, d: 0)
     }
     var sumCount = 0
     for ab in ac1.clusters {
@@ -75,7 +73,7 @@ class AddCTests: XCTestCase {
   func testCallAndClusters(){
     let kmax = 10
     let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, d: 0) }
     let ac = AddC(realm: realm, kmax: kmax)
     XCTAssert(ac.count == ac.clusters.count)
     XCTAssert(ac.clusters.count == 0)
@@ -88,7 +86,7 @@ class AddCTests: XCTestCase {
     let sd: Double = 0.03
     let ps = FakeClusterPointArray(n: 200, means: means, sd: sd)
     
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, d: 0) }
     let kmax=6
     let ac = AddC(realm: realm, kmax: kmax)
     
@@ -104,20 +102,20 @@ class AddCTests: XCTestCase {
     let kmax=4
     let ac = AddC(realm: realm, kmax: kmax)
     for _ in 0...100 {
-      _ = ac.add(x: 0.3, y: 0.8001)
+      _ = ac.add(x: 0.3, y: 0.8001, d: 0)
     }
     XCTAssert(ac.trim(p: 0.2).count == 1)
-    _ = ac.add(x: 0.31, y: 7)
-    _ = ac.add(x: 0.41, y: 7)
-    _ = ac.add(x: 0.51, y: 7)
-    _ = ac.add(x: 0.61, y: 7)
+    _ = ac.add(x: 0.31, y: 7, d: 0)
+    _ = ac.add(x: 0.41, y: 7, d: 0)
+    _ = ac.add(x: 0.51, y: 7, d: 0)
+    _ = ac.add(x: 0.61, y: 7, d: 0)
     XCTAssert(ac.clusters.count == 4)
   }
   
   func testRestartAddC() {
     let kmax = 6
     let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, d: 0) }
     let ac1 = AddC(realm: realm, kmax: kmax)
     _ = ac1.batch(points: clusters)
 
@@ -132,7 +130,7 @@ class AddCTests: XCTestCase {
   func testRestartUpdateKmax() {
     let kmax = 6
     let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, d: 0) }
     let ac1 = AddC(realm: realm, kmax: kmax)
     _ = ac1.batch(points: clusters)
     
@@ -145,7 +143,7 @@ class AddCTests: XCTestCase {
     }
     
     let ps2 = FakeRandomPointArray(n: 10)
-    let clusters2 = ps2.map{ c in Cluster(x: c.0, y: c.1) }
+    let clusters2 = ps2.map{ c in Cluster(x: c.0, y: c.1, d: 0) }
     _ = ac2.batch(points: clusters2)
     XCTAssert(ac2.clusters.count == kmax2)
   }
@@ -155,10 +153,10 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray(n: 100)
     let ac = AddC(realm: realm, kmax: kmax)
     for p in ps {
-      _ = ac.add(pt: p)
+      _ = ac.add(pt: p, d: 0)
     }
     XCTAssert(ac.count == kmax)
-    let cluster = Cluster(x: 0.5, y: 0.5)
+    let cluster = Cluster(x: 0.5, y: 0.5, d: 0)
     cluster.count = 9
     _ = ac.add(pt: cluster)
     XCTAssert(ac.count == kmax)
@@ -178,7 +176,7 @@ class AddCTests: XCTestCase {
     var ps = FakeClusterPointArray(n: 400, means: means, sd: sd)
     let ac = AddC(realm: realm, kmax: 20)
     measure {
-      _ = ac.add(pt: ps.removeLast())
+      _ = ac.add(pt: ps.removeLast(), d: 0)
     }
   }
   
@@ -187,7 +185,7 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray(n: 10)
     let ac = AddC(realm: self.realm, kmax: kmax)
     measure {
-      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, d: 0) }
       _ = ac.batch(points: clusters)
     }
   }
@@ -197,7 +195,7 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray(n: 250)
     let ac = AddC(realm: realm, kmax: kmax)
     measure {
-      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, d: 0) }
       _ = ac.batch(points: clusters)
     }
   }
@@ -205,7 +203,7 @@ class AddCTests: XCTestCase {
   func testClusterTrimQuickly() {
     let kmax = 10
     let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, d: 0) }
     let ac = AddC(realm: realm, kmax: kmax)
     _ = ac.batch(points: clusters)
     measure {
