@@ -176,7 +176,7 @@ open class ClusterChain {
         if timeDiff < 120 && timeDiff > 5 {
           let count = Int(timeDiff) // one for every 30 seconds
           // adds a bunch more records of that last point where we dwelled
-          let cluster = Cluster(x: self.lastX, y: self.lastY, d: self.lastRecord)
+          let cluster = Cluster(x: self.lastX, y: self.lastY, sod: self.lastRecord)
           cluster.count = count
           additions.append(cluster)
         }
@@ -237,7 +237,7 @@ open class ClusterChain {
     
     var result: (Double, String) = (0.0, "")
     if motionType == 1 || motionType == 2 {
-      result = self.StreamingClusters.add(x: x, y: y, d: interval)
+      result = self.StreamingClusters.add(x: x, y: y, sod: interval)
       self.pointTally+=1
       self.lastX = x
       self.lastY = y

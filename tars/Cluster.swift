@@ -22,7 +22,7 @@ open class Cluster: Object {
   dynamic public var neighDist: Double = DBL_MAX
   dynamic public var histogram: StreamHist? = nil
   
-  convenience public init(x: Double, y: Double, d: Double) {
+  convenience public init(x: Double, y: Double, sod: Double) {
     self.init()
     self.x = x
     self.y = y
@@ -31,7 +31,7 @@ open class Cluster: Object {
     self.neighDist = DBL_MAX
     self.id = UUID().uuidString
     self.histogram = StreamHist(maxbins: 144, weighted: false, locationId: self.id)
-    self.histogram?.update(n: d)
+    self.histogram?.update(n: sod)
   }
   
   override open static func primaryKey() -> String? {
