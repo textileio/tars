@@ -48,11 +48,11 @@ import RealmSwift
  
  */
 
-class StreamHist {
+class StreamHist: Object {
   /* A StreamHist implementation. */
   
   dynamic public var locationId: String = ""
-  dynamic public var bins = Array<Bin>()
+  public var bins = List<Bin>()
   dynamic public var maxbins: Int = 144
   dynamic public var freeze: Int = -1
   dynamic public var weighted: Bool = false
@@ -70,12 +70,11 @@ class StreamHist {
    factored in.
    */
   dynamic public var is_exponential: Bool = true
-  
-  
   dynamic public var alpha: Double = 2/31
   
-  public init (maxbins: Int, weighted: Bool, locationId: String) {
+  convenience public init (maxbins: Int, weighted: Bool, locationId: String) {
     /*Create a Histogram with a max of n bins. */
+    self.init()
     self.maxbins = maxbins  // A useful property
     self.weighted = weighted
     self.locationId = locationId
@@ -331,7 +330,6 @@ class StreamHist {
     } else if p == self._min && p == self._max {
       dd = DBL_MAX
     } else if let _ = self.bins.index(where: {$0.value == p}) {
-//        if self.bins.contains(where: Bin(value: p, count: 0)) {
       let high = p.nextUp // next_after(p, DBL_MAX)
       let low = p.nextDown  //next_after(p, DBL_MIN)
       dd = (self.density(low) + self.density(high)) / 2.0
