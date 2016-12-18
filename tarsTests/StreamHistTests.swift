@@ -74,7 +74,7 @@ class StreamHistTests: XCTestCase {
     var bounds = h.bounds()
     XCTAssert(bounds.0 == 0)
     XCTAssert(bounds.1 == 14)
-    h = StreamHist(maxbins: 64, weighted: false)
+    h = StreamHist(maxbins: 64, weighted: false, locationId: "test")
     bounds = h.bounds()
     XCTAssert(bounds.0 == nil)
     XCTAssert(bounds.1 == nil)

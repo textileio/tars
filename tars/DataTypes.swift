@@ -20,23 +20,7 @@ open class Cluster: Object {
   dynamic public var neighId: String = ""
   dynamic public var neighDist: Double = DBL_MAX
   
-  override open static func primaryKey() -> String? {
-    return "id"
-  }
-  
-  override open var hashValue: Int {
-    get {
-      return self.id.hashValue
-    }
-  }
-  
-  //  required convenience public init?(map: Map) {
-  //    self.init()
-  //    neighDist = (try? map.value("neighDist")) ?? DBL_MAX
-  //    neighId = (try? map.value("neighbor_id")) ?? ""
-  //    id = (try? map.value("id")) ?? UUID().uuidString
-  //    valid = true
-  //  }
+//  dynamic public var histogram: StreamHist = StreamHist(maxbins: 144, weighted: false, locationId: "")
   
   convenience public init(x: Double, y: Double) {
     self.init()
@@ -46,6 +30,17 @@ open class Cluster: Object {
     self.neighId = self.id
     self.neighDist = DBL_MAX
     self.id = UUID().uuidString
+//    self.histogram = StreamHist(maxbins: 144, weighted: false, locationId: "")
+  }
+  
+  override open static func primaryKey() -> String? {
+    return "id"
+  }
+  
+  override open var hashValue: Int {
+    get {
+      return self.id.hashValue
+    }
   }
   
   public func update(x: Double, y: Double) {

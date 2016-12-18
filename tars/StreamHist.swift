@@ -51,15 +51,15 @@ import RealmSwift
 class StreamHist {
   /* A StreamHist implementation. */
   
-  public var locationId: String = ""
-  public var bins: Array<Bin> = []
-  public var maxbins: Int = 144
-  public var freeze: Int = -1
-  public var weighted: Bool = false
-  public var _min: Double = DBL_MAX
-  public var _max: Double = DBL_MIN
-  public var total: Int = 0
-  public var missing_count: Int = 0
+  dynamic public var locationId: String = ""
+  dynamic public var bins = Array<Bin>()
+  dynamic public var maxbins: Int = 144
+  dynamic public var freeze: Int = -1
+  dynamic public var weighted: Bool = false
+  dynamic public var _min: Double = DBL_MAX
+  dynamic public var _max: Double = DBL_MIN
+  dynamic public var total: Int = 0
+  dynamic public var missing_count: Int = 0
   
   /*Exponentially weighted streaming histogram.
    WeightedHist implements bin values as exponentially-weighted moving
@@ -69,10 +69,10 @@ class StreamHist {
    parameter), which in turn means we can approximate quantiles with recency
    factored in.
    */
-  public var is_exponential: Bool = true
+  dynamic public var is_exponential: Bool = true
   
   
-  public var alpha: Double = 2/31
+  dynamic public var alpha: Double = 2/31
   
   public init (maxbins: Int, weighted: Bool, locationId: String) {
     /*Create a Histogram with a max of n bins. */
@@ -81,7 +81,7 @@ class StreamHist {
     self.locationId = locationId
   }
   
-  func scale_down(exclude: Int) {
+  public func scale_down(exclude: Int) {
     // used if is_exponential
     // Not a very optimal way to implement this...
     for (i, b) in self.bins.enumerated() {
@@ -91,20 +91,15 @@ class StreamHist {
     }
   }
   
-  public func update(_ mm: Array<Double?>, count: Int = 1) {
+  public func update(_ mm: Array<Double>, count: Int = 1) {
     for m in mm {
       self.update(n: m, count: count)
     }
   }
   
-  public func update(n: Double?, count: Int = 1) {
+  public func update(n: Double, count: Int = 1) {
     /*Add a point to the histogram.*/
-    if let newN = n {
-      self.insert(n: newN, count: count)
-    } else if n == nil {
-      // We simply keep a count of the number of missing values
-      self.missing_count += count
-    }
+    self.insert(n: n, count: count)
     self.trim()
   }
   
@@ -248,7 +243,7 @@ class StreamHist {
      This method implements Steps 5-6 from Algorithm 1 (Update) in ref [1].
      */
     while self.bins.count > self.maxbins {
-      let diffs = bin_diff(bins: self.bins, weighted: self.weighted)
+      let diffs = bin_diff(weighted: self.weighted)
       let min_d = diffs.min()
       let idx = diffs.index(where: {$0 == min_d})
       let value = self.bins[idx!].value
@@ -314,7 +309,7 @@ class StreamHist {
       
       var prev_sum = Double(self.bins[0].count) / 2.0
       if bin_i?.value != self._min {
-        let temp = bin_sums(bins: self.bins, less: x)
+        let temp = bin_sums(less: x)
         if temp.count > 0 {
           prev_sum = temp.reduce(0, +)
           
@@ -370,7 +365,7 @@ class StreamHist {
      The requested quantile(s) must be between 0 && 1. Note that even if a
      single quantile is input, a list is always returned.
      */
-    let temp = bin_sums(bins: self.bins, less: nil)
+    let temp = bin_sums(less: nil)
 //    var sums = list(accumulate(temp))
     var sum = 0.0
     let sums = temp.map { (sum += $0, sum).1 }
@@ -479,6 +474,92 @@ class StreamHist {
     } else if other._max != DBL_MIN {
       self._max = Double(max(self._max, other._max))
     }
+  }
+  
+  
+  func _compute_density(p: Double, bin_i: Bin, bin_i1: Bin) -> Double {
+    /*Finding the density starting from the sum.
+     
+     s = p + (1/2 + r - r^2/2)*i + r^2/2*i1
+     r = (x - m) / (m1 - m)
+     s_dx = i - (i1 - i) * (x - m) / (m1 - m)
+     */
+    let b_diff = p - bin_i.value
+    let p_diff = bin_i1.value - bin_i.value
+    //  if p_diff == 0 {
+    //    return 0.0
+    //  }
+    let bp_ratio = b_diff / p_diff
+    
+    let inner = Double(bin_i1.count - bin_i.count) * bp_ratio
+    return (Double(bin_i.count) + inner) * (1.0 / p_diff)
+  }
+  
+  func _compute_quantile(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Double {
+    let d = x - prev_sum
+    let a = bin_i1.count - bin_i.count
+    var u = -1.0
+    if a == 0 {
+      let offset = d / (Double(bin_i.count + bin_i1.count) / 2.0)
+      u = bin_i.value + (offset * (bin_i1.value - bin_i.value))
+    } else {
+      let b = 2.0 * Double(bin_i.count)
+      let c = -2.0 * d
+      let z = _find_z(a: Double(a), b: b, c: c)
+      u = (bin_i.value + (bin_i1.value - bin_i.value) * z!)
+    }
+    return u
+  }
+  
+  func _compute_sum(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Double {
+    let b_diff = x - bin_i.value
+    let p_diff = bin_i1.value - bin_i.value
+    let bp_ratio = b_diff / p_diff
+    
+    let i1Term = 0.5 * pow(bp_ratio, 2.0)
+    let iTerm = bp_ratio - i1Term
+    
+    let first = prev_sum + Double(bin_i.count) * iTerm
+    let ss = first + Double(bin_i1.count) * i1Term
+    return ss
+  }
+  
+  func bin_sums(less: Double?) -> Array<Double> {
+    let max = self.bins.count
+    var results: Array<Double> = []
+    for i in 0..<max {
+      let a = self.bins[i]
+      if i + 1 < self.bins.count {
+        let b = self.bins[i+1]
+        if less == nil || b.value <= less! {
+          results.append((Double(a.count) + Double(b.count))/2)
+        }
+      }
+    }
+    return results
+  }
+  
+  func bin_diff(weighted: Bool = false) -> Array<Double> {
+    let max = self.bins.count
+    var results: Array<Double> = []
+    for i in 0..<max {
+      let a = self.bins[i]
+      if i + 1 < self.bins.count {
+        let b = self.bins[i+1]
+        results.append(diff(a: a, b: b, weighted: weighted))
+      }
+    }
+    return results
+  }
+  
+  
+  func diff(a: Bin, b: Bin, weighted: Bool) -> Double {
+    let _E = 2.718281828459045 // should replace with swift builtin
+    var diff = b.value - a.value
+    if weighted {
+      diff *= log(_E + min(Double(a.count), Double(b.count)))
+    }
+    return diff
   }
 }
 
