@@ -87,8 +87,9 @@ public class Bin: Object {
    */
   dynamic public var value: Double = 0
   dynamic public var count: Int = 1
+  dynamic public var histId: String = ""
   
-  convenience public init(value: Double, count: Int){
+  convenience public init(value: Double, count: Int, histId: String){
     /*Create a Bin with a given mean && count.
      
      Parameters
@@ -103,6 +104,7 @@ public class Bin: Object {
     self.init()
     self.value = value
     self.count = count
+    self.histId = histId
   }
   
   //  func from_dict(cls, d){
@@ -262,6 +264,6 @@ public func + (lhs: Bin, rhs: Bin) -> Bin {
   } else {
     value = 0.0
   }
-  return Bin(value: value, count: count)
+  return Bin(value: value, count: count, histId: "")
 }
 

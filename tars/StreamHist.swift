@@ -51,8 +51,9 @@ import RealmSwift
 class StreamHist {
   /* A StreamHist implementation. */
   
+  public var locationId: String = ""
   public var bins: Array<Bin> = []
-  public var maxbins: Int = 64
+  public var maxbins: Int = 144
   public var freeze: Int = -1
   public var weighted: Bool = false
   public var _min: Double = DBL_MAX
@@ -73,10 +74,11 @@ class StreamHist {
   
   public var alpha: Double = 2/31
   
-  public init (maxbins: Int, weighted: Bool) {
+  public init (maxbins: Int, weighted: Bool, locationId: String) {
     /*Create a Histogram with a max of n bins. */
     self.maxbins = maxbins  // A useful property
     self.weighted = weighted
+    self.locationId = locationId
   }
   
   func scale_down(exclude: Int) {
@@ -147,7 +149,7 @@ class StreamHist {
     if let idx = self.bins.index(where: {$0.value == n}) {
       self.bins[idx].count += count
     } else {
-      let b = Bin(value: n, count: count)
+      let b = Bin(value: n, count: count, histId: self.locationId)
       if self.freeze > -1 && self.total >= self.freeze {
         let idx = self.bins.bisect(value: n)
         var next_dist = DBL_MAX
@@ -303,11 +305,11 @@ class StreamHist {
     } else if x >= self._min {
       var bin_i = self.floor(x)
       if bin_i == nil {
-        bin_i = Bin(value: self._min, count: 0)
+        bin_i = Bin(value: self._min, count: 0, histId: self.locationId)
       }
       var bin_i1 = self.higher(x)
       if bin_i1 == nil {
-        bin_i1 = Bin(value: self._max, count: 0)
+        bin_i1 = Bin(value: self._max, count: 0, histId: self.locationId)
       }
       
       var prev_sum = Double(self.bins[0].count) / 2.0
@@ -341,11 +343,11 @@ class StreamHist {
     } else {
       var bin_i = self.lower(p)
       if bin_i == nil {
-        bin_i = Bin(value: self._min, count: 0)
+        bin_i = Bin(value: self._min, count: 0, histId: self.locationId)
       }
       var bin_i1 = self.higher(p)
       if bin_i1 == nil {
-        bin_i1 = Bin(value: self._max, count: 0)
+        bin_i1 = Bin(value: self._max, count: 0, histId: self.locationId)
       }
       dd = _compute_density(p: p, bin_i: bin_i!, bin_i1: bin_i1!)
     }
