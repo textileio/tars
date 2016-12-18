@@ -125,8 +125,8 @@
 				A29232D71E07218900237D25 /* Bin.swift */,
 				A2E57BA81DF752D100994825 /* ClusterChain.swift */,
 				A29232D51E07216A00237D25 /* Cluster.swift */,
-				A2DE71711E02670D00F922CE /* StreamHist.swift */,
 				A27C78C91DE4E8680078B795 /* Info.plist */,
+				A2DE71711E02670D00F922CE /* StreamHist.swift */,
 				A2F03A4A1DF08C2A005DB801 /* util.swift */,
 			);
 			path = tars;
@@ -136,8 +136,8 @@
 			isa = PBXGroup;
 			children = (
 				A27C78E51DE4E90C0078B795 /* AddCTests.swift */,
-				A2DE71731E03233D00F922CE /* StreamHistTests.swift */,
 				A2E57BAA1DF7552A00994825 /* ClusterChainTests.swift */,
+				A2DE71731E03233D00F922CE /* StreamHistTests.swift */,
 				A29232D11E05E94200237D25 /* TestUtils.swift */,
 				A2DE716D1E02080D00F922CE /* location_data.json */,
 				A2DE716A1E02063000F922CE /* Datafiles */,

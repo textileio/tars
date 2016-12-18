@@ -66,14 +66,14 @@ class ClusterChainTests: XCTestCase {
         x += 0.01
         y -= 0.01
       } else {
-        x += 0.00001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
-        y -= 0.00001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
+        x += 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
+        y -= 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
       }
       _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
-    
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 59)
-    XCTAssert(UserClusters.StreamingClusters.kmax == 59)
+    // result dependant on the kmax scaling over time
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 16)
+    XCTAssert(UserClusters.StreamingClusters.kmax == 16)
     
     UserClusters.clearAll()
   }
@@ -113,6 +113,7 @@ class ClusterChainTests: XCTestCase {
   }
   
   func testGPXData() {
+    // not working...
     let UserClusters = ClusterChain(realm: realm)
     let testBundle = Bundle(for: type(of: self))
     var geoJson: [JSON] = []
@@ -138,20 +139,22 @@ class ClusterChainTests: XCTestCase {
             }
             ct += 1
           }
-          for update in latestUpdates! {
-            if update.size > 50 {
-              let geoRow: JSON = [
-                "type": "Feature",
-                "properties": [
-                  "size": update.size,
-                  "count": update.count
-                ],
-                "geometry": [
-                  "type": "Point",
-                  "coordinates": [update.x, update.y]
+          if latestUpdates != nil {
+            for update in latestUpdates! {
+              if update.size > 50 {
+                let geoRow: JSON = [
+                  "type": "Feature",
+                  "properties": [
+                    "size": update.size,
+                    "count": update.count
+                  ],
+                  "geometry": [
+                    "type": "Point",
+                    "coordinates": [update.x, update.y]
+                  ]
                 ]
-              ]
-              geoJson.append(geoRow)
+                geoJson.append(geoRow)
+              }
             }
           }
           
