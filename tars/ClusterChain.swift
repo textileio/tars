@@ -197,21 +197,20 @@ open class ClusterChain {
     self.updates = []
     
     let interval = datetime.timeIntervalSince1970
+    let group_id = self.formatter.string(from: datetime)
     
+    var sync = false
     if interval > self.dayLast + self.dayInterval {
       self.totalDays += 1
       self.incrementKmax()
       self.dayLast = interval
+      sync = true
     }
     
     self.blend(x: x, y: y, datetime: datetime)
-    
-    let group_id = self.formatter.string(from: datetime)
-    
     self.lastRecord = datetime.timeIntervalSince1970
     
-    if interval > self.hrLast + self.hrInterval {
-      self.hourTally += 1
+    if sync {
       if self.pointTally >= 1  {
         // upload our latest AddC cluster centroids
         for rollup in self.StreamingClusters.clusters.filter({ $0.count>0 }) {
@@ -219,12 +218,11 @@ open class ClusterChain {
           self.updates.append(result)
         }
         self.pointTally = 0
-        self.hrLast = interval
       }
     }
     
     var result: (Double, String) = (0.0, "")
-    if motionType == 1 {
+    if motionType == 1 || motionType == 2 {
       result = self.StreamingClusters.add(x: x, y: y)
       self.pointTally+=1
       self.lastX = x

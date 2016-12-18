@@ -1,0 +1,483 @@
+//
+//  StreamHist.swift
+//  tars
+//
+//  Created by Andrew Hill on 12/15/16.
+//  Copyright © 2016 Andrew Hill. All rights reserved.
+//
+
+import Foundation
+import RealmSwift
+
+/*
+ Original text from Python library 
+ 
+ A streaming approximate histogram based on the algorithms found in Ben-Haim &
+ Tom-Tov's Streaming Parallel Decision Tree Algorithm [1]_. Histogram bins do
+ not have a preset size. As values stream into the histogram, bins are
+ dynamically added && merged.
+ 
+ The accurate method of calculating quantiles (like percentiles) requires data
+ to be sorted. Streaming histograms make it possible to approximate quantiles
+ without sorting (or even individually storing) values.
+ 
+ A maximum bin size is passed as an argument to the init methods. A larger bin
+ size yields more accurate approximations at the cost of increased memory
+ utilization && performance. There is no "optimal" bin count, but somewhere
+ between 20 && 80 bins should be sufficient.
+ 
+ The historgram class implented here is based on VividCortex's "Streaming
+ approximate histograms in Go" [2]_, which is released under the MIT Open
+ Source license. Additional algorithmic adjustments && methods were adapted from
+ BigLM's "Streaming Histograms for Clojure/Java" [3]_, which is released under
+ the Apache License, Version 2.0.
+ 
+ References
+ ----------
+ .. [1] http://jmlr.org/papers/volume11/ben-haim10a/ben-haim10a.pdf
+ .. [2] https://github.com/VividCortex/gohistogram
+ .. [3] https://github.com/bigmlcom/histogram
+ .. [4] https://vividcortex.com/blog/2013/07/08/streaming-approximate-histograms/
+ 
+ 
+ # Copyright © 2015 Carson Farmer <carsonfarmer@gmail.com>
+ # Copyright © 2013 VividCortex
+ # All rights reserved. MIT Licensed.
+ # Copyright © 2013, 2014, 2015 BigML
+ # Licensed under the Apache License, Version 2.0
+ 
+ */
+
+class StreamHist {
+  /* A StreamHist implementation. */
+  
+  public var bins: Array<Bin> = []
+  public var maxbins: Int = 64
+  public var freeze: Int = -1
+  public var weighted: Bool = false
+  public var _min: Double = DBL_MAX
+  public var _max: Double = DBL_MIN
+  public var total: Int = 0
+  public var missing_count: Int = 0
+  
+  /*Exponentially weighted streaming histogram.
+   WeightedHist implements bin values as exponentially-weighted moving
+   averages. This allows the histogram to be used for long periods of time
+   with many values without worrying too much about overflows. Moving
+   averages also give more recent values more weight (via the alpha
+   parameter), which in turn means we can approximate quantiles with recency
+   factored in.
+   */
+  public var is_exponential: Bool = true
+  
+  
+  public var alpha: Double = 2/31
+  
+  public init (maxbins: Int, weighted: Bool) {
+    /*Create a Histogram with a max of n bins. */
+    self.maxbins = maxbins  // A useful property
+    self.weighted = weighted
+  }
+  
+  func scale_down(exclude: Int) {
+    // used if is_exponential
+    // Not a very optimal way to implement this...
+    for (i, b) in self.bins.enumerated() {
+      if i != exclude {
+        b.count = ewma(old: b.count, new: 0, alpha: self.alpha)
+      }
+    }
+  }
+  
+  public func update(_ mm: Array<Double?>, count: Int = 1) {
+    for m in mm {
+      self.update(n: m, count: count)
+    }
+  }
+  
+  public func update(n: Double?, count: Int = 1) {
+    /*Add a point to the histogram.*/
+    if let newN = n {
+      self.insert(n: newN, count: count)
+    } else if n == nil {
+      // We simply keep a count of the number of missing values
+      self.missing_count += count
+    }
+    self.trim()
+  }
+  
+  public func insert(n: Double, count: Int = 1) {
+    /*Inserts a point to the histogram.
+     
+     This method implements Steps 1-4 from Algorithm 1 (Update) in ref [1].
+     
+     Notes
+     -----
+     It is better to use `update` when inserting data into the histogram,
+     as `insert` does not automatically update the total point count, or
+     call `trim` after the insertion. For large batches of inserts, insert
+     may be more efficient, but you are responsible for updating counts
+     && trimming the bins 'manually'.
+     
+     Examples
+     --------
+     >>> # Using insert
+     >>> h = StreamHist().insert(1).insert(2).insert(3)
+     >>> h.update_total(3)
+     >>> h.trim()
+     
+     >>> # Using update
+     >>> h = StreamHist().update([1, 2, 3])
+     */
+    
+    if self.is_exponential {
+      self.update_total(count)
+    } else {
+      self.update_total()
+    }
+    
+    if self._min == DBL_MAX || self._min > n {
+      self._min = n
+    }
+    
+    if self._max == DBL_MIN || self._max < n {
+      self._max = n
+    }
+    
+    if let idx = self.bins.index(where: {$0.value == n}) {
+      self.bins[idx].count += count
+    } else {
+      let b = Bin(value: n, count: count)
+      if self.freeze > -1 && self.total >= self.freeze {
+        let idx = self.bins.bisect(value: n)
+        var next_dist = DBL_MAX
+        var prev_dist = DBL_MAX
+        if idx > 0 {
+          prev_dist = n - self.bins[idx-1].value
+        }
+        if idx > 0 && idx < self.bins.count {
+          next_dist = self.bins[idx].value - n
+        }
+        if prev_dist < next_dist {
+          self.bins[idx-1].count += count
+        }else{
+          self.bins[idx].count += count
+        }
+      }else{
+        self.bins.sortedInsert(b)
+      }
+    }
+  }
+  
+  func cdf(_ x: Double) -> Double {
+    /*Return the value of the cumulative distribution function at x.*/
+    return self.sum(x) / Double(self.total)
+  }
+  
+  func pdf(_ x: Double) -> Double {
+    /*Return the value of the probability density function at x.*/
+    return self.density(x) / Double(self.total)
+  }
+  
+  func bounds() -> (Double?, Double?) {
+    /*Return the upper (max( && lower (min) bounds of the distribution.*/
+    if self.count > 0 {
+      return (self._min, self._max)
+    }
+    return (nil, nil)
+  }
+  
+  public var count: Int {
+    /*Return the number of bins in this histogram.*/
+    return self.total
+  }
+  public var median: Double? {
+    /*Return a median for the points inserted into the histogram.
+     
+     This will be the true median whenever the histogram has less than
+     the maximum number of bins, otherwise it will be an approximation.
+     */
+    if self.total == 0 {
+      return nil
+    }
+    if self.bins.count >= self.maxbins {
+      // Return the approximate median
+      return self.quantiles(0.5)
+    } else{
+      // Return the 'exact' median when possible
+      let mid = (self.total)/2
+      if self.total % 2 == 0 {
+        return (self.bins[mid-1] + self.bins[mid]).value
+      }
+      return self.bins[mid].value
+    }
+  }
+  
+  public var mean: Double? {
+    /*Return the sample mean of the distribution.*/
+    if self.total == 0{
+      return nil
+    }
+    var s = 0.0  // Sum
+    for b in self.bins {
+      s += b.value * Double(b.count)
+    }
+    return s / Double(self.total)
+  }
+  
+  public var variance: Double? {
+    /*Return the variance of the distribution.*/
+    if self.total < 2 {
+      return nil
+    }
+    var s = 0.0
+    for b in self.bins {
+      s += Double(b.count) * pow((b.value - self.mean!), 2.0 )
+      
+      
+      
+    }
+    return s / Double(self.total)
+  }
+  
+  func trim(){
+    /*Merge adjacent bins to decrease bin count to the maximum value.
+     
+     This method implements Steps 5-6 from Algorithm 1 (Update) in ref [1].
+     */
+    while self.bins.count > self.maxbins {
+      let diffs = bin_diff(bins: self.bins, weighted: self.weighted)
+      let min_d = diffs.min()
+      let idx = diffs.index(where: {$0 == min_d})
+      let value = self.bins[idx!].value
+      let count = self.bins[idx!].count
+      self.bins.remove(at: idx!)
+      self.bins[idx!].merge(value: value, count: count)
+      self.bins.resort(at: idx!)
+    }
+  }
+  
+  func report() -> String{
+    /*Return a string reprentation of the histogram.*/
+    let fingerprint = "\(self.bins.count)-\(self.missing_count)-\(self.total)-\(self.mean)-\(self.density)"
+    if self.bins.count > 0 {
+      print("Mean\tCount\n----\t-----\n")
+      for b in self.bins{
+        print("bin: ", b.value, b.count)
+      }
+      print("Missing values:",  self.missing_count)
+      print("Total count:", self.total)
+    }
+    print( "Empty histogram")
+    return fingerprint
+  }
+  
+//  public var count: Int {
+//    /*Return the number of bins in this histogram.*/
+//    return self.bins.count
+//  }
+  public func update_total(_ size: Int = 1){
+    /*Update the internally-stored total number of points.*/
+    self.total += size
+  }
+  
+  public func update_total() {
+    // Not a very optimal way to implement this...
+    var total = 0
+    for b in self.bins {
+      total += b.count
+    }
+    self.total = total
+  }
+  
+  func sum(_ x: Double) -> Double {
+    /* Return the estimated number of points in the interval [−∞, b].*/
+    var ss = 0.0
+    if x >= self._max {
+      ss = Double(self.total)
+    } else if x == self.bins.last?.value {
+      // Shortcut for when i == max bin (see Steps 3-6)
+      let last = self.bins.last
+      ss = Double(self.total) - (Double((last?.count)!) / 2.0)
+      
+    } else if x >= self._min {
+      var bin_i = self.floor(x)
+      if bin_i == nil {
+        bin_i = Bin(value: self._min, count: 0)
+      }
+      var bin_i1 = self.higher(x)
+      if bin_i1 == nil {
+        bin_i1 = Bin(value: self._max, count: 0)
+      }
+      
+      var prev_sum = Double(self.bins[0].count) / 2.0
+      if bin_i?.value != self._min {
+        let temp = bin_sums(bins: self.bins, less: x)
+        if temp.count > 0 {
+          prev_sum = temp.reduce(0, +)
+          
+        }else{
+          prev_sum = 0.0
+        }
+      }
+      ss = _compute_sum(x: x, bin_i: bin_i!, bin_i1: bin_i1!, prev_sum: prev_sum)
+    }
+    return ss
+    
+    
+  }
+  
+  func density(_ p: Double) -> Double {
+    var dd = 0.0
+    if p < self._min || p > self._max {
+      dd = 0.0
+    } else if p == self._min && p == self._max {
+      dd = DBL_MAX
+    } else if let _ = self.bins.index(where: {$0.value == p}) {
+//        if self.bins.contains(where: Bin(value: p, count: 0)) {
+      let high = p.nextUp // next_after(p, DBL_MAX)
+      let low = p.nextDown  //next_after(p, DBL_MIN)
+      dd = (self.density(low) + self.density(high)) / 2.0
+    } else {
+      var bin_i = self.lower(p)
+      if bin_i == nil {
+        bin_i = Bin(value: self._min, count: 0)
+      }
+      var bin_i1 = self.higher(p)
+      if bin_i1 == nil {
+        bin_i1 = Bin(value: self._max, count: 0)
+      }
+      dd = _compute_density(p: p, bin_i: bin_i!, bin_i1: bin_i1!)
+    }
+    return dd
+  }
+  
+  func quantiles(quants: Array<Double>) -> Array<Double> {
+    var result: Array<Double> = []
+    for x in quants {
+        result.append(self.quantiles(x))
+    }
+    return result
+  }
+  
+  func quantiles(_ q: Double) -> Double {
+    // modified this to be the single quantile variant
+    /*
+     Return the estimated data value for the given quantile(s).
+     
+     The requested quantile(s) must be between 0 && 1. Note that even if a
+     single quantile is input, a list is always returned.
+     */
+    let temp = bin_sums(bins: self.bins, less: nil)
+//    var sums = list(accumulate(temp))
+    var sum = 0.0
+    let sums = temp.map { (sum += $0, sum).1 }
+    
+    let target_sum = q * Double(self.total)
+    
+    if q <= 0 {
+      return self._min
+    } else if q >= Double(self.total) {
+      return self._max
+    } else {
+//      let idx = sums.bisect_left(target_sum)
+      let idx = sums.index(where: {$0 >= target_sum})! 
+      let bin_i = self.bins[idx]
+      var bin_i1 = self.bins[idx]
+      if idx < sums.count {
+        bin_i1 = self.bins[idx+1]
+      }
+      
+      var prev_sum = 0.0
+      if idx > 0 {
+        prev_sum = sums[idx-1]
+      }
+      return _compute_quantile(x: target_sum, bin_i: bin_i, bin_i1: bin_i1, prev_sum: prev_sum+1)
+    }
+  }
+  
+  func floor(_ p: Double) -> Bin? {
+    var idx = -1
+//    var idx = self.bins.bisect_left(value: p)
+    
+    if let _ = self.bins.index(where: {$0.value == p}) {
+      idx = self.bins.bisect_left(value: p)
+    } else {
+      idx = self.bins.bisect_left(value: p) - 1
+    }
+    
+    if idx >= 0 {
+      return self.bins[idx]
+    }
+    return nil
+  }
+  
+  func ceiling(_ p: Double) -> Bin? {
+    var idx = self.bins.bisect_right(value: p)
+    if let _ = self.bins.index(where: {$0.value == p}) {
+      idx = idx - 1
+    }
+    if idx < self.bins.count {
+      return self.bins[idx]
+    }
+    return nil
+  }
+  
+  func lower(_ p: Double ) -> Bin? {
+    let idx = self.bins.bisect_left(value: p) - 1
+    if idx >= 0 {
+      return self.bins[idx]
+    }
+    return nil
+  }
+  func higher(_ p: Double ) -> Bin? {
+    let idx = self.bins.bisect_right(value: p)
+    if idx < self.bins.count {
+      return self.bins[idx]
+    }
+    return nil
+  }
+  
+  func compute_breaks(n: Int = 50) -> Array<Double> {
+    /*Return output like that of numpy.histogram.*/
+    var last = 0.0
+    var counts: Array<Double> = []
+    let Lbounds = self.bounds()
+    var bounds = linspace(start: Lbounds.0!, stop: Lbounds.1!, num: n)
+    for e in bounds[1..<bounds.count] {
+      let new = self.sum(e)
+      counts.append(new-last)
+      last = new
+    }
+    return counts
+  }
+  
+  func merge(_ other: StreamHist, size: Int? = nil) {
+    // Merge another StreamHist object into this one.
+    // This method implements Algorithm 2 (Merge) in ref [1].
+    
+    if other.total == 0 {   // Probably using sum here...
+      return
+    }
+    for b in other.bins {
+      self.bins.sortedInsert(b)
+    }
+    self.total += other.total
+    if size != nil {
+      self.maxbins = size!
+    }
+    self.trim()
+    if self._min == DBL_MAX && other._min != DBL_MAX {
+      self._min = other._min
+    } else if other._min != DBL_MAX {
+      self._min = Double(min(self._min, other._min))
+    }
+    if self._max == DBL_MIN && other._max != DBL_MIN {
+      self._max = other._max
+    } else if other._max != DBL_MIN {
+      self._max = Double(max(self._max, other._max))
+    }
+  }
+}
+
+
