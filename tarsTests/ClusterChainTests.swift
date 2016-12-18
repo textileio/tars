@@ -8,8 +8,6 @@ import RealmSwift
 import SwiftyJSON
 @testable import tars
 
-
-
 class RAND {
   var now = Date()
   let calendar = Calendar.current
@@ -29,6 +27,7 @@ class ClusterChainTests: XCTestCase {
     super.setUp()
     // gives each test it's own Realm, keeps from write conflicts etc.
     // https://realm.io/docs/swift/latest/#configuring-the-default-realm
+    Realm.Configuration.defaultConfiguration.deleteRealmIfMigrationNeeded = true
     Realm.Configuration.defaultConfiguration.inMemoryIdentifier = self.name
     self.realm = try! Realm()
     try! self.realm.write {
@@ -41,7 +40,6 @@ class ClusterChainTests: XCTestCase {
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 0)
     UserClusters.clearAll()
   }
-  
   
   func testClusterSpeed() {
     let UserClusters = ClusterChain(realm: realm)
@@ -74,7 +72,9 @@ class ClusterChainTests: XCTestCase {
     // result dependant on the kmax scaling over time
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 16)
     XCTAssert(UserClusters.StreamingClusters.kmax == 16)
-    
+    for cluster in UserClusters.StreamingClusters.trim(p: 0.2) {
+      print(cluster)
+    }
     UserClusters.clearAll()
   }
   

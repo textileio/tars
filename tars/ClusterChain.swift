@@ -33,6 +33,16 @@ public class ParametersBackup: Object {
   }
 }
 
+public class BinResult: Object {
+  public dynamic var value: Double = 0
+  public dynamic var count: Int = 0
+  convenience public init(bin: Bin) {
+    self.init()
+    self.value = bin.value
+    self.count = bin.count
+  }
+}
+
 public class ClusterResult: Object {
   public dynamic var count: Int = 0
   public dynamic var size: Double = 0.0
@@ -43,6 +53,7 @@ public class ClusterResult: Object {
   public dynamic var externalId: String = ""
   public dynamic var group_id: String = ""
   public dynamic var orig_id: String = ""
+  public let bins = List<BinResult>()
   
   convenience public init(cluster: Cluster, externalId: String, group_id: String) {
     self.init()
@@ -55,6 +66,9 @@ public class ClusterResult: Object {
     self.neighDist  = cluster.neighDist
     self.externalId = externalId
     self.group_id = group_id
+    for bin in (cluster.histogram?.bins)! {
+      self.bins.append(BinResult(bin: bin))
+    }
   }
 }
 

@@ -169,7 +169,7 @@ open class AddC {
     pt1.size += pt2.size
     
     // merge histograms
-    pt1.histogram.merge(pt2.histogram)
+    pt1.histogram?.merge(pt2.histogram!)
     
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()
