@@ -567,7 +567,7 @@ class StreamHist {
     if let result = self.bins.index(where: {$0.value >= value}) {
       return result
     } else {
-      return self.count
+      return self.bins.count
     }
   }
   
