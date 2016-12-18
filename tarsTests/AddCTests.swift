@@ -100,8 +100,6 @@ class AddCTests: XCTestCase {
     XCTAssert(result.count == means.count)
   }
   
-  
-  
   func testRepeatingPoint() {
     let kmax=4
     let ac = AddC(realm: realm, kmax: kmax)
