@@ -146,7 +146,7 @@ class StreamHist {
     } else {
       let b = Bin(value: n, count: count, histId: self.locationId)
       if self.freeze > -1 && self.total >= self.freeze {
-        let idx = self.bins.bisect(value: n)
+        let idx = self.bisect(value: n)
         var next_dist = DBL_MAX
         var prev_dist = DBL_MAX
         if idx > 0 {
@@ -161,7 +161,7 @@ class StreamHist {
           self.bins[idx].count += count
         }
       }else{
-        self.bins.sortedInsert(b)
+        self.sortedInsert(b)
       }
     }
   }
@@ -250,7 +250,7 @@ class StreamHist {
       let count = self.bins[idx!].count
       self.bins.remove(at: idx!)
       self.bins[idx!].merge(value: value, count: count)
-      self.bins.resort(at: idx!)
+      self.resort(at: idx!)
     }
   }
   
@@ -398,9 +398,9 @@ class StreamHist {
 //    var idx = self.bins.bisect_left(value: p)
     
     if let _ = self.bins.index(where: {$0.value == p}) {
-      idx = self.bins.bisect_left(value: p)
+      idx = self.bisect_left(value: p)
     } else {
-      idx = self.bins.bisect_left(value: p) - 1
+      idx = self.bisect_left(value: p) - 1
     }
     
     if idx >= 0 {
@@ -410,7 +410,7 @@ class StreamHist {
   }
   
   func ceiling(_ p: Double) -> Bin? {
-    var idx = self.bins.bisect_right(value: p)
+    var idx = self.bisect_right(value: p)
     if let _ = self.bins.index(where: {$0.value == p}) {
       idx = idx - 1
     }
@@ -421,14 +421,14 @@ class StreamHist {
   }
   
   func lower(_ p: Double ) -> Bin? {
-    let idx = self.bins.bisect_left(value: p) - 1
+    let idx = self.bisect_left(value: p) - 1
     if idx >= 0 {
       return self.bins[idx]
     }
     return nil
   }
   func higher(_ p: Double ) -> Bin? {
-    let idx = self.bins.bisect_right(value: p)
+    let idx = self.bisect_right(value: p)
     if idx < self.bins.count {
       return self.bins[idx]
     }
@@ -457,7 +457,7 @@ class StreamHist {
       return
     }
     for b in other.bins {
-      self.bins.sortedInsert(b)
+      self.sortedInsert(b)
     }
     self.total += other.total
     if size != nil {
@@ -560,6 +560,51 @@ class StreamHist {
       diff *= log(_E + min(Double(a.count), Double(b.count)))
     }
     return diff
+  }
+  
+  
+  public func bisect (value: Double) -> Int {
+    if let result = self.bins.index(where: {$0.value >= value}) {
+      return result
+    } else {
+      return self.count
+    }
+  }
+  
+  public func bisect_left(value: Double) -> Int {
+    return self.bins.index(where: {$0.value >= value})!
+  }
+  
+  public func bisect_right(value: Double) -> Int {
+    return self.bins.index(where: {$0.value > value})!
+  }
+  
+  public func sortedInsert (_ new: Bin){
+    if self.bins.count <= 1 {
+      self.bins.append(new)
+    } else {
+      var y = 0
+      while y < self.bins.count && self.bins[y].value < new.value {
+        y += 1
+      }
+      self.bins.insert(new, at: y)
+    }
+  }
+  
+  public func resort (at: Int){
+    guard self.bins.count > 1 else { return } // nothing to sort
+    guard at < self.bins.count - 1 else { return } // it's already max
+    var y = at + 1
+    var update = false
+    while y < self.bins.count && self.bins[y].value < self.bins[at].value {
+      y += 1
+      update = true
+    }
+    if update {
+      // the old binswitcheroo
+      let element = self.bins.remove(at: at)
+      self.bins.insert(element, at: y - 1)
+    }
   }
 }
 

@@ -22,17 +22,17 @@ class StreamHistTests: XCTestCase {
   }
   
   func testBinArray() {
-    var bins: Array<Bin> = []
+    let sh = StreamHist(maxbins: 64, weighted: false, locationId: "test")
+//    var bins: Array<Bin> = []
     for _ in 0...5 {
-      let bin = Bin(value: drand48(), count: 1, histId: "test")
-      bins.sortedInsert(bin)
+      sh.update(n: drand48(), count: 1)
     }
-    XCTAssert(bins.count == 6)
-    XCTAssert(bins[4].value > bins[3].value) // all in order
-    bins[3].value = (bins[4].value + bins[5].value) / 2.0
-    XCTAssert(bins[4].value < bins[3].value) // temporarily out of order
-    bins.resort(at: 3)
-    XCTAssert(bins[4].value > bins[3].value) // back in order
+    XCTAssert(sh.bins.count == 6)
+    XCTAssert(sh.bins[4].value > sh.bins[3].value) // all in order
+    sh.bins[3].value = (sh.bins[4].value + sh.bins[5].value) / 2.0
+    XCTAssert(sh.bins[4].value < sh.bins[3].value) // temporarily out of order
+    sh.resort(at: 3)
+    XCTAssert(sh.bins[4].value > sh.bins[3].value) // back in order
   }
   
   func testMaxBins() {

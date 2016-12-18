@@ -72,6 +72,9 @@ func interact(u: Cluster, v: Cluster) -> Cluster {
   )
 }
 
+
+
+
 public class Bin: Object {
   /*Histogram bin object.
    
@@ -102,39 +105,6 @@ public class Bin: Object {
     self.histId = histId
   }
   
-  //  func from_dict(cls, d){
-  //    /*Create a bin instance from a dictionary.
-  //
-  //     Parameters
-  //     ----------
-  //     d : dict
-  //     The dictionary must at a minimum a `mean` or `value` key. In
-  //     addition, it may contain a `count` key which contains the number
-  //     of points in the bin.
-  //     */
-  //    value = d.get("mean", d.get("value", None), None)
-  //    if value is None{
-  //      raise ValueError("Dictionary must contain a mean or value key.")
-  //    }
-  //    return cls(value=value, count=d.get("count", 1))
-  //  }
-  
-  //  public func get(_ index: Int) {
-  //    /*Alternative method for getting the bin's mean && count.
-  //
-  //     Parameters
-  //     ----------
-  //     index : int
-  //     The index must be either 0 or 1, where 0 gets the mean (value),
-  //     && 1 gets the count.
-  //     */
-  //    if index == 0 {
-  //      return self.value
-  //    } elif index == 1{
-  //      return self.count
-  //    }
-  //    raise IndexError("Invalid index (must be 0 or 1).")
-  //  }
   public var string: String {
     /*Simple representation of a histogram bin.
      
@@ -184,49 +154,6 @@ public class Bin: Object {
     }
     self.count = newCount
     self.value = newValue
-  }
-}
-
-extension Array where Element: Bin {
-  // maybe do fancy sutff here
-  public func bisect (value: Double) -> Int {
-    if let result = self.index(where: {$0.value >= value}) {
-      return result
-    } else {
-      return self.count
-    }
-  }
-  public func bisect_left(value: Double) -> Int {
-    return self.index(where: {$0.value >= value})!
-  }
-  public func bisect_right(value: Double) -> Int {
-    return self.index(where: {$0.value > value})!
-  }
-  public mutating func sortedInsert (_ new: Element){
-    if self.count <= 1 {
-      self.append(new)
-    } else {
-      var y = 0
-      while y < self.count && self[y].value < new.value {
-        y += 1
-      }
-      self.insert(new, at: y)
-    }
-  }
-  public mutating func resort (at: Int){
-    guard self.count > 1 else { return } // nothing to sort
-    guard at < self.count - 1 else { return } // it's already max
-    var y = at + 1
-    var update = false
-    while y < self.count && self[y].value < self[at].value {
-      y += 1
-      update = true
-    }
-    if update {
-      // the old binswitcheroo
-      let element = self.remove(at: at)
-      self.insert(element, at: y - 1)
-    }
   }
 }
 
