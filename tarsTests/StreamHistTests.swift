@@ -192,44 +192,7 @@ class StreamHistTests: XCTestCase {
     XCTAssert(h.count == 10)
   }
   
-//  func test_merge() {
-//    XCTAssert len(StreamHist().merge(StreamHist()).bins) == 0
-//    XCTAssert len(StreamHist().merge(StreamHist().update(1)).bins) == 1
-//    XCTAssert len(StreamHist().update(1).merge(StreamHist()).bins) == 1
-//    points = 1000
-//    count = 10
-//    hists = []
-//    for c in range(count) {
-//      h = StreamHist()
-//      for p in make_normal(points) {
-//        h.update(p)
-//      }
-//      hists.append(h)
-//    }
-//    merged = reduce(lambda a, b: a.merge(b), hists)
-//    XCTAssert about(merged.sum(0), (points*count)/2.0, (points*count)/50.0)
-//    h1 = StreamHist().update(1).update(None)
-//    h2 = StreamHist().update(2).update(None)
-//    merged = h1.merge(h2)
-//    XCTAssert merged.total == 2
-//  }
-  
-//  func testCopy() {
-//    h1 = StreamHist()
-//    h2 = h1.copy()
-//    XCTAssert h1.bins == h2.bins
-//    h1.update(make_normal(1000))
-//    XCTAssert h1.bins != h2.bins
-//    h2 = h1.copy()
-//    XCTAssert h1.bins == h2.bins
-//    h1 = StreamHist().update([p for p in range(4)])
-//    h2 = h1.copy()
-//    XCTAssert h1.to_dict() == h2.to_dict()
-//  }
-  
-
-  
-  func test_compute_breaks() {
+  func testComputeBreaks() {
     // incomplete, not sure how to replicate numpy histograms function
     let points = 10000
     let bins = 25
@@ -339,18 +302,6 @@ class StreamHistTests: XCTestCase {
     XCTAssert(about(h.mean!, 0, 0.05))
     XCTAssert(about(h.variance!, 1, 0.05))
   }
-  
-  func testCounts() {
-    let data = [605, 760, 610, 615, 605, 780, 605, 905]
-    let h = StreamHist(maxbins: 4, weighted: false)
-    for p in data {
-      h.update(n: Double(p))
-    }
-    // coming back
-//    counts = [b[1] for b in h.bins]
-//    XCTAssert len(data) == reduce(operator.add, counts) == h.total
-  }
-  
 
   func testPointDensityAtZero() {
     let h = StreamHist(maxbins: 64, weighted: false)
@@ -373,6 +324,38 @@ class StreamHistTests: XCTestCase {
   }
   
   func testMerge() {
+    let m = StreamHist(maxbins: 32, weighted: true)
+    m.merge(StreamHist(maxbins: 32, weighted: true))
+    XCTAssert(m.bins.count == 0)
+    let h = StreamHist(maxbins: 32, weighted: true)
+    h.merge(StreamHist(maxbins: 32, weighted: true))
+    h.update(n: 1)
+    XCTAssert(h.bins.count == 1)
+    let g = StreamHist(maxbins: 32, weighted: true)
+    g.update(n: 1)
+    g.merge(StreamHist(maxbins: 32, weighted: true))
+    XCTAssert(g.bins.count == 1)
+    
+    let points = 1000
+    let count = 10
+    var hists: Array<StreamHist> = []
+    for _ in 0..<count {
+      let h = StreamHist(maxbins: 32, weighted: true)
+      for p in make_normal(points) {
+        h.update(n: p)
+      }
+      hists.append(h)
+    }
+    let s = StreamHist(maxbins: 32, weighted: true)
+    let merged = hists.reduce(s, { (result, latest) ->
+      StreamHist in
+      result.merge(latest)
+      return result
+    })
+    XCTAssert(about(merged.sum(0), Double(points*count)/2.0, Double(points*count)/50.0))
+  }
+
+  func testMergeDeux() {
     let points = 10000
     let all = StreamHist(maxbins: 32, weighted: true)
     let evens = StreamHist(maxbins: 32, weighted: false)
@@ -388,11 +371,20 @@ class StreamHistTests: XCTestCase {
         bool = true
       }
     }
-    evens.merge(other: odds)
+    evens.merge(odds)
     XCTAssert(evens.total == all.total)
     XCTAssert(about(evens.variance!, all.variance!, 1e-4)) //seems low
     XCTAssert(evens._min == all._min)
     XCTAssert(about(evens.mean!, all.mean!, 1e-7))
     XCTAssert(about(evens.median!, all.median!, 1e-2)) //seems low
   }
+  
+  // BEING PERFORMANCE MEASUREMENTS
+  
+  func testLoadQuickly() {
+    measure {
+      _ = StreamHist(maxbins: 32, weighted: true)
+    }
+  }
+  
 }

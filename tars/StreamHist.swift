@@ -452,7 +452,7 @@ class StreamHist {
     return counts
   }
   
-  func merge(other: StreamHist, size: Int? = nil) {
+  func merge(_ other: StreamHist, size: Int? = nil) {
     // Merge another StreamHist object into this one.
     // This method implements Algorithm 2 (Merge) in ref [1].
     
