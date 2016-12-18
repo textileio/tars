@@ -7,7 +7,6 @@
 //
 
 import Foundation
-import GLKit
 
 // BEGIN STREAMHIST UTILS //
 
@@ -58,7 +57,7 @@ func linspace(start: Double, stop: Double, num: Int) -> Array<Double> {
 
 class Kernel {
   func gaussian (pt1: Cluster, pt2: Cluster, sigma: Int = 1) -> Double {
-    return exp(-(Double(Haversine(p1: pt1, p2: pt2))/2*pow(Double(sigma), 2)))
+    return exp(-(pow(Double(Euclidean(p1: pt1, p2: pt2)), 2)/2*pow(Double(sigma), 2)))
   }
 }
 
@@ -67,17 +66,17 @@ func Haversine(p1: Cluster, p2: Cluster) -> Double {
 }
 
 func Haversine(x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
-  let x1 = Double(GLKMathDegreesToRadians(Float(x1)))
-  let y1 = Double(GLKMathDegreesToRadians(Float(y1)))
-  let x2 = Double(GLKMathDegreesToRadians(Float(x2)))
-  let y2 = Double(GLKMathDegreesToRadians(Float(y2)))
+  let DEG_TO_RAD = 0.017453292519943295769236907684886
+  let EARTH_RADIUS_IN_METERS = 6372797.560856
   
-  let dlon = x2 - x1
-  let dlat = y2 - y1
-  
-  let a = pow(sin(dlat/2),2.0) + cos(y1) * cos(y2) * pow(sin(dlon/2),2.0)
-  let c = 2 * asin(sqrt(a))
-  return c * 6371 //earth raius in km
+  let latitudeArc  = (y1 - y2) * DEG_TO_RAD
+  let longitudeArc = (x1 - x2) * DEG_TO_RAD
+  var latitudeH = sin(latitudeArc * 0.5)
+  latitudeH *= latitudeH
+  var lontitudeH = sin(longitudeArc * 0.5)
+  lontitudeH *= lontitudeH
+  let tmp = cos(y1*DEG_TO_RAD) * cos(y2*DEG_TO_RAD)
+  return EARTH_RADIUS_IN_METERS * 2.0 * asin(sqrt(latitudeH + tmp*lontitudeH))
 }
 
 public func Euclidean (p1: Cluster, p2: Cluster) -> Double {

@@ -84,15 +84,17 @@ class AddCTests: XCTestCase {
   }
   
   func testCluster() {
-    let means: Array<(Double, Double)> = [(3.6, 3.5), (1.3, 1.8), (8.2, 0.4)]
+    let means: Array<(Double, Double)> = [(0.6, -0.5), (-0.3, 0.8), (0.2, 0.4)]
     let sd: Double = 0.03
     let ps = FakeClusterPointArray(n: 200, means: means, sd: sd)
+    
     let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
     let kmax=6
     let ac = AddC(realm: realm, kmax: kmax)
+    
     _ = ac.batch(points: clusters)
     let result = ac.trim(p: 0.2)
-    // not coming out true all the time... need to dig deeper. 
+    // not coming out true all the time... need to dig deeper.
     // might be my random Gaussian method doesn't match python's close enough
     print(result.count, means.count)
     XCTAssert(result.count == means.count)

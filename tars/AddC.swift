@@ -163,11 +163,10 @@ open class AddC {
       nx = x
       ny = y
     }
-    
-      pt1.x = nx
-      pt1.y = ny
-      pt1.count += pt2.count
-      pt1.size += pt2.size
+    pt1.x = nx
+    pt1.y = ny
+    pt1.count += pt2.count
+    pt1.size += pt2.size
     
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()
@@ -184,12 +183,12 @@ open class AddC {
       nx = x
       ny = y
     }
+  
+    pt1.x = nx
+    pt1.y = ny
+    pt1.size = size
+    pt1.count += 1
     
-    
-      pt1.x = nx
-      pt1.y = ny
-      pt1.size = size
-      pt1.count += 1
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()
   }
