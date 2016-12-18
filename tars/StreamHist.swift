@@ -455,13 +455,15 @@ public class StreamHist: Object {
       return
     }
     for b in other.bins {
+      b.histId = self.locationId
       self.sortedInsert(b)
     }
     self.total += other.total
+    
     if size != nil {
       self.maxbins = size!
     }
-    self.trim()
+    
     if self._min == DBL_MAX && other._min != DBL_MAX {
       self._min = other._min
     } else if other._min != DBL_MAX {
@@ -472,6 +474,7 @@ public class StreamHist: Object {
     } else if other._max != DBL_MIN {
       self._max = Double(max(self._max, other._max))
     }
+    self.trim()
   }
   
   

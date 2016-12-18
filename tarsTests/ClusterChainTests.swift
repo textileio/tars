@@ -57,10 +57,10 @@ class ClusterChainTests: XCTestCase {
     var y = 0.0
     _ = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
     var points = 1
-    for i in 0...(24*25-1) {
+    for i in 0...(24*63) {
       points += 1
-      let next = calendar.date(byAdding: .minute, value: 20 * i, to: now)!
-      if (i < 300 || i > 500) {
+      let next = calendar.date(byAdding: .second, value: 59 * i, to: now)!
+      if (i % 2 == 0) {
         x += 0.01
         y -= 0.01
       } else {
@@ -70,12 +70,9 @@ class ClusterChainTests: XCTestCase {
       _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
     // result dependant on the kmax scaling over time
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 16)
-    XCTAssert(UserClusters.StreamingClusters.kmax == 16)
-    for cluster in UserClusters.StreamingClusters.trim(p: 0.2) {
-      print(cluster)
-    }
-    UserClusters.clearAll()
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
+    XCTAssert(UserClusters.StreamingClusters.kmax == 9)
+    XCTAssert(UserClusters.StreamingClusters.trim(p:0.1)[1].histogram?.bins.count == 144)
   }
   
   func testReloadClusters() {
