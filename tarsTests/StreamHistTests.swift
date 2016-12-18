@@ -387,4 +387,14 @@ class StreamHistTests: XCTestCase {
     }
   }
   
+  func testAddQuickly() {
+    let points = make_uniform(10000)
+    measure {
+      let h = StreamHist(maxbins: 32, weighted: true)
+      for p in points {
+        h.update(n: p)
+      }
+    }
+  }
+  
 }
