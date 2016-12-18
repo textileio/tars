@@ -98,16 +98,6 @@ class AddCTests: XCTestCase {
     XCTAssert(result.count == means.count)
   }
   
-  func testAddCSpeed() {
-    let means: Array<(Double, Double)> = [(0.6, 0.5), (0.3, 0.8), (0.2, 0.4)]
-    let sd: Double = 0.03
-    var ps = FakeClusterPointArray(n: 400, means: means, sd: sd)
-    let ac = AddC(realm: realm, kmax: 20)
-    measure {
-      _ = ac.add(pt: ps.removeLast())
-    }
-  }
-  
   
   
   func testRepeatingPoint() {
@@ -122,43 +112,6 @@ class AddCTests: XCTestCase {
     _ = ac.add(x: 0.51, y: 7)
     _ = ac.add(x: 0.61, y: 7)
     XCTAssert(ac.clusters.count == 4)
-  }
-  
-  func testLoadQuickly() {
-    measure {
-      _ = AddC(realm: self.realm, kmax: 100)
-    }
-  }
-  
-  func testClusterQuickly() {
-    let kmax = 4
-    let ps = FakeRandomPointArray(n: 10)
-    let ac = AddC(realm: self.realm, kmax: kmax)
-    measure {
-      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
-      _ = ac.batch(points: clusters)
-    }
-  }
-  
-  func testClusterBigQuickly() {
-    let kmax = 14
-    let ps = FakeRandomPointArray(n: 250)
-    let ac = AddC(realm: realm, kmax: kmax)
-    measure {
-      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
-      _ = ac.batch(points: clusters)
-    }
-  }
-  
-  func testClusterTrimQuickly() {
-    let kmax = 10
-    let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
-    let ac = AddC(realm: realm, kmax: kmax)
-    _ = ac.batch(points: clusters)
-    measure {
-      _ = ac.trim(p: 0.2)
-    }
   }
   
   func testRestartAddC() {
@@ -209,5 +162,54 @@ class AddCTests: XCTestCase {
     cluster.count = 9
     _ = ac.add(pt: cluster)
     XCTAssert(ac.count == kmax)
+  }
+  
+  // BEING PERFORMANCE MEASUREMENTS 
+  
+  func testLoadQuickly() {
+    measure {
+      _ = AddC(realm: self.realm, kmax: 100)
+    }
+  }
+  
+  func testAddCSpeed() {
+    let means: Array<(Double, Double)> = [(0.6, 0.5), (0.3, 0.8), (0.2, 0.4)]
+    let sd: Double = 0.03
+    var ps = FakeClusterPointArray(n: 400, means: means, sd: sd)
+    let ac = AddC(realm: realm, kmax: 20)
+    measure {
+      _ = ac.add(pt: ps.removeLast())
+    }
+  }
+  
+  func testClusterQuickly() {
+    let kmax = 4
+    let ps = FakeRandomPointArray(n: 10)
+    let ac = AddC(realm: self.realm, kmax: kmax)
+    measure {
+      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+      _ = ac.batch(points: clusters)
+    }
+  }
+  
+  func testClusterBigQuickly() {
+    let kmax = 14
+    let ps = FakeRandomPointArray(n: 250)
+    let ac = AddC(realm: realm, kmax: kmax)
+    measure {
+      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+      _ = ac.batch(points: clusters)
+    }
+  }
+  
+  func testClusterTrimQuickly() {
+    let kmax = 10
+    let ps = FakeRandomPointArray()
+    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1) }
+    let ac = AddC(realm: realm, kmax: kmax)
+    _ = ac.batch(points: clusters)
+    measure {
+      _ = ac.trim(p: 0.2)
+    }
   }
 }
