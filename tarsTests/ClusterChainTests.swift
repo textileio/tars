@@ -125,7 +125,7 @@ class ClusterChainTests: XCTestCase {
           var latestUpdates: [ClusterResult]?
           var ct = 0
           for (_, row) in result {
-            if ct % 25 == 0 { // limit the rows processed to save time
+            if ct % 45 == 0 { //   limit the rows processed to save time
               let x: Double = row["longitude"].double!
               let y: Double = row["latitude"].double!
               let epoch: Int = row["epoch"].int!
@@ -141,8 +141,6 @@ class ClusterChainTests: XCTestCase {
           print("total", ct)
           if latestUpdates != nil {
             for update in latestUpdates! {
-              print("update")
-              print(update)
               if update.size > 50 {
                 var bin_values: Array<Double> = []
                 var bin_counts: Array<Int> = []
