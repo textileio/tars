@@ -25,8 +25,11 @@ open class ClusterChain {
   private var hourTally: Int = 0
   
   // status parameters (realm object)
-  public var hrLast: Double = 0
-  public var dayLast: Double = 0
+  private var hrLast: Double = 0
+  private var dayLast: Double = 0
+  
+  public var updateFrequency: Double = 3600 // how often to spit out cluster updates, default 1hr
+  public var updateLast: Double = 0
   
   private var streamKmax: Int = 5
   private var hrKmax: Int = 6
@@ -36,6 +39,7 @@ open class ClusterChain {
   private var lastX: Double = DBL_MAX
   private var lastY: Double = DBL_MAX
   private var lastRecord: Double = 0
+  
   
   
   // each of our different cluster sets
@@ -151,18 +155,16 @@ open class ClusterChain {
     
     let group_id = self.formatter.string(from: datetime)
     
-    var sync = false
     if interval > self.dayLast + self.dayInterval {
       self.totalDays += 1
       self.incrementKmax()
       self.dayLast = interval
-      sync = true
     }
     
     self.blend(x: x, y: y, datetime: datetime)
     self.lastRecord = datetime.timeIntervalSince1970
     
-    if sync {
+    if interval > self.updateFrequency + self.updateInterval {
       if self.pointTally >= 1  {
         // upload our latest AddC cluster centroids
         for rollup in self.StreamingClusters.clusters.filter({ $0.count>0 }) {
