@@ -169,7 +169,7 @@ open class AddC {
     pt1.size += pt2.size
     
     // merge histograms
-    pt1.timeOfDayHist?.merge(pt2.timeOfDayHist!)
+    pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
     
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()

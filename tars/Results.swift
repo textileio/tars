@@ -66,7 +66,7 @@ public class ClusterResult: Object {
     self.externalId = externalId
     self.group_id   = group_id
     
-    for bin in (cluster.timeOfDayHist?.bins)! {
+    for bin in (cluster.timeOfWeekHist?.bins)! {
       self.bins.append(BinResult(bin: bin))
     }
   }
