@@ -54,6 +54,7 @@ public class StreamHist: Object {
   dynamic public var locationId: String = ""
   public var bins = List<Bin>()
   dynamic public var maxbins: Int = 96 // every 15 minutes for a hist that spans entire day
+  dynamic public var bincap: Int = 96 // every 15 minutes for a hist that spans entire day
   dynamic public var freeze: Int = -1
   dynamic public var weighted: Bool = false
   dynamic public var _min: Double = DBL_MAX
@@ -75,7 +76,8 @@ public class StreamHist: Object {
   convenience public init (maxbins: Int, weighted: Bool, locationId: String) {
     /*Create a Histogram with a max of n bins. */
     self.init()
-    self.maxbins = maxbins  // A useful property
+    self.maxbins = maxbins  
+    self.bincap = maxbins
     self.weighted = weighted
     self.locationId = locationId
   }
@@ -250,6 +252,18 @@ public class StreamHist: Object {
       self.bins.remove(at: idx!)
       self.bins[idx!].merge(value: value, count: count)
       self.resort(at: idx!)
+      self.growMaxBins() // ensure we don't drop useful data
+    }
+  }
+  
+  public func growMaxBins() {
+    /* 
+     this funciton allows our # bins to grow as we receive more data 
+     so histograms remain informative even with relatively no data, e.g. init maxbins
+     but as we get more data, the bins can scale down
+   */
+    if self.maxbins < self.bincap && self.maxbins < self.count / 2 {
+      self.maxbins += 1
     }
   }
   

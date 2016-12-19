@@ -30,6 +30,7 @@ open class Cluster: Object {
   dynamic public var neighId: String = ""
   dynamic public var neighDist: Double = DBL_MAX
   dynamic public var timeOfWeekHist: StreamHist? = nil
+  dynamic public var bincap: Int = 672 // entire week broken into 15 minute segments
   
   convenience public init(x: Double, y: Double, datetime: Date) {
     self.init()
@@ -39,7 +40,8 @@ open class Cluster: Object {
     self.neighId = self.id
     self.neighDist = DBL_MAX
     self.id = UUID().uuidString
-    self.timeOfWeekHist = StreamHist(maxbins: 96, weighted: false, locationId: self.id)
+    self.timeOfWeekHist = StreamHist(maxbins: 15, weighted: false, locationId: self.id)
+    self.timeOfWeekHist?.bincap = self.bincap
     self.timeOfWeekHist?.update(n: self.getTow(datetime))
   }
   

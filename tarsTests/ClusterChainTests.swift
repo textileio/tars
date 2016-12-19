@@ -74,7 +74,7 @@ class ClusterChainTests: XCTestCase {
     // result dependant on the kmax scaling over time
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
     XCTAssert(UserClusters.StreamingClusters.kmax == 9)
-    XCTAssert(UserClusters.StreamingClusters.trim(p:0.1)[1].timeOfDayHist?.bins.count == 144)
+    XCTAssert(UserClusters.StreamingClusters.trim(p:0.1)[1].timeOfWeekHist?.bins.count == 144)
   }
   
   func testReloadClusters() {
