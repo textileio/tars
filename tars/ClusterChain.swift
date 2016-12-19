@@ -178,7 +178,7 @@ open class ClusterChain {
     }
     
     var result: (Double, String) = (0.0, "")
-    if motionType == 1 || motionType == 2 {
+    if motionType <= 2 {
       result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
       self.pointTally+=1
       self.lastX = x
