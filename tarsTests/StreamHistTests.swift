@@ -7,13 +7,22 @@
 //
 
 import XCTest
+import RealmSwift
 
 @testable import tars
 
 class StreamHistTests: XCTestCase {
-  
+  var realm: Realm!
   override func setUp() {
     super.setUp()
+    // gives each test it's own Realm, keeps from write conflicts etc.
+    // https://realm.io/docs/swift/latest/#configuring-the-default-realm
+    Realm.Configuration.defaultConfiguration.deleteRealmIfMigrationNeeded = true
+    Realm.Configuration.defaultConfiguration.inMemoryIdentifier = self.name
+    self.realm = try! Realm()
+    try! self.realm.write {
+      self.realm.deleteAll()
+    }
   }
   
   func testInit() {

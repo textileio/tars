@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1E593506D3EAF2019C850A69 /* Pods_tars.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E512143C878E17E63EF8AA7C /* Pods_tars.framework */; };
+		A223027B1E083A0100E247BC /* Results.swift in Sources */ = {isa = PBXBuildFile; fileRef = A223027A1E083A0100E247BC /* Results.swift */; };
 		A27C78CF1DE4E8680078B795 /* tars.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A27C78C51DE4E8680078B795 /* tars.framework */; };
 		A27C78D61DE4E8680078B795 /* tars.h in Headers */ = {isa = PBXBuildFile; fileRef = A27C78C81DE4E8680078B795 /* tars.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		A27C78E31DE4E9000078B795 /* AddC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E21DE4E9000078B795 /* AddC.swift */; };
@@ -41,6 +42,7 @@
 		2BE9BE846E9BF9EA52C418F4 /* Pods-tars.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-tars.debug.xcconfig"; path = "Pods/Target Support Files/Pods-tars/Pods-tars.debug.xcconfig"; sourceTree = "<group>"; };
 		6D140C569849614F6B1CBC05 /* Pods_tarsTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_tarsTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		9752F473BF16E86848529E78 /* Pods-tarsTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-tarsTests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-tarsTests/Pods-tarsTests.debug.xcconfig"; sourceTree = "<group>"; };
+		A223027A1E083A0100E247BC /* Results.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Results.swift; sourceTree = "<group>"; };
 		A27C78C51DE4E8680078B795 /* tars.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = tars.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A27C78C81DE4E8680078B795 /* tars.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = tars.h; sourceTree = "<group>"; };
 		A27C78C91DE4E8680078B795 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -126,6 +128,7 @@
 				A2E57BA81DF752D100994825 /* ClusterChain.swift */,
 				A29232D51E07216A00237D25 /* Cluster.swift */,
 				A27C78C91DE4E8680078B795 /* Info.plist */,
+				A223027A1E083A0100E247BC /* Results.swift */,
 				A2DE71711E02670D00F922CE /* StreamHist.swift */,
 				A2F03A4A1DF08C2A005DB801 /* util.swift */,
 			);
@@ -365,6 +368,7 @@
 			files = (
 				A27C78E31DE4E9000078B795 /* AddC.swift in Sources */,
 				A2E57BA91DF752D100994825 /* ClusterChain.swift in Sources */,
+				A223027B1E083A0100E247BC /* Results.swift in Sources */,
 				A29232D61E07216A00237D25 /* Cluster.swift in Sources */,
 				A2DE71721E02670D00F922CE /* StreamHist.swift in Sources */,
 				A2F03A4B1DF08C2A005DB801 /* util.swift in Sources */,

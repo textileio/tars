@@ -124,7 +124,7 @@ class ClusterChainTests: XCTestCase {
           var ct = 0
           
           for (_, row) in result {
-            if ct < 1500 {
+            if ct < 50 {
               let x: Double = row["longitude"].double!
               let y: Double = row["latitude"].double!
               let epoch: Int = row["epoch"].int!
@@ -132,6 +132,7 @@ class ClusterChainTests: XCTestCase {
               
               _ = UserClusters.update(x: x, y: y, datetime: date, motionType: 1)
               if UserClusters.updates.count > 0 {
+                print("updating")
                 latestUpdates = UserClusters.updates
               }
             }

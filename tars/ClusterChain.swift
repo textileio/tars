@@ -9,69 +9,6 @@
 import Foundation
 import RealmSwift
 
-
-public class ParametersBackup: Object {
-  /*
-   All the metadata about the user's ongoing clustering jobs
-   */
-  
-  public dynamic var hrLast: Double = 0
-  public dynamic var dayLast: Double = 0
-  
-  public dynamic var lastX: Double = DBL_MAX
-  public dynamic var lastY: Double = DBL_MAX
-  public dynamic var lastRecord: Double = 0
-  
-  public dynamic var totalDays: Int = 0
-  
-  /*
-   A single primary key possible, since only one ever per user
-   */
-  public var userClusterStatus: String = "UserClusterStatus" // only 1 ever stored
-  override public static func primaryKey() -> String? {
-    return "userClusterStatus"
-  }
-}
-
-public class BinResult: Object {
-  public dynamic var value: Double = 0
-  public dynamic var count: Int = 0
-  convenience public init(bin: Bin) {
-    self.init()
-    self.value = bin.value
-    self.count = bin.count
-  }
-}
-
-public class ClusterResult: Object {
-  public dynamic var count: Int = 0
-  public dynamic var size: Double = 0.0
-  public dynamic var x: Double = 0.0
-  public dynamic var y: Double = 0.0
-  public dynamic var neighId: String = ""
-  public dynamic var neighDist: Double = DBL_MAX
-  public dynamic var externalId: String = ""
-  public dynamic var group_id: String = ""
-  public dynamic var orig_id: String = ""
-  public let bins = List<BinResult>()
-  
-  convenience public init(cluster: Cluster, externalId: String, group_id: String) {
-    self.init()
-    self.orig_id    = cluster.id
-    self.count      = cluster.count
-    self.size       = cluster.size
-    self.x          = cluster.x
-    self.y          = cluster.y
-    self.neighId    = cluster.neighId
-    self.neighDist  = cluster.neighDist
-    self.externalId = externalId
-    self.group_id = group_id
-    for bin in (cluster.histogram?.bins)! {
-      self.bins.append(BinResult(bin: bin))
-    }
-  }
-}
-
 open class ClusterChain {
   
   // IDs for naming/storage
