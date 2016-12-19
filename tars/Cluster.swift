@@ -50,6 +50,14 @@ open class Cluster: Object {
     return "id"
   }
   
+  open var histMin: Double {
+    return self.timeOfWeekHist!._min
+  }
+  
+  open var histMax: Double {
+    return self.timeOfWeekHist!._max
+  }
+  
   override open var hashValue: Int {
     get {
       return self.id.hashValue

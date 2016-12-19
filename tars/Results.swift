@@ -23,7 +23,9 @@ public class ParametersBackup: Object {
   
   public dynamic var totalDays: Int = 0
   
-  public var updateLast: Double = 0
+  public dynamic var updateLast: Double = 0
+  
+  
   /*
    A single primary key possible, since only one ever per user
    */
@@ -53,6 +55,8 @@ public class ClusterResult: Object {
   public dynamic var externalId: String = ""
   public dynamic var group_id: String = ""
   public dynamic var orig_id: String = ""
+  public dynamic var histMax: Double = DBL_MIN
+  public dynamic var histMin: Double = DBL_MAX
   public let bins = List<BinResult>()
   
   convenience public init(cluster: Cluster, externalId: String, group_id: String) {
@@ -64,6 +68,9 @@ public class ClusterResult: Object {
     self.y          = cluster.y
     self.neighId    = cluster.neighId
     self.neighDist  = cluster.neighDist
+    self.histMin    = cluster.histMin
+    self.histMax    = cluster.histMax
+    
     self.externalId = externalId
     self.group_id   = group_id
     
