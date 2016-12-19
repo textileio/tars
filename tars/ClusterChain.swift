@@ -96,7 +96,7 @@ open class ClusterChain {
     }
   }
   
-  public func blend(x: Double, y: Double, datetime: Date, sod: Double) {
+  public func blend(x: Double, y: Double, datetime: Date) {
     /*
      * Check if the last point seen was in a reasonable time frame and
      * within a reasonable distance.
@@ -113,7 +113,7 @@ open class ClusterChain {
         if timeDiff < 120 && timeDiff > 5 {
           let count = Int(timeDiff) // one for every 30 seconds
           // adds a bunch more records of that last point where we dwelled
-          let cluster = Cluster(x: self.lastX, y: self.lastY, sod: sod)
+          let cluster = Cluster(x: self.lastX, y: self.lastY, datetime: datetime)
           cluster.count = count
           additions.append(cluster)
         }
@@ -149,10 +149,6 @@ open class ClusterChain {
     
     let interval = datetime.timeIntervalSince1970
     
-    let calendar = Calendar.current
-    let startOfToday = calendar.startOfDay(for: datetime).timeIntervalSince1970
-    let sod = interval - startOfToday
-    
     let group_id = self.formatter.string(from: datetime)
     
     var sync = false
@@ -163,7 +159,7 @@ open class ClusterChain {
       sync = true
     }
     
-    self.blend(x: x, y: y, datetime: datetime, sod: sod)
+    self.blend(x: x, y: y, datetime: datetime)
     self.lastRecord = datetime.timeIntervalSince1970
     
     if sync {
@@ -179,7 +175,7 @@ open class ClusterChain {
     
     var result: (Double, String) = (0.0, "")
     if motionType == 1 || motionType == 2 {
-      result = self.StreamingClusters.add(x: x, y: y, sod: sod)
+      result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
       self.pointTally+=1
       self.lastX = x
       self.lastY = y

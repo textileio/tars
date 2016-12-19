@@ -23,6 +23,7 @@ class RAND {
 
 class ClusterChainTests: XCTestCase {
   var realm: Realm!
+  var now: Date = Date()
   override func setUp() {
     super.setUp()
     // gives each test it's own Realm, keeps from write conflicts etc.
@@ -33,6 +34,7 @@ class ClusterChainTests: XCTestCase {
     try! self.realm.write {
       self.realm.deleteAll()
     }
+    self.now = Date()
   }
   
   func testCreateChain() {
@@ -72,7 +74,7 @@ class ClusterChainTests: XCTestCase {
     // result dependant on the kmax scaling over time
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
     XCTAssert(UserClusters.StreamingClusters.kmax == 9)
-    XCTAssert(UserClusters.StreamingClusters.trim(p:0.1)[1].histogram?.bins.count == 144)
+    XCTAssert(UserClusters.StreamingClusters.trim(p:0.1)[1].timeOfDayHist?.bins.count == 144)
   }
   
   func testReloadClusters() {
@@ -122,9 +124,8 @@ class ClusterChainTests: XCTestCase {
         if result != JSON.null {
           var latestUpdates: [ClusterResult]?
           var ct = 0
-          
           for (_, row) in result {
-            if ct < 50 {
+            if ct % 25 == 0 { // limit the rows processed to save time
               let x: Double = row["longitude"].double!
               let y: Double = row["latitude"].double!
               let epoch: Int = row["epoch"].int!
@@ -132,20 +133,30 @@ class ClusterChainTests: XCTestCase {
               
               _ = UserClusters.update(x: x, y: y, datetime: date, motionType: 1)
               if UserClusters.updates.count > 0 {
-                print("updating")
                 latestUpdates = UserClusters.updates
               }
             }
             ct += 1
           }
+          print("total", ct)
           if latestUpdates != nil {
             for update in latestUpdates! {
+              print("update")
+              print(update)
               if update.size > 50 {
+                var bin_values: Array<Double> = []
+                var bin_counts: Array<Int> = []
+                for bin in update.bins {
+                  bin_values.append(bin.value)
+                  bin_counts.append(bin.count)
+                }
                 let geoRow: JSON = [
                   "type": "Feature",
                   "properties": [
                     "size": update.size,
-                    "count": update.count
+                    "count": update.count,
+                    "bin_values": bin_values,
+                    "bin_counts": bin_counts
                   ],
                   "geometry": [
                     "type": "Point",

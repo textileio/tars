@@ -20,9 +20,9 @@ open class Cluster: Object {
   dynamic public var valid: Bool = false
   dynamic public var neighId: String = ""
   dynamic public var neighDist: Double = DBL_MAX
-  dynamic public var histogram: StreamHist? = nil
+  dynamic public var timeOfDayHist: StreamHist? = nil
   
-  convenience public init(x: Double, y: Double, sod: Double) {
+  convenience public init(x: Double, y: Double, datetime: Date) {
     self.init()
     self.x = x
     self.y = y
@@ -30,8 +30,8 @@ open class Cluster: Object {
     self.neighId = self.id
     self.neighDist = DBL_MAX
     self.id = UUID().uuidString
-    self.histogram = StreamHist(maxbins: 144, weighted: false, locationId: self.id)
-    self.histogram?.update(n: sod)
+    self.timeOfDayHist = StreamHist(maxbins: 96, weighted: false, locationId: self.id)
+    self.timeOfDayHist?.update(n: self.getTod(datetime))
   }
   
   override open static func primaryKey() -> String? {
@@ -44,10 +44,22 @@ open class Cluster: Object {
     }
   }
   
+  func getTod(_ datetime: Date) -> Double {
+    let interval = datetime.timeIntervalSince1970
+    let calendar = Calendar.current
+    let startOfToday = calendar.startOfDay(for: datetime).timeIntervalSince1970
+    return interval - startOfToday
+  }
+  
+  func getDow(_ datetime: Date) -> Int {
+    let calendar = Calendar.current
+    return calendar.component(.weekday, from: datetime)
+  }
+  
   public func update(x: Double, y: Double, d: Double) {
     self.x = x
     self.y = y
-    self.histogram?.update(n: d)
+    self.timeOfDayHist?.update(n: d)
     if !self.valid {self.valid = true}
   }
 }

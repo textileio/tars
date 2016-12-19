@@ -53,7 +53,7 @@ public class StreamHist: Object {
   
   dynamic public var locationId: String = ""
   public var bins = List<Bin>()
-  dynamic public var maxbins: Int = 144
+  dynamic public var maxbins: Int = 96 // every 15 minutes for a hist that spans entire day
   dynamic public var freeze: Int = -1
   dynamic public var weighted: Bool = false
   dynamic public var _min: Double = DBL_MAX
@@ -581,7 +581,7 @@ public class StreamHist: Object {
   }
   
   public func sortedInsert (_ new: Bin){
-    if self.bins.count <= 1 {
+    if self.bins.count < 1 {
       self.bins.append(new)
     } else {
       var y = 0

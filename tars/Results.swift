@@ -37,8 +37,8 @@ public class BinResult: Object {
   public dynamic var count: Int = 0
   convenience public init(bin: Bin) {
     self.init()
-    self.value = bin.value
-    self.count = bin.count
+    self.value  = bin.value
+    self.count  = bin.count
   }
 }
 
@@ -64,8 +64,9 @@ public class ClusterResult: Object {
     self.neighId    = cluster.neighId
     self.neighDist  = cluster.neighDist
     self.externalId = externalId
-    self.group_id = group_id
-    for bin in (cluster.histogram?.bins)! {
+    self.group_id   = group_id
+    
+    for bin in (cluster.timeOfDayHist?.bins)! {
       self.bins.append(BinResult(bin: bin))
     }
   }
