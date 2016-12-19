@@ -23,6 +23,7 @@ public class ParametersBackup: Object {
   
   public dynamic var totalDays: Int = 0
   
+  public var updateLast: Double = 0
   /*
    A single primary key possible, since only one ever per user
    */
