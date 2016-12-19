@@ -40,8 +40,6 @@ open class ClusterChain {
   private var lastY: Double = DBL_MAX
   private var lastRecord: Double = 0
   
-  
-  
   // each of our different cluster sets
   public var StreamingClusters: AddC
 //  public var RollupHrClusters: AddC
@@ -164,7 +162,7 @@ open class ClusterChain {
     self.blend(x: x, y: y, datetime: datetime)
     self.lastRecord = datetime.timeIntervalSince1970
     
-    if interval > self.updateFrequency + self.updateInterval {
+    if interval > self.updateFrequency + self.updateLast {
       if self.pointTally >= 1  {
         // upload our latest AddC cluster centroids
         for rollup in self.StreamingClusters.clusters.filter({ $0.count>0 }) {
@@ -173,6 +171,7 @@ open class ClusterChain {
         }
         self.pointTally = 0
       }
+      self.updateLast = interval
     }
     
     var result: (Double, String) = (0.0, "")
