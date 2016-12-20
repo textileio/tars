@@ -34,14 +34,14 @@ open class AddC {
     self.realm.delete(cluster)
   }
   
-  public func add(x: Double, y: Double, count: Int = 0) -> (Double, String) {
-    let cluster = Cluster(x: x, y: y)
+  public func add(x: Double, y: Double, datetime: Date, count: Int = 0) -> (Double, String) {
+    let cluster = Cluster(x: x, y: y, datetime: datetime)
     cluster.count = count
     return self.add(pt: cluster)
   }
   
-  public func add(pt: (Double,Double), count: Int = 0) -> (Double, String) {
-    let cluster = Cluster(x: pt.0, y: pt.1)
+  public func add(pt: (Double,Double), datetime: Date, count: Int = 0) -> (Double, String) {
+    let cluster = Cluster(x: pt.0, y: pt.1, datetime: datetime)
     cluster.count = count
     return self.add(pt: cluster)
   }
@@ -163,11 +163,13 @@ open class AddC {
       nx = x
       ny = y
     }
+    pt1.x = nx
+    pt1.y = ny
+    pt1.count += pt2.count
+    pt1.size += pt2.size
     
-      pt1.x = nx
-      pt1.y = ny
-      pt1.count += pt2.count
-      pt1.size += pt2.size
+    // merge histograms
+    pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
     
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()
@@ -184,12 +186,12 @@ open class AddC {
       nx = x
       ny = y
     }
+  
+    pt1.x = nx
+    pt1.y = ny
+    pt1.size = size
+    pt1.count += 1
     
-    
-      pt1.x = nx
-      pt1.y = ny
-      pt1.size = size
-      pt1.count += 1
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()
   }

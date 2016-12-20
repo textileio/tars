@@ -139,15 +139,12 @@ func FakeClusterPointArray(n: Int = 100, means: Array<(Double, Double)>, sd: Dou
   var result: Array<(Double, Double)> = []
   for mean in means {
     for _ in 1...n {
-      let x = Double(nextGaussian()) * sd + mean.0
-      let y = Double(nextGaussian()) * sd + mean.1
-      result.append((x, y))
+      let xy = make_normal(2)
+      result.append((mean.0 + xy[0]*0.001, mean.1+xy[1]*0.001))
     }
     for _ in 1...(n/2) {
-      result.append((
-        Double(arc4random()) / Double(UINT32_MAX),
-        Double(arc4random()) / Double(UINT32_MAX))
-      )
+      let xy = make_uniform(2)
+      result.append((xy[0] * 2 - 1.0, xy[1] * 2 - 1.0))
     }
   }
   return result

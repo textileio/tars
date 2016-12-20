@@ -9,55 +9,6 @@
 import Foundation
 import RealmSwift
 
-
-public class ParametersBackup: Object {
-  /*
-   All the metadata about the user's ongoing clustering jobs
-   */
-  
-  public dynamic var hrLast: Double = 0
-  public dynamic var dayLast: Double = 0
-  
-  public dynamic var lastX: Double = DBL_MAX
-  public dynamic var lastY: Double = DBL_MAX
-  public dynamic var lastRecord: Double = 0
-  
-  public dynamic var totalDays: Int = 0
-  
-  /*
-   A single primary key possible, since only one ever per user
-   */
-  public var userClusterStatus: String = "UserClusterStatus" // only 1 ever stored
-  override public static func primaryKey() -> String? {
-    return "userClusterStatus"
-  }
-}
-
-public class ClusterResult: Object {
-  public dynamic var count: Int = 0
-  public dynamic var size: Double = 0.0
-  public dynamic var x: Double = 0.0
-  public dynamic var y: Double = 0.0
-  public dynamic var neighId: String = ""
-  public dynamic var neighDist: Double = DBL_MAX
-  public dynamic var externalId: String = ""
-  public dynamic var group_id: String = ""
-  public dynamic var orig_id: String = ""
-  
-  convenience public init(cluster: Cluster, externalId: String, group_id: String) {
-    self.init()
-    self.orig_id    = cluster.id
-    self.count      = cluster.count
-    self.size       = cluster.size
-    self.x          = cluster.x
-    self.y          = cluster.y
-    self.neighId    = cluster.neighId
-    self.neighDist  = cluster.neighDist
-    self.externalId = externalId
-    self.group_id = group_id
-  }
-}
-
 open class ClusterChain {
   
   // IDs for naming/storage
@@ -74,8 +25,11 @@ open class ClusterChain {
   private var hourTally: Int = 0
   
   // status parameters (realm object)
-  public var hrLast: Double = 0
-  public var dayLast: Double = 0
+  private var hrLast: Double = 0
+  private var dayLast: Double = 0
+  
+  public var updateFrequency: Double = 3600 // how often to spit out cluster updates, default 1hr
+  public var updateLast: Double = 0
   
   private var streamKmax: Int = 5
   private var hrKmax: Int = 6
@@ -85,7 +39,6 @@ open class ClusterChain {
   private var lastX: Double = DBL_MAX
   private var lastY: Double = DBL_MAX
   private var lastRecord: Double = 0
-  
   
   // each of our different cluster sets
   public var StreamingClusters: AddC
@@ -117,6 +70,7 @@ open class ClusterChain {
     self.lastX        = DBL_MAX
     self.lastY        = DBL_MAX
     self.lastRecord   = 0
+    self.updateLast   = 0
     self.save()
   }
   
@@ -128,6 +82,7 @@ open class ClusterChain {
       status.lastX        = self.lastX
       status.lastY        = self.lastY
       status.lastRecord   = self.lastRecord
+      status.updateLast   = self.updateLast
       realm.add(status, update: true)
     }
   }
@@ -141,6 +96,7 @@ open class ClusterChain {
         self.lastX        = status.lastX
         self.lastY        = status.lastY
         self.lastRecord   = status.lastRecord
+        self.updateLast   = status.updateLast
       }
     }
   }
@@ -162,7 +118,7 @@ open class ClusterChain {
         if timeDiff < 120 && timeDiff > 5 {
           let count = Int(timeDiff) // one for every 30 seconds
           // adds a bunch more records of that last point where we dwelled
-          let cluster = Cluster(x: self.lastX, y: self.lastY)
+          let cluster = Cluster(x: self.lastX, y: self.lastY, datetime: datetime)
           cluster.count = count
           additions.append(cluster)
         }
@@ -197,20 +153,19 @@ open class ClusterChain {
     self.updates = []
     
     let interval = datetime.timeIntervalSince1970
+    
     let group_id = self.formatter.string(from: datetime)
     
-    var sync = false
     if interval > self.dayLast + self.dayInterval {
       self.totalDays += 1
       self.incrementKmax()
       self.dayLast = interval
-      sync = true
     }
     
     self.blend(x: x, y: y, datetime: datetime)
     self.lastRecord = datetime.timeIntervalSince1970
     
-    if sync {
+    if interval > self.updateFrequency + self.updateLast {
       if self.pointTally >= 1  {
         // upload our latest AddC cluster centroids
         for rollup in self.StreamingClusters.clusters.filter({ $0.count>0 }) {
@@ -219,11 +174,12 @@ open class ClusterChain {
         }
         self.pointTally = 0
       }
+      self.updateLast = interval
     }
     
     var result: (Double, String) = (0.0, "")
-    if motionType == 1 || motionType == 2 {
-      result = self.StreamingClusters.add(x: x, y: y)
+    if motionType <= 2 {
+      result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
       self.pointTally+=1
       self.lastX = x
       self.lastY = y

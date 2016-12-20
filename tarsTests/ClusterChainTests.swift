@@ -8,8 +8,6 @@ import RealmSwift
 import SwiftyJSON
 @testable import tars
 
-
-
 class RAND {
   var now = Date()
   let calendar = Calendar.current
@@ -25,15 +23,18 @@ class RAND {
 
 class ClusterChainTests: XCTestCase {
   var realm: Realm!
+  var now: Date = Date()
   override func setUp() {
     super.setUp()
     // gives each test it's own Realm, keeps from write conflicts etc.
     // https://realm.io/docs/swift/latest/#configuring-the-default-realm
+    Realm.Configuration.defaultConfiguration.deleteRealmIfMigrationNeeded = true
     Realm.Configuration.defaultConfiguration.inMemoryIdentifier = self.name
     self.realm = try! Realm()
     try! self.realm.write {
       self.realm.deleteAll()
     }
+    self.now = Date()
   }
   
   func testCreateChain() {
@@ -41,7 +42,6 @@ class ClusterChainTests: XCTestCase {
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 0)
     UserClusters.clearAll()
   }
-  
   
   func testClusterSpeed() {
     let UserClusters = ClusterChain(realm: realm)
@@ -59,23 +59,22 @@ class ClusterChainTests: XCTestCase {
     var y = 0.0
     _ = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
     var points = 1
-    for i in 0...(24*25-1) {
+    for i in 0...(24*63) {
       points += 1
-      let next = calendar.date(byAdding: .minute, value: 20 * i, to: now)!
-      if (i < 300 || i > 500) {
+      let next = calendar.date(byAdding: .second, value: 59 * i, to: now)!
+      if (i % 2 == 0) {
         x += 0.01
         y -= 0.01
       } else {
-        x += 0.00001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
-        y -= 0.00001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
+        x += 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
+        y -= 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
       }
       _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
-    
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 59)
-    XCTAssert(UserClusters.StreamingClusters.kmax == 59)
-    
-    UserClusters.clearAll()
+    // result dependant on the kmax scaling over time
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
+    XCTAssert(UserClusters.StreamingClusters.kmax == 9)
+    XCTAssert((UserClusters.StreamingClusters.trim(p:0.1)[1].timeOfWeekHist?.bins.count)! < 30)
   }
   
   func testReloadClusters() {
@@ -102,7 +101,8 @@ class ClusterChainTests: XCTestCase {
       let _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
     }
     
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 17)
+    // result dependant on the kmax scaling through time
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
     
     let UserClusters2 = ClusterChain(realm: realm)
     
@@ -113,6 +113,7 @@ class ClusterChainTests: XCTestCase {
   }
   
   func testGPXData() {
+    // not working...
     let UserClusters = ClusterChain(realm: realm)
     let testBundle = Bundle(for: type(of: self))
     var geoJson: [JSON] = []
@@ -123,9 +124,8 @@ class ClusterChainTests: XCTestCase {
         if result != JSON.null {
           var latestUpdates: [ClusterResult]?
           var ct = 0
-          
           for (_, row) in result {
-            if ct < 1500 {
+            if ct % 45 == 0 { //   limit the rows processed to save time
               let x: Double = row["longitude"].double!
               let y: Double = row["latitude"].double!
               let epoch: Int = row["epoch"].int!
@@ -138,20 +138,31 @@ class ClusterChainTests: XCTestCase {
             }
             ct += 1
           }
-          for update in latestUpdates! {
-            if update.size > 50 {
-              let geoRow: JSON = [
-                "type": "Feature",
-                "properties": [
-                  "size": update.size,
-                  "count": update.count
-                ],
-                "geometry": [
-                  "type": "Point",
-                  "coordinates": [update.x, update.y]
+          print("total", ct)
+          if latestUpdates != nil {
+            for update in latestUpdates! {
+              if update.size > 50 {
+                var bin_values: Array<Double> = []
+                var bin_counts: Array<Int> = []
+                for bin in update.bins {
+                  bin_values.append(bin.value)
+                  bin_counts.append(bin.count)
+                }
+                let geoRow: JSON = [
+                  "type": "Feature",
+                  "properties": [
+                    "size": update.size,
+                    "count": update.count,
+                    "bin_values": bin_values,
+                    "bin_counts": bin_counts
+                  ],
+                  "geometry": [
+                    "type": "Point",
+                    "coordinates": [update.x, update.y]
+                  ]
                 ]
-              ]
-              geoJson.append(geoRow)
+                geoJson.append(geoRow)
+              }
             }
           }
           

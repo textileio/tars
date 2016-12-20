@@ -48,17 +48,19 @@ import RealmSwift
  
  */
 
-class StreamHist {
+public class StreamHist: Object {
   /* A StreamHist implementation. */
   
-  public var bins: Array<Bin> = []
-  public var maxbins: Int = 64
-  public var freeze: Int = -1
-  public var weighted: Bool = false
-  public var _min: Double = DBL_MAX
-  public var _max: Double = DBL_MIN
-  public var total: Int = 0
-  public var missing_count: Int = 0
+  dynamic public var locationId: String = ""
+  public var bins = List<Bin>()
+  dynamic public var avgBinWidth: Int = 60*30 // every 30 minutes for a hist that spans entire day
+  dynamic public var maxbins: Int = 96 // every 15 minutes for a hist that spans entire day
+  dynamic public var freeze: Int = -1
+  dynamic public var weighted: Bool = false
+  dynamic public var _min: Double = DBL_MAX
+  dynamic public var _max: Double = DBL_MIN
+  dynamic public var total: Int = 0
+  dynamic public var missing_count: Int = 0
   
   /*Exponentially weighted streaming histogram.
    WeightedHist implements bin values as exponentially-weighted moving
@@ -68,18 +70,18 @@ class StreamHist {
    parameter), which in turn means we can approximate quantiles with recency
    factored in.
    */
-  public var is_exponential: Bool = true
+  dynamic public var is_exponential: Bool = true
+  dynamic public var alpha: Double = 2/31
   
-  
-  public var alpha: Double = 2/31
-  
-  public init (maxbins: Int, weighted: Bool) {
+  convenience public init (maxbins: Int, weighted: Bool, locationId: String) {
     /*Create a Histogram with a max of n bins. */
-    self.maxbins = maxbins  // A useful property
+    self.init()
+    self.maxbins = maxbins
     self.weighted = weighted
+    self.locationId = locationId
   }
   
-  func scale_down(exclude: Int) {
+  public func scale_down(exclude: Int) {
     // used if is_exponential
     // Not a very optimal way to implement this...
     for (i, b) in self.bins.enumerated() {
@@ -89,20 +91,15 @@ class StreamHist {
     }
   }
   
-  public func update(_ mm: Array<Double?>, count: Int = 1) {
+  public func update(_ mm: Array<Double>, count: Int = 1) {
     for m in mm {
       self.update(n: m, count: count)
     }
   }
   
-  public func update(n: Double?, count: Int = 1) {
+  public func update(n: Double, count: Int = 1) {
     /*Add a point to the histogram.*/
-    if let newN = n {
-      self.insert(n: newN, count: count)
-    } else if n == nil {
-      // We simply keep a count of the number of missing values
-      self.missing_count += count
-    }
+    self.insert(n: n, count: count)
     self.trim()
   }
   
@@ -147,9 +144,9 @@ class StreamHist {
     if let idx = self.bins.index(where: {$0.value == n}) {
       self.bins[idx].count += count
     } else {
-      let b = Bin(value: n, count: count)
+      let b = Bin(value: n, count: count, histId: self.locationId)
       if self.freeze > -1 && self.total >= self.freeze {
-        let idx = self.bins.bisect(value: n)
+        let idx = self.bisect(value: n)
         var next_dist = DBL_MAX
         var prev_dist = DBL_MAX
         if idx > 0 {
@@ -164,7 +161,7 @@ class StreamHist {
           self.bins[idx].count += count
         }
       }else{
-        self.bins.sortedInsert(b)
+        self.sortedInsert(b)
       }
     }
   }
@@ -246,14 +243,27 @@ class StreamHist {
      This method implements Steps 5-6 from Algorithm 1 (Update) in ref [1].
      */
     while self.bins.count > self.maxbins {
-      let diffs = bin_diff(bins: self.bins, weighted: self.weighted)
+      let diffs = bin_diff(weighted: self.weighted)
       let min_d = diffs.min()
       let idx = diffs.index(where: {$0 == min_d})
       let value = self.bins[idx!].value
       let count = self.bins[idx!].count
       self.bins.remove(at: idx!)
       self.bins[idx!].merge(value: value, count: count)
-      self.bins.resort(at: idx!)
+      self.resort(at: idx!)
+      self.growMaxBins() // ensure we don't drop useful data
+    }
+  }
+  
+  public func growMaxBins() {
+    /* 
+     this funciton allows our # bins to grow as we receive more data 
+     so histograms remain informative even with relatively no data, e.g. init maxbins
+     but as we get more data, the bin count goes up
+   */
+    let newBins = Int((self._max - self._min) / Double(self.avgBinWidth))
+    if self.maxbins < newBins {
+      self.maxbins = newBins
     }
   }
   
@@ -303,16 +313,16 @@ class StreamHist {
     } else if x >= self._min {
       var bin_i = self.floor(x)
       if bin_i == nil {
-        bin_i = Bin(value: self._min, count: 0)
+        bin_i = Bin(value: self._min, count: 0, histId: self.locationId)
       }
       var bin_i1 = self.higher(x)
       if bin_i1 == nil {
-        bin_i1 = Bin(value: self._max, count: 0)
+        bin_i1 = Bin(value: self._max, count: 0, histId: self.locationId)
       }
       
       var prev_sum = Double(self.bins[0].count) / 2.0
       if bin_i?.value != self._min {
-        let temp = bin_sums(bins: self.bins, less: x)
+        let temp = bin_sums(less: x)
         if temp.count > 0 {
           prev_sum = temp.reduce(0, +)
           
@@ -334,18 +344,17 @@ class StreamHist {
     } else if p == self._min && p == self._max {
       dd = DBL_MAX
     } else if let _ = self.bins.index(where: {$0.value == p}) {
-//        if self.bins.contains(where: Bin(value: p, count: 0)) {
       let high = p.nextUp // next_after(p, DBL_MAX)
       let low = p.nextDown  //next_after(p, DBL_MIN)
       dd = (self.density(low) + self.density(high)) / 2.0
     } else {
       var bin_i = self.lower(p)
       if bin_i == nil {
-        bin_i = Bin(value: self._min, count: 0)
+        bin_i = Bin(value: self._min, count: 0, histId: self.locationId)
       }
       var bin_i1 = self.higher(p)
       if bin_i1 == nil {
-        bin_i1 = Bin(value: self._max, count: 0)
+        bin_i1 = Bin(value: self._max, count: 0, histId: self.locationId)
       }
       dd = _compute_density(p: p, bin_i: bin_i!, bin_i1: bin_i1!)
     }
@@ -368,7 +377,7 @@ class StreamHist {
      The requested quantile(s) must be between 0 && 1. Note that even if a
      single quantile is input, a list is always returned.
      */
-    let temp = bin_sums(bins: self.bins, less: nil)
+    let temp = bin_sums(less: nil)
 //    var sums = list(accumulate(temp))
     var sum = 0.0
     let sums = temp.map { (sum += $0, sum).1 }
@@ -401,9 +410,9 @@ class StreamHist {
 //    var idx = self.bins.bisect_left(value: p)
     
     if let _ = self.bins.index(where: {$0.value == p}) {
-      idx = self.bins.bisect_left(value: p)
+      idx = self.bisect_left(value: p)
     } else {
-      idx = self.bins.bisect_left(value: p) - 1
+      idx = self.bisect_left(value: p) - 1
     }
     
     if idx >= 0 {
@@ -413,7 +422,7 @@ class StreamHist {
   }
   
   func ceiling(_ p: Double) -> Bin? {
-    var idx = self.bins.bisect_right(value: p)
+    var idx = self.bisect_right(value: p)
     if let _ = self.bins.index(where: {$0.value == p}) {
       idx = idx - 1
     }
@@ -424,14 +433,14 @@ class StreamHist {
   }
   
   func lower(_ p: Double ) -> Bin? {
-    let idx = self.bins.bisect_left(value: p) - 1
+    let idx = self.bisect_left(value: p) - 1
     if idx >= 0 {
       return self.bins[idx]
     }
     return nil
   }
   func higher(_ p: Double ) -> Bin? {
-    let idx = self.bins.bisect_right(value: p)
+    let idx = self.bisect_right(value: p)
     if idx < self.bins.count {
       return self.bins[idx]
     }
@@ -460,13 +469,15 @@ class StreamHist {
       return
     }
     for b in other.bins {
-      self.bins.sortedInsert(b)
+      b.histId = self.locationId
+      self.sortedInsert(b)
     }
     self.total += other.total
+    
     if size != nil {
       self.maxbins = size!
     }
-    self.trim()
+    
     if self._min == DBL_MAX && other._min != DBL_MAX {
       self._min = other._min
     } else if other._min != DBL_MAX {
@@ -476,6 +487,138 @@ class StreamHist {
       self._max = other._max
     } else if other._max != DBL_MIN {
       self._max = Double(max(self._max, other._max))
+    }
+    self.trim()
+  }
+  
+  
+  func _compute_density(p: Double, bin_i: Bin, bin_i1: Bin) -> Double {
+    /*Finding the density starting from the sum.
+     
+     s = p + (1/2 + r - r^2/2)*i + r^2/2*i1
+     r = (x - m) / (m1 - m)
+     s_dx = i - (i1 - i) * (x - m) / (m1 - m)
+     */
+    let b_diff = p - bin_i.value
+    let p_diff = bin_i1.value - bin_i.value
+    //  if p_diff == 0 {
+    //    return 0.0
+    //  }
+    let bp_ratio = b_diff / p_diff
+    
+    let inner = Double(bin_i1.count - bin_i.count) * bp_ratio
+    return (Double(bin_i.count) + inner) * (1.0 / p_diff)
+  }
+  
+  func _compute_quantile(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Double {
+    let d = x - prev_sum
+    let a = bin_i1.count - bin_i.count
+    var u = -1.0
+    if a == 0 {
+      let offset = d / (Double(bin_i.count + bin_i1.count) / 2.0)
+      u = bin_i.value + (offset * (bin_i1.value - bin_i.value))
+    } else {
+      let b = 2.0 * Double(bin_i.count)
+      let c = -2.0 * d
+      let z = _find_z(a: Double(a), b: b, c: c)
+      u = (bin_i.value + (bin_i1.value - bin_i.value) * z!)
+    }
+    return u
+  }
+  
+  func _compute_sum(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Double {
+    let b_diff = x - bin_i.value
+    let p_diff = bin_i1.value - bin_i.value
+    let bp_ratio = b_diff / p_diff
+    
+    let i1Term = 0.5 * pow(bp_ratio, 2.0)
+    let iTerm = bp_ratio - i1Term
+    
+    let first = prev_sum + Double(bin_i.count) * iTerm
+    let ss = first + Double(bin_i1.count) * i1Term
+    return ss
+  }
+  
+  func bin_sums(less: Double?) -> Array<Double> {
+    let max = self.bins.count
+    var results: Array<Double> = []
+    for i in 0..<max {
+      let a = self.bins[i]
+      if i + 1 < self.bins.count {
+        let b = self.bins[i+1]
+        if less == nil || b.value <= less! {
+          results.append((Double(a.count) + Double(b.count))/2)
+        }
+      }
+    }
+    return results
+  }
+  
+  func bin_diff(weighted: Bool = false) -> Array<Double> {
+    let max = self.bins.count
+    var results: Array<Double> = []
+    for i in 0..<max {
+      let a = self.bins[i]
+      if i + 1 < self.bins.count {
+        let b = self.bins[i+1]
+        results.append(diff(a: a, b: b, weighted: weighted))
+      }
+    }
+    return results
+  }
+  
+  
+  func diff(a: Bin, b: Bin, weighted: Bool) -> Double {
+    let _E = 2.718281828459045 // should replace with swift builtin
+    var diff = b.value - a.value
+    if weighted {
+      diff *= log(_E + min(Double(a.count), Double(b.count)))
+    }
+    return diff
+  }
+  
+  
+  public func bisect (value: Double) -> Int {
+    if let result = self.bins.index(where: {$0.value >= value}) {
+      return result
+    } else {
+      return self.bins.count
+    }
+  }
+  
+  public func bisect_left(value: Double) -> Int {
+    return self.bins.index(where: {$0.value >= value})!
+  }
+  
+  public func bisect_right(value: Double) -> Int {
+    return self.bins.index(where: {$0.value > value})!
+  }
+  
+  public func sortedInsert (_ new: Bin){
+    if self.bins.count < 1 {
+      self.bins.append(new)
+    } else {
+      var y = 0
+      while y < self.bins.count && self.bins[y].value < new.value {
+        y += 1
+      }
+      self.bins.insert(new, at: y)
+    }
+  }
+  
+  public func resort (at: Int){
+    guard self.bins.count > 1 else { return } // nothing to sort
+    guard at < self.bins.count - 1 else { return } // it's already max
+    var y = at + 1
+    var update = false
+    while y < self.bins.count && self.bins[y].value < self.bins[at].value {
+      y += 1
+      update = true
+    }
+    if update {
+      // the old binswitcheroo
+      let element = self.bins.remove(at: at)
+      self.bins.insert(element, at: y - 1)
     }
   }
 }
