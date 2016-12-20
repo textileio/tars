@@ -9,7 +9,7 @@
 import Foundation
 import RealmSwift
 
-public class Bin: Object {
+open class Bin: Object {
   /*Histogram bin object.
    
    This class implements a simple (value, count) histogram bin pair with

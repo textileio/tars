@@ -17,6 +17,7 @@
 		A29232D61E07216A00237D25 /* Cluster.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29232D51E07216A00237D25 /* Cluster.swift */; };
 		A29232D81E07218900237D25 /* Bin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29232D71E07218900237D25 /* Bin.swift */; };
 		A2A93CDE1DEE404B00D0B70A /* tars.podspec in Resources */ = {isa = PBXBuildFile; fileRef = A2A93CDD1DEE404B00D0B70A /* tars.podspec */; };
+		A2ACDD8D1E09989600F64BBA /* PerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2ACDD8C1E09989600F64BBA /* PerformanceTests.swift */; };
 		A2DE716E1E02080D00F922CE /* location_data.json in Resources */ = {isa = PBXBuildFile; fileRef = A2DE716D1E02080D00F922CE /* location_data.json */; };
 		A2DE71721E02670D00F922CE /* StreamHist.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2DE71711E02670D00F922CE /* StreamHist.swift */; };
 		A2DE71741E03233E00F922CE /* StreamHistTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2DE71731E03233D00F922CE /* StreamHistTests.swift */; };
@@ -54,6 +55,7 @@
 		A29232D51E07216A00237D25 /* Cluster.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Cluster.swift; sourceTree = "<group>"; };
 		A29232D71E07218900237D25 /* Bin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Bin.swift; sourceTree = "<group>"; };
 		A2A93CDD1DEE404B00D0B70A /* tars.podspec */ = {isa = PBXFileReference; explicitFileType = text.script.ruby; fileEncoding = 4; path = tars.podspec; sourceTree = "<group>"; };
+		A2ACDD8C1E09989600F64BBA /* PerformanceTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PerformanceTests.swift; sourceTree = "<group>"; };
 		A2DE716D1E02080D00F922CE /* location_data.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = location_data.json; sourceTree = "<group>"; };
 		A2DE71711E02670D00F922CE /* StreamHist.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StreamHist.swift; sourceTree = "<group>"; };
 		A2DE71731E03233D00F922CE /* StreamHistTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StreamHistTests.swift; sourceTree = "<group>"; };
@@ -140,6 +142,7 @@
 			children = (
 				A27C78E51DE4E90C0078B795 /* AddCTests.swift */,
 				A2E57BAA1DF7552A00994825 /* ClusterChainTests.swift */,
+				A2ACDD8C1E09989600F64BBA /* PerformanceTests.swift */,
 				A2DE71731E03233D00F922CE /* StreamHistTests.swift */,
 				A29232D11E05E94200237D25 /* TestUtils.swift */,
 				A2DE716D1E02080D00F922CE /* location_data.json */,
@@ -384,6 +387,7 @@
 				A2DE71741E03233E00F922CE /* StreamHistTests.swift in Sources */,
 				A2E57BAB1DF7552A00994825 /* ClusterChainTests.swift in Sources */,
 				A29232D21E05E94200237D25 /* TestUtils.swift in Sources */,
+				A2ACDD8D1E09989600F64BBA /* PerformanceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -502,6 +506,7 @@
 			baseConfigurationReference = 2BE9BE846E9BF9EA52C418F4 /* Pods-tars.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
+				CLANG_USE_OPTIMIZATION_PROFILE = NO;
 				CODE_SIGN_IDENTITY = "";
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = 5VHA5U5FY8;
@@ -524,6 +529,7 @@
 			baseConfigurationReference = 0B63D7DD3549BCA1B12479C8 /* Pods-tars.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
+				CLANG_USE_OPTIMIZATION_PROFILE = NO;
 				CODE_SIGN_IDENTITY = "";
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = 5VHA5U5FY8;
