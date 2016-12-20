@@ -168,7 +168,7 @@ open class ClusterChain {
     if interval > self.updateFrequency + self.updateLast {
       if self.pointTally >= 1  {
         // upload our latest AddC cluster centroids
-        for rollup in self.StreamingClusters.clusters.filter({ $0.count>0 }) {
+        for rollup in self.StreamingClusters.limit() {
           let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
           self.updates.append(result)
         }

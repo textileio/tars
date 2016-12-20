@@ -124,6 +124,13 @@ open class AddC {
     return all.filter { $0.size > t }
   }
   
+  
+  public func limit(_ p: Int = 0) -> Results<Cluster> {
+    // Return only clusters over threshold.//
+    let predicate = NSPredicate(format: "count > %d", 0)
+    return clusters.filter(predicate)
+  }
+  
   public func unlinkNeighbors(_ id: String) {
     let predicate = NSPredicate(format: "neighId = %@", id)
     let all = clusters.filter(predicate)
