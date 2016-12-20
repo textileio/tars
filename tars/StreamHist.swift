@@ -587,11 +587,17 @@ public class StreamHist: Object {
   }
   
   public func bisect_left(value: Double) -> Int {
-    return self.bins.index(where: {$0.value >= value})!
+    if let result = self.bins.index(where: {$0.value >= value}) {
+      return result
+    }
+    return self.bins.count
   }
   
   public func bisect_right(value: Double) -> Int {
-    return self.bins.index(where: {$0.value > value})!
+    if let result = self.bins.index(where: {$0.value > value}) {
+      return result
+    }
+    return self.bins.count
   }
   
   public func sortedInsert (_ new: Bin){
