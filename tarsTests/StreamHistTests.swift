@@ -17,7 +17,7 @@ class StreamHistTests: XCTestCase {
     super.setUp()
     // gives each test it's own Realm, keeps from write conflicts etc.
     // https://realm.io/docs/swift/latest/#configuring-the-default-realm
-    Realm.Configuration.defaultConfiguration.deleteRealmIfMigrationNeeded = true
+    //    Realm.Configuration.defaultConfiguration.deleteRealmIfMigrationNeeded = true
     Realm.Configuration.defaultConfiguration.inMemoryIdentifier = self.name
     self.realm = try! Realm()
     try! self.realm.write {
@@ -151,16 +151,6 @@ class StreamHistTests: XCTestCase {
     }
     XCTAssert(h._min == 0)
     XCTAssert(h._max == 10)
-    // haven't implemented hist merge yet...
-//    let h1 = StreamHist()
-//    let h2 = StreamHist()
-//    for p in (0..<4).map { Double($0) } {
-//      h1.update(n: p)
-//      h2.update(n: p+2)
-//    }
-//    let merged = h1.merge(h2)
-//    XCTAssert merged.min() == 0
-//    XCTAssert merged.max() == 5
   }
   
   func testTrim() {
