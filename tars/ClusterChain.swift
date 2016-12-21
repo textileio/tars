@@ -165,7 +165,8 @@ open class ClusterChain {
       self.dayLast = interval
     }
     
-    self.blend(x: x, y: y, datetime: datetime)
+    // don't need as long as loction manager is sending data while at rest
+    // self.blend(x: x, y: y, datetime: datetime)
     self.lastRecord = datetime.timeIntervalSince1970
     
     if interval > self.updateFrequency + self.updateLast {
@@ -181,7 +182,7 @@ open class ClusterChain {
     }
     
     var result: (Double, String) = (0.0, "")
-    if motionType <= 2 {
+    if motionType <= 1 {
       result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
       self.pointTally+=1
       self.lastX = x
