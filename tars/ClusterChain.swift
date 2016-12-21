@@ -71,6 +71,7 @@ open class ClusterChain {
     self.lastY        = DBL_MAX
     self.lastRecord   = 0
     self.updateLast   = 0
+    self.totalDays    = 0
     self.save()
   }
   
@@ -83,6 +84,7 @@ open class ClusterChain {
       status.lastY        = self.lastY
       status.lastRecord   = self.lastRecord
       status.updateLast   = self.updateLast
+      status.totalDays    = self.totalDays
       realm.add(status, update: true)
     }
   }
@@ -97,6 +99,7 @@ open class ClusterChain {
         self.lastY        = status.lastY
         self.lastRecord   = status.lastRecord
         self.updateLast   = status.updateLast
+        self.totalDays    = status.totalDays
       }
     }
   }
