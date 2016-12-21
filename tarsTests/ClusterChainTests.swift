@@ -117,7 +117,9 @@ class ClusterChainTests: XCTestCase {
     let UserClusters = ClusterChain(realm: realm)
     let testBundle = Bundle(for: type(of: self))
     var geoJson: [JSON] = []
-    if let path = testBundle.path(forResource: "location_data", ofType: "json") {
+    
+//    sample record removed
+    if let path = testBundle.path(forResource: "points", ofType: "json") {
       do {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
         let result = JSON(data: data)
@@ -125,17 +127,16 @@ class ClusterChainTests: XCTestCase {
           var latestUpdates: [ClusterResult]?
           var ct = 0
           for (_, row) in result {
-            if ct % 45 == 0 { //   limit the rows processed to save time
-              let x: Double = row["longitude"].double!
-              let y: Double = row["latitude"].double!
-              let epoch: Int = row["epoch"].int!
+              let x: Double = row["location"]["coordinates"][0].double!
+              let y: Double = row["location"]["coordinates"][1].double!
+              let motionType: Int = row["motion_type"].int!
+              let epoch: Int = Int(row["id"][1]["epoch_time"].double!)
               let date = Date(timeIntervalSince1970: TimeInterval(epoch))
               
-              _ = UserClusters.update(x: x, y: y, datetime: date, motionType: 1)
+              _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
               if UserClusters.updates.count > 0 {
                 latestUpdates = UserClusters.updates
               }
-            }
             ct += 1
           }
           print("total", ct)
