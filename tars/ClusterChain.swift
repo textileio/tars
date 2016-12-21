@@ -101,6 +101,7 @@ open class ClusterChain {
         self.updateLast   = status.updateLast
         self.totalDays    = status.totalDays
       }
+      self.incrementKmax()
     }
   }
   
