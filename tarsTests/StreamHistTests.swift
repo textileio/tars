@@ -283,7 +283,7 @@ class StreamHistTests: XCTestCase {
     let wt = h1.bins
     let nm = h2.bins
     
-    XCTAssert(wt[0].count + (wt.last?.count)! > nm[0].count + (nm.last?.count)!)
+    XCTAssert(wt[0].count + (wt.last?.count)! >  (nm.last?.count)! + nm[0].count)
   }
   
   func testWeighted() {
