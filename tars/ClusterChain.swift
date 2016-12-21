@@ -183,12 +183,19 @@ open class ClusterChain {
     }
     
     var result: (Double, String) = (0.0, "")
-    if motionType <= 1 {
+    if motionType == 0 {
       result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
       self.pointTally+=1
       self.lastX = x
       self.lastY = y
+    } else if motionType == 1 {
+      // only clusters points from walking if they are within 50m of the last Static point
+      if Haversine(x1: x, y1: y, x2: self.lastX, y2: self.lastY) < 50 {
+        result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
+        self.pointTally+=1
+      }
     }
+    
     self.save()
     return result
   }

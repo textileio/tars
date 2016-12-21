@@ -69,7 +69,7 @@ class ClusterChainTests: XCTestCase {
         x += 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
         y -= 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
       }
-      _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
+      _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 0)
     }
     // result dependant on the kmax scaling over time
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
@@ -98,7 +98,7 @@ class ClusterChainTests: XCTestCase {
         x += 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
         y += 0.0001*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.005
       }
-      let _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 1)
+      let _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 0)
     }
     
     // result dependant on the kmax scaling through time
