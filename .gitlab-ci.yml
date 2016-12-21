@@ -1,0 +1,13 @@
+stages:
+  - build
+
+build_project:
+  stage: build
+  script:
+    - xcodebuild clean -workspace tars.xcworkspace -scheme tars | xcpretty
+    - xcodebuild test -workspace tars.xcworkspace -scheme tars -destination 'platform=iOS Simulator,name=iPhone 7,OS=10.2' | xcpretty -s
+  tags:
+    - ios_10-2
+    - xcode_8-2
+    - macos_10-12
+    
