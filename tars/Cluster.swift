@@ -27,6 +27,7 @@ open class Cluster: Object {
   dynamic public var size: Double = 0.0
   dynamic public var x: Double = 0.0
   dynamic public var y: Double = 0.0
+  dynamic public var lastUpdate: Double = 0.0
   dynamic public var valid: Bool = false
   dynamic public var neighId: String = ""
   dynamic public var neighDist: Double = DBL_MAX
@@ -44,6 +45,7 @@ open class Cluster: Object {
     self.timeOfWeekHist = StreamHist(maxbins: 15, weighted: false, locationId: self.id)
     self.timeOfWeekHist?.avgBinWidth = self.avgBinWidth
     self.timeOfWeekHist?.update(n: self.getTow(datetime))
+    self.lastUpdate = datetime.timeIntervalSince1970
   }
   
   override open static func primaryKey() -> String? {
@@ -87,6 +89,7 @@ open class Cluster: Object {
     self.x = x
     self.y = y
     self.timeOfWeekHist?.update(n: d)
+    self.lastUpdate = d
     if !self.valid {self.valid = true}
   }
 }
