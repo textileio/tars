@@ -273,6 +273,7 @@ class StreamHistTests: XCTestCase {
     let wt = h1.bins
     let nm = h2.bins
     
+    print(wt[0].count , (wt.last?.count)! ,  (nm.last?.count)! , nm[0].count)
     XCTAssert(wt[0].count + (wt.last?.count)! >  (nm.last?.count)! + nm[0].count)
   }
   
