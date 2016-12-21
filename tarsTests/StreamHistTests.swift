@@ -273,13 +273,16 @@ class StreamHistTests: XCTestCase {
     */
     let points = 10000
     let h1 = StreamHist(maxbins: 32, weighted: true, locationId: "test")
+    h1.is_exponential = false
     let h2 = StreamHist(maxbins: 32, weighted: false, locationId: "test2")
+    h2.is_exponential = false
     for p in make_normal(points) {
       h1.update(n: p)
       h2.update(n: p)
     }
     let wt = h1.bins
     let nm = h2.bins
+    
     XCTAssert(wt[0].count + (wt.last?.count)! > nm[0].count + (nm.last?.count)!)
   }
   

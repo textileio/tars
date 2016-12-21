@@ -50,6 +50,7 @@ public class ClusterResult: Object {
   public dynamic var size: Double = 0.0
   public dynamic var x: Double = 0.0
   public dynamic var y: Double = 0.0
+  public dynamic var lastUpdate: Double = 0.0
   public dynamic var neighId: String = ""
   public dynamic var neighDist: Double = DBL_MAX
   public dynamic var externalId: String = ""
@@ -66,6 +67,7 @@ public class ClusterResult: Object {
     self.size       = cluster.size
     self.x          = cluster.x
     self.y          = cluster.y
+    self.lastUpdate = cluster.lastUpdate
     self.neighId    = cluster.neighId
     self.neighDist  = cluster.neighDist
     self.histMin    = cluster.histMin
