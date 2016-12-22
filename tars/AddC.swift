@@ -176,7 +176,7 @@ open class AddC {
     pt1.size += pt2.size
     
     // merge histograms
-    if pt2.count > 1 || pt1.ready(pt1.lastUpdate) {
+    if pt2.count > 2 || pt1.ready(pt2.lastUpdate) {
       pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
       pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
     }
