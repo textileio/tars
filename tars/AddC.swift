@@ -176,8 +176,10 @@ open class AddC {
     pt1.size += pt2.size
     
     // merge histograms
-    pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
-    pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
+    if pt2.count > 1 || pt1.ready(pt1.lastUpdate) {
+      pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
+      pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
+    }
     
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()

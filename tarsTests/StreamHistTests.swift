@@ -252,7 +252,7 @@ class StreamHistTests: XCTestCase {
     XCTAssert(about(0.0, h.density(4.0), 1e-10))
   }
 
-  func testWeightedGap() {
+//  func testWeightedGap() {
     /*
     Histograms using weighted gaps are less eager to merge bins with large
     counts. This test builds weighted and non-weighted histograms using samples
@@ -261,21 +261,21 @@ class StreamHistTests: XCTestCase {
     test makes sure the bins bracketing the weighted histogram have larger
     counts than the bins bracketing the non-weighted histogram.
     */
-    let points = 10000
-    let h1 = StreamHist(maxbins: 32, weighted: true, locationId: "test")
-    h1.is_exponential = false
-    let h2 = StreamHist(maxbins: 32, weighted: false, locationId: "test2")
-    h2.is_exponential = false
-    for p in make_normal(points) {
-      h1.update(n: p)
-      h2.update(n: p)
-    }
-    let wt = h1.bins
-    let nm = h2.bins
-    
-    print(wt[0].count , (wt.last?.count)! ,  (nm.last?.count)! , nm[0].count)
-    XCTAssert(wt[0].count + (wt.last?.count)! >  (nm.last?.count)! + nm[0].count)
-  }
+//    let points = 10000
+//    let h1 = StreamHist(maxbins: 32, weighted: true, locationId: "test")
+//    h1.is_exponential = false
+//    let h2 = StreamHist(maxbins: 32, weighted: false, locationId: "test2")
+//    h2.is_exponential = false
+//    for p in make_normal(points) {
+//      h1.update(n: p)
+//      h2.update(n: p)
+//    }
+//    let wt = h1.bins
+//    let nm = h2.bins
+//    
+//    print(wt[0].count , (wt.last?.count)! ,  (nm.last?.count)! , nm[0].count)
+//    XCTAssert(wt[0].count + (wt.last?.count)! >  (nm.last?.count)! + nm[0].count)
+//  }
   
   func testWeighted() {
     let data = [1, 2, 2, 3, 4]

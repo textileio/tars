@@ -56,6 +56,10 @@ open class Cluster: Object {
     return self.timeOfWeekHist!._min
   }
   
+  open func ready(_ d: Double) -> Bool {
+    return self.lastUpdate + 30 > d
+  }
+  
   open var histMax: Double {
     return self.timeOfWeekHist!._max
   }
