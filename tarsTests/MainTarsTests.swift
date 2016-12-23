@@ -72,8 +72,8 @@ class MainTarsTests: XCTestCase {
       _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 0)
     }
     // result dependant on the kmax scaling over time
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
-    XCTAssert(UserClusters.StreamingClusters.kmax == 9)
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 11)
+    XCTAssert(UserClusters.StreamingClusters.kmax == 11)
     XCTAssert((UserClusters.StreamingClusters.trim(p:0.1)[1].timeOfWeekHist?.bins.count)! < 30)
   }
   
@@ -102,7 +102,7 @@ class MainTarsTests: XCTestCase {
     }
     
     // result dependant on the kmax scaling through time
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
+    XCTAssert(UserClusters.StreamingClusters.clusters.count == 11)
     
     let UserClusters2 = Tars(realm: realm)
     
