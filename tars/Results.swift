@@ -58,7 +58,9 @@ public class ClusterResult: Object {
   public dynamic var orig_id: String = ""
   public dynamic var histMax: Double = DBL_MIN
   public dynamic var histMin: Double = DBL_MAX
+  public dynamic var label: String = ""
   public let bins = List<BinResult>()
+  public var tags = List<Tag>()
   
   convenience public init(cluster: Cluster, externalId: String, group_id: String) {
     self.init()
@@ -72,6 +74,7 @@ public class ClusterResult: Object {
     self.neighDist  = cluster.neighDist
     self.histMin    = cluster.histMin
     self.histMax    = cluster.histMax
+    self.tags     = cluster.tags
     
     self.externalId = externalId
     self.group_id   = group_id

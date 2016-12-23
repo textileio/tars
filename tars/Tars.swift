@@ -153,7 +153,6 @@ open class Tars {
      * and then cascades the results up through the other clusters when necessary
      * Returns an array of ClusterUpdates that can be sent to the server
      */
-    
     self.updates = []
     
     let interval = datetime.timeIntervalSince1970
@@ -172,10 +171,36 @@ open class Tars {
     
     if interval > self.updateFrequency + self.updateLast {
       if self.pointTally >= 1  {
+        // Score the locations for labeling
+        let homeScores = self.StreamingClusters.limit().map{ $0.homeScore() }
+        let homeBest = homeScores.max()
+        let homeIndex = homeScores.index(of: homeBest!)
+        
+        
+        let workScores = self.StreamingClusters.limit().map{ $0.workScore() }
+        let workThreshold = workScores.max()! * 0.1
+        let workIndices = workScores.map{ $0 > workThreshold}
+        
         // upload our latest AddC cluster centroids
+        var idx = 0
         for rollup in self.StreamingClusters.limit() {
+          
+          let tags = List<Tag>()
+          if idx == homeIndex {
+            let tag = Tag(text: "home", score: homeBest!)
+            tags.append(tag)
+          }
+          if workIndices[idx] == true {
+            let tag = Tag(text: "work", score: workScores[idx])
+            tags.append(tag)
+          }
+          try! self.realm.write {
+            rollup.tags = tags
+          }
+        
           let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
           self.updates.append(result)
+          idx += 1
         }
         self.pointTally = 0
       }

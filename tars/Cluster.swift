@@ -18,7 +18,15 @@ import RealmSwift
 //    return Gregorian.calendar.dateFromComponents(Gregorian.calendar.components([.YearForWeekOfYear, .WeekOfYear ], fromDate: self))!
 //  }
 //}
-
+open class Tag: Object {
+  dynamic public var text: String = ""
+  dynamic public var score: Double = 0.0
+  convenience public init(text: String, score: Double) {
+    self.init()
+    self.text = text
+    self.score = score
+  }
+}
 
 open class Cluster: Object {
   
@@ -33,6 +41,7 @@ open class Cluster: Object {
   dynamic public var neighDist: Double = DBL_MAX
   dynamic public var timeOfWeekHist: StreamHist? = nil
   dynamic public var avgBinWidth: Int = 60*30 // entire week broken into 15 minute segments
+  public var tags = List<Tag>()
   
   convenience public init(x: Double, y: Double, datetime: Date) {
     self.init()
