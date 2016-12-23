@@ -21,7 +21,7 @@ class RAND {
   }
 }
 
-class ClusterChainTests: XCTestCase {
+class MainTarsTests: XCTestCase {
   var realm: Realm!
   var now: Date = Date()
   override func setUp() {
@@ -38,13 +38,13 @@ class ClusterChainTests: XCTestCase {
   }
   
   func testCreateChain() {
-    let UserClusters = ClusterChain(realm: realm)
+    let UserClusters = Tars(realm: realm)
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 0)
     UserClusters.clearAll()
   }
   
   func testClusterSpeed() {
-    let UserClusters = ClusterChain(realm: realm)
+    let UserClusters = Tars(realm: realm)
     let rand = RAND()
     measure {
       _ = UserClusters.update(x: rand.double(), y: rand.double(), datetime: rand.increment_date(), motionType: 1)
@@ -53,7 +53,7 @@ class ClusterChainTests: XCTestCase {
   
   func testAddRecords() {
     let calendar = Calendar.current
-    let UserClusters = ClusterChain(realm: realm)
+    let UserClusters = Tars(realm: realm)
     let now = Date()
     var x = 0.0
     var y = 0.0
@@ -80,7 +80,7 @@ class ClusterChainTests: XCTestCase {
   func testReloadClusters() {
     let calendar = Calendar.current
     
-    let UserClusters = ClusterChain(realm: realm)
+    let UserClusters = Tars(realm: realm)
     
     let now = Date()
     var x = 0.0
@@ -104,7 +104,7 @@ class ClusterChainTests: XCTestCase {
     // result dependant on the kmax scaling through time
     XCTAssert(UserClusters.StreamingClusters.clusters.count == 9)
     
-    let UserClusters2 = ClusterChain(realm: realm)
+    let UserClusters2 = Tars(realm: realm)
     
     XCTAssert(UserClusters.StreamingClusters.clusters.count == UserClusters2.StreamingClusters.clusters.count)
     
@@ -114,7 +114,7 @@ class ClusterChainTests: XCTestCase {
   
   func testGPXData() {
     // not working...
-    let UserClusters = ClusterChain(realm: realm)
+    let UserClusters = Tars(realm: realm)
     let testBundle = Bundle(for: type(of: self))
     var geoJson: [JSON] = []
     

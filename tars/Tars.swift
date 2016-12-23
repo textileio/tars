@@ -9,7 +9,7 @@
 import Foundation
 import RealmSwift
 
-open class ClusterChain {
+open class Tars {
   
   // IDs for naming/storage
   private let streamingId: String = "1"
