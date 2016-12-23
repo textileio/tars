@@ -136,13 +136,13 @@ open class ClusterChain {
   open func incrementKmax() {
     var new = 5
     if self.totalDays > 90 {
-      new = 24 + Int(self.totalDays / 180)
+      new = 29 + Int(self.totalDays / 180)
     } else if self.totalDays > 30 { // first 3 months
-      new = 21 + Int(self.totalDays / 10)
+      new = 26 + Int(self.totalDays / 10)
     } else if self.totalDays > 5 { // up to a month
-      new = 15 + Int(self.totalDays / 5)
+      new = 20 + Int(self.totalDays / 5)
     } else { // first short week
-      new = 5 + Int(self.totalDays) * 2
+      new = 5 + Int(self.totalDays) * 3
     }
     self.StreamingClusters.kmax = new
   }
