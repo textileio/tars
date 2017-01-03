@@ -10,12 +10,12 @@
 		1E593506D3EAF2019C850A69 /* Pods_tars.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E512143C878E17E63EF8AA7C /* Pods_tars.framework */; };
 		A223027B1E083A0100E247BC /* Results.swift in Sources */ = {isa = PBXBuildFile; fileRef = A223027A1E083A0100E247BC /* Results.swift */; };
 		A263E3B41E0DB5B30063E6DB /* LocationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A263E3B31E0DB5B30063E6DB /* LocationModels.swift */; };
-		A263E3B81E0DC7850063E6DB /* points.json in Resources */ = {isa = PBXBuildFile; fileRef = A263E3B71E0DC7850063E6DB /* points.json */; };
-		A26E668F1E0B2E7C00AAD58E /* 0points.json in Resources */ = {isa = PBXBuildFile; fileRef = A26E668E1E0B2E7C00AAD58E /* 0points.json */; };
 		A27C78CF1DE4E8680078B795 /* tars.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A27C78C51DE4E8680078B795 /* tars.framework */; };
 		A27C78D61DE4E8680078B795 /* tars.h in Headers */ = {isa = PBXBuildFile; fileRef = A27C78C81DE4E8680078B795 /* tars.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		A27C78E31DE4E9000078B795 /* AddC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E21DE4E9000078B795 /* AddC.swift */; };
 		A27C78E71DE4E90C0078B795 /* AddCTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27C78E51DE4E90C0078B795 /* AddCTests.swift */; };
+		A2883D211E1C4007000E00D9 /* points0.json in Resources */ = {isa = PBXBuildFile; fileRef = A2883D201E1C4007000E00D9 /* points0.json */; };
+		A2883D231E1C42F5000E00D9 /* points.json in Resources */ = {isa = PBXBuildFile; fileRef = A2883D221E1C42F5000E00D9 /* points.json */; };
 		A29232D21E05E94200237D25 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29232D11E05E94200237D25 /* Utils.swift */; };
 		A29232D61E07216A00237D25 /* Cluster.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29232D51E07216A00237D25 /* Cluster.swift */; };
 		A29232D81E07218900237D25 /* Bin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29232D71E07218900237D25 /* Bin.swift */; };
@@ -47,8 +47,6 @@
 		9752F473BF16E86848529E78 /* Pods-tarsTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-tarsTests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-tarsTests/Pods-tarsTests.debug.xcconfig"; sourceTree = "<group>"; };
 		A223027A1E083A0100E247BC /* Results.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Results.swift; sourceTree = "<group>"; };
 		A263E3B31E0DB5B30063E6DB /* LocationModels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocationModels.swift; sourceTree = "<group>"; };
-		A263E3B71E0DC7850063E6DB /* points.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = points.json; sourceTree = "<group>"; };
-		A26E668E1E0B2E7C00AAD58E /* 0points.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = 0points.json; sourceTree = "<group>"; };
 		A27C78C51DE4E8680078B795 /* tars.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = tars.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A27C78C81DE4E8680078B795 /* tars.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = tars.h; sourceTree = "<group>"; };
 		A27C78C91DE4E8680078B795 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -56,6 +54,8 @@
 		A27C78D51DE4E8680078B795 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A27C78E21DE4E9000078B795 /* AddC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddC.swift; sourceTree = "<group>"; };
 		A27C78E51DE4E90C0078B795 /* AddCTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddCTests.swift; sourceTree = "<group>"; };
+		A2883D201E1C4007000E00D9 /* points0.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = points0.json; sourceTree = "<group>"; };
+		A2883D221E1C42F5000E00D9 /* points.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = points.json; sourceTree = "<group>"; };
 		A29232D11E05E94200237D25 /* Utils.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
 		A29232D51E07216A00237D25 /* Cluster.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Cluster.swift; sourceTree = "<group>"; };
 		A29232D71E07218900237D25 /* Bin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Bin.swift; sourceTree = "<group>"; };
@@ -150,8 +150,8 @@
 				A2DE71731E03233D00F922CE /* StreamHistTests.swift */,
 				A2E57BAA1DF7552A00994825 /* TarsTests.swift */,
 				A29232D11E05E94200237D25 /* Utils.swift */,
-				A263E3B71E0DC7850063E6DB /* points.json */,
-				A26E668E1E0B2E7C00AAD58E /* 0points.json */,
+				A2883D221E1C42F5000E00D9 /* points.json */,
+				A2883D201E1C4007000E00D9 /* points0.json */,
 				A2DE716A1E02063000F922CE /* Datafiles */,
 				A27C78D51DE4E8680078B795 /* Info.plist */,
 			);
@@ -286,8 +286,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A263E3B81E0DC7850063E6DB /* points.json in Resources */,
-				A26E668F1E0B2E7C00AAD58E /* 0points.json in Resources */,
+				A2883D231E1C42F5000E00D9 /* points.json in Resources */,
+				A2883D211E1C4007000E00D9 /* points0.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -118,7 +118,6 @@ class MainTarsTests: XCTestCase {
     let testBundle = Bundle(for: type(of: self))
     var geoJson: [JSON] = []
     
-//    sample record removed
     if let path = testBundle.path(forResource: "points", ofType: "json") {
       do {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
@@ -126,17 +125,18 @@ class MainTarsTests: XCTestCase {
         if result != JSON.null {
           var latestUpdates: [ClusterResult]?
           var ct = 0
-          for (_, row) in result {
-              let x: Double = row["location"]["coordinates"][0].double!
-              let y: Double = row["location"]["coordinates"][1].double!
-              let motionType: Int = row["motion_type"].int!
-              let epoch: Int = Int(row["id"][1]["epoch_time"].double!)
-              let date = Date(timeIntervalSince1970: TimeInterval(epoch))
-              
-              _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
-              if UserClusters.updates.count > 0 {
-                latestUpdates = UserClusters.updates
-              }
+          for i in 0..<min(result.count, 500) {  // for (_, row) in result {
+            let row = result[i]
+            let x: Double = row["location"]["coordinates"][0].double!
+            let y: Double = row["location"]["coordinates"][1].double!
+            let motionType: Int = row["motion_type"].int!
+            let epoch: Int = Int(row["id"][1]["epoch_time"].double!)
+            let date = Date(timeIntervalSince1970: TimeInterval(epoch))
+            
+            _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
+            if UserClusters.updates.count > 0 {
+              latestUpdates = UserClusters.updates
+            }
             ct += 1
           }
           print("total", ct)
@@ -181,6 +181,47 @@ class MainTarsTests: XCTestCase {
           print(outJson)
           print("===============================")
           
+        } else {
+          print("Could not get json from file, make sure that file contains valid json.")
+        }
+      } catch let error {
+        print(error.localizedDescription)
+      }
+    } else {
+      print("Invalid filename/path.")
+    }
+  }
+  
+  func testGlobalHistogramDensity() {
+    // not working...
+    let UserClusters = Tars(realm: realm)
+    let testBundle = Bundle(for: type(of: self))
+    
+    if let path = testBundle.path(forResource: "points", ofType: "json") {
+      do {
+        let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
+        let result = JSON(data: data)
+        if result != JSON.null {
+          for i in 0..<min(result.count, 10000) { // (_, row) in result {
+            let row = result[i]
+            let x: Double = row["location"]["coordinates"][0].double!
+            let y: Double = row["location"]["coordinates"][1].double!
+            let motionType: Int = row["motion_type"].int!
+            let epoch: Int = Int(row["id"][1]["epoch_time"].double!)
+            let date = Date(timeIntervalSince1970: TimeInterval(epoch))
+            _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
+          }
+          
+          let x = 258565.0 // Tuesday 23:49:25
+          if let mostLikelyLocation = UserClusters.mostDenseWeekly(x) { //tuned for 2000 point input
+            print(mostLikelyLocation)
+            XCTAssert(abs(mostLikelyLocation.x - 0.0) < 0.01)
+            XCTAssert(abs(mostLikelyLocation.y - 0.0) < 0.01)
+          } else {
+            XCTAssert(false == true)
+          }
+          
+          UserClusters.printLocationPrediction()
         } else {
           print("Could not get json from file, make sure that file contains valid json.")
         }

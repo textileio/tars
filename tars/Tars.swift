@@ -172,32 +172,29 @@ open class Tars {
     if interval > self.updateFrequency + self.updateLast {
       if self.pointTally >= 1  {
         // Score the locations for labeling
-        let homeScores = self.StreamingClusters.limit().map{ $0.homeScore() }
+        let homeScores = self.homeScores()
         let homeBest = homeScores.max()
         let homeIndex = homeScores.index(of: homeBest!)
         
-        
-        let workScores = self.StreamingClusters.limit().map{ $0.workScore() }
+        let workScores = self.workScores()
         let workThreshold = workScores.max()! * 0.1
         let workIndices = workScores.map{ $0 > workThreshold}
         
         // upload our latest AddC cluster centroids
         var idx = 0
         for rollup in self.StreamingClusters.limit() {
-          
-          let tags = List<Tag>()
           if idx == homeIndex {
             let tag = Tag(text: "home", score: homeBest!)
-            tags.append(tag)
+            try! self.realm.write {
+              rollup.tags.append(tag)
+            }
           }
           if workIndices[idx] == true {
             let tag = Tag(text: "work", score: workScores[idx])
-            tags.append(tag)
+            try! self.realm.write {
+              rollup.tags.append(tag)
+            }
           }
-          try! self.realm.write {
-            rollup.tags = tags
-          }
-        
           let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
           self.updates.append(result)
           idx += 1
@@ -223,5 +220,93 @@ open class Tars {
     
     self.save()
     return result
+  }
+  
+  public func globalDensityWeekly(at: Date) -> Double {
+    /* calculates the most dense cluster given at a time, at */
+    let interval = at.timeIntervalSince1970
+    let calendar = Calendar.current
+    let startOfWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: at))?.timeIntervalSince1970
+    let p = interval - startOfWeek!
+    return self.globalDensityWeekly(p)
+  }
+  
+  public func globalDensityWeekly(_ p: Double) -> Double {
+    /* calculates the global density across all known clusters at a time, at */
+    var globalDensity = 0.0
+    var count = 0.1
+    for cluster in self.StreamingClusters.clusters {
+      if let h = cluster.timeOfWeekHist {
+        globalDensity += h.density(p)
+        count += 1
+      }
+    }
+    return globalDensity / count 
+  }
+  
+  public func mostDenseWeekly(at: Date) -> Cluster? {
+    /* calculates the most dense cluster given at a time, at */
+    let interval = at.timeIntervalSince1970
+    let calendar = Calendar.current
+    let startOfWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: at))?.timeIntervalSince1970
+    let x = interval - startOfWeek!
+    return self.mostDenseWeekly(x)
+  }
+  
+  public func mostDenseWeekly(_ x: Double) -> Cluster? {
+    /* calculates the most dense cluster given at a time, at */
+    var x = x
+    var g = 0.0
+    var days = 0
+    var densityMax = 0.0
+    var result: Cluster = self.StreamingClusters.clusters.first!
+    while g == 0.0 && days < 7 {
+      g = self.globalDensityWeekly(x)
+      var tries = 0
+      while g == 0.0 && tries < 12 { // shift up to 1 hour earlier if no data found
+        g = self.globalDensityWeekly(x - 300*Double(tries))
+        tries += 1
+      }
+      for cluster in self.StreamingClusters.clusters {
+        if let h = cluster.timeOfWeekHist {
+          let density = h.gpdf(g: g, x: x)
+          if density > densityMax {
+            densityMax = density
+            result = cluster
+          }
+        }
+      }
+      days += 1
+      x -= (3600 * 24) // remove a day
+      if x < 0 {
+        x = x + 7 * 24 * 3600 
+      }
+    }
+    if densityMax == 0 {
+      return nil
+    }
+    return result
+  }
+  
+  public func printLocationPrediction(_ iSec: Double = 300) {
+    /* prints the predicted future over 1 week across iSec interval (default 5 minutes) */
+    let week = 3600 * 24 * 7.0
+    let days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+    for i in 0..<Int(floor(week/iSec)) {
+      let now = Double(i) * iSec
+      let day = floor(now / (3600*24))
+      let hour = floor((now - (day*3600*24)) / 3600)
+      let minute = floor((now - (day*(3600*24)) - (hour * (3600))) / 60)
+      if let c = self.mostDenseWeekly(now) {
+        var label = ""
+        if let tag = c.tags.first {
+          label = tag.text
+        }
+        print(days[Int(day)] + "," + String(Int(hour)) + ":" + String(Int(minute)), ",", c.y, ",", c.x, ",", label)
+      }
+//      else {
+//        print(days[Int(day)] + "-" + String(Int(hour)) + ":" + String(Int(minute)), ",,,")
+//      }
+    }
   }
 }

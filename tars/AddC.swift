@@ -206,15 +206,4 @@ open class AddC {
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()
   }
-  
-  public func globalDensity(at: Date) -> Double {
-    let p = at.timeIntervalSince1970
-    var globalDensity = 0.0
-    for cluster in self.clusters {
-      if let h = cluster.timeOfWeekHist {
-        globalDensity += h.density(p)
-      }
-    }
-    return globalDensity
-  }
 }

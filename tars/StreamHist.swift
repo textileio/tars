@@ -176,6 +176,11 @@ public class StreamHist: Object {
     return self.density(x) / Double(self.total)
   }
   
+  func gpdf(g: Double, x: Double) -> Double {
+    /*Return a global probability density function at at: with global g.*/
+    return self.density(x) * Double(self.total) / g
+  }
+  
   func bounds() -> (Double?, Double?) {
     /*Return the upper (max( && lower (min) bounds of the distribution.*/
     if self.count > 0 {
