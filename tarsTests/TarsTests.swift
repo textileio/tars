@@ -149,9 +149,14 @@ class MainTarsTests: XCTestCase {
                   bin_values.append(bin.value)
                   bin_counts.append(bin.count)
                 }
+                var display = ""
+                for tag in update.tags {
+                  display += "." + tag.text
+                }
                 let geoRow: JSON = [
                   "type": "Feature",
                   "properties": [
+                    "label": display,
                     "size": update.size,
                     "count": update.count,
                     "bin_values": bin_values,

@@ -212,4 +212,25 @@ class AddCTests: XCTestCase {
       _ = ac.trim(p: 0.2)
     }
   }
+  
+  func testClusterLocationModels() {
+    let kmax = 10
+    let ps = FakeRandomPointArray(n: 1000)
+    let ac = AddC(realm: realm, kmax: kmax)
+    
+    let calendar = Calendar.current
+    
+    var ct = 0
+    let start = calendar.date(byAdding: .day, value: ct * -30, to: self.now)!
+    for p in ps {
+      _ = ac.add(pt: p, datetime: calendar.date(byAdding: .minute, value: ct * 30, to: start)!)
+      ct += 1
+    }
+    for cluster in ac.clusters {
+      let score = cluster.homeScore()
+      if cluster.count > 0 {
+        XCTAssert(score > 0)
+      }
+    }
+  }
 }
