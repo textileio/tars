@@ -112,6 +112,30 @@ class MainTarsTests: XCTestCase {
     UserClusters2.clearAll()
   }
   
+  func testLocationModels() {
+    let calendar = Calendar.current
+    let UserClusters = Tars(realm: realm)
+    let now = Date()
+    var x = 0.0
+    var y = 0.0
+    _ = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
+    var points = 1
+    for i in 0...(24*63) {
+      points += 1
+      let next = calendar.date(byAdding: .second, value: 59 * i, to: now)!
+      if (i % 2 == 0) {
+        x += 0.01
+        y -= 0.01
+      } else {
+        x += 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
+        y -= 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
+      }
+      _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 0)
+    }
+    XCTAssert(UserClusters.homeScores().max()! > 0.0)
+    XCTAssert(UserClusters.workScores().max()! > 0.0)
+  }
+  
   func testGPXData() {
     // not working...
     let UserClusters = Tars(realm: realm)
