@@ -10,14 +10,6 @@
 import Foundation
 import RealmSwift
 
-//extension Date {
-//  struct Gregorian {
-//    static let calendar = Calendar(calendarIdentifier: CalendarIdentifierGregorian)!
-//  }
-//  var startOfWeek: NSDate {
-//    return Gregorian.calendar.dateFromComponents(Gregorian.calendar.components([.YearForWeekOfYear, .WeekOfYear ], fromDate: self))!
-//  }
-//}
 open class Tag: Object {
   dynamic public var text: String = ""
   dynamic public var score: Double = 0.0
