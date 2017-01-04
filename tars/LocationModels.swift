@@ -10,6 +10,7 @@ import Foundation
 import RealmSwift
 
 public extension Tars {
+  
   public func labelClusters() {
     let homeScores = self.homeScores()
     let homeBest = homeScores.max()
@@ -23,7 +24,9 @@ public extension Tars {
     for (idx, rollup) in self.StreamingClusters.clusters.enumerated() {
       if rollup.count > 0 {
         try! self.realm.write {
-          self.StreamingClusters.clusters[idx].tags = List<Tag>()
+//          self.realm.delete(self.StreamingClusters.clusters[idx].tags)
+          self.StreamingClusters.clusters[idx].tags.removeAll() //
+//          self.StreamingClusters.clusters[idx].tags = List<Tag>()
           if idx == homeIndex {
             let tag = Tag(text: "home", score: homeBest!)
             self.StreamingClusters.clusters[idx].tags.append(tag)
@@ -78,8 +81,8 @@ public extension Tars {
     while g == 0.0 && days < 7 {
       g = self.globalDensityWeekly(x)
       var tries = 0
-      while g == 0.0 && tries < 12 { // shift up to 1 hour earlier if no data found
-        g = self.globalDensityWeekly(x - 300*Double(tries))
+      while g == 0.0 && tries < 24 { // shift up to 3 hour earlier if no data found
+        g = self.globalDensityWeekly(x - 450*Double(tries))
         tries += 1
       }
       for cluster in self.StreamingClusters.clusters {
@@ -159,11 +162,10 @@ public extension Tars {
     return scores
   }
   
-  public func printLocationPrediction(_ iSec: Double = 600) {
+  public func printLocationPrediction(_ iSec: Double = 300, range: Double = 3600 * 24 * 7.0) {
     /* prints the predicted future over 1 week across iSec interval (default 5 minutes) */
-    let week = 3600 * 24 * 7.0
     let days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
-    for i in 0..<Int(floor(week/iSec)) {
+    for i in 0..<Int(floor(range/iSec)) {
       let now = Double(i) * iSec
       let day = floor(now / (3600*24))
       let hour = floor((now - (day*3600*24)) / 3600)
