@@ -53,7 +53,7 @@ public class StreamHist: Object {
   
   dynamic public var locationId: String = ""
   public var bins = List<Bin>()
-  dynamic public var avgBinWidth: Int = 60*60 // every 60 minutes for a hist that spans entire day
+  dynamic public var avgBinWidth: Int = 60*300 // every 60 minutes for a hist that spans entire day
   dynamic public var maxbins: Int = 48 // every 30 minutes for a hist that spans entire day
   dynamic public var freeze: Int = -1
   dynamic public var weighted: Bool = false

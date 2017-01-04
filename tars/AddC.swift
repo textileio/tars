@@ -9,13 +9,16 @@ import RealmSwift
 open class AddC {
   
   public var kmax: Int
+  public var total: Int = 0
 //  public var clusters: Results<Cluster>
   private let realm: Realm!
   
   public init(realm: Realm, kmax: Int = 10) {
     self.realm = realm 
     self.kmax = kmax
-//    self.clusters = self.realm.objects(Cluster.self)
+    for cluster in self.clusters {
+      self.total += cluster.count
+    }
   }
   
   public func clearAll(){
@@ -78,6 +81,7 @@ open class AddC {
   }
   
   private func _add(pt: Cluster) -> (Double, String) {//
+    self.total += max(pt.count, 1)
     let result = self.step_one(cluster: pt)
     self.step_two()
     self.step_three(cluster: pt)
@@ -203,8 +207,6 @@ open class AddC {
       pt1.y = ny
       pt1.count += pt2.count
       pt1.size += pt2.size
-      pt1.tags.append(contentsOf: pt2.tags)
-      pt2.tags.removeAll()
       
       // merge histograms
       if pt2.count > 2 || pt1.ready(pt2.lastUpdate) {
@@ -219,24 +221,26 @@ open class AddC {
   }
   
   public func addClusters(pt1: Cluster, pt2: Cluster) {
-    let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
-    
-    var nx = pt1.x
-    var ny = pt1.y
-    if (pt1.x != pt2.x || pt1.y != pt2.y ) {
-      let x = pt1.x + (pt2.x - pt1.x) / size
-      let y = pt1.y + (pt2.y - pt1.y) / size
-      nx = x
-      ny = y
+    if pt.count > Int(Double(self.total) * 0.1) { // don't bother shifting behemoths 
+      let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
+      
+      var nx = pt1.x
+      var ny = pt1.y
+      if (pt1.x != pt2.x || pt1.y != pt2.y ) {
+        let x = pt1.x + (pt2.x - pt1.x) / size
+        let y = pt1.y + (pt2.y - pt1.y) / size
+        nx = x
+        ny = y
+      }
+      try! self.realm.write {
+        pt1.x = nx
+        pt1.y = ny
+        pt1.size = size
+        pt1.count += 1
+        pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
+      }
+      self.unlinkNeighbors(pt1.id)
+      self.calculateNeighbors()
     }
-    try! self.realm.write {
-      pt1.x = nx
-      pt1.y = ny
-      pt1.size = size
-      pt1.count += 1
-      pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
-    }
-    self.unlinkNeighbors(pt1.id)
-    self.calculateNeighbors()
   }
 }
