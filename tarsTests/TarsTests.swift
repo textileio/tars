@@ -147,9 +147,10 @@ class MainTarsTests: XCTestCase {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
         let result = JSON(data: data)
         if result != JSON.null {
-          var latestUpdates: [ClusterResult]?
           var ct = 0
-          for i in 0..<min(result.count, 500) {  // for (_, row) in result {
+          for i in 0..<min(result.count, 50000) {  // for (_, row) in result {
+            if i%5 == 0 {
+            print(i)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
             let y: Double = row["location"]["coordinates"][1].double!
@@ -158,41 +159,40 @@ class MainTarsTests: XCTestCase {
             let date = Date(timeIntervalSince1970: TimeInterval(epoch))
             
             _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
-            if UserClusters.updates.count > 0 {
-              latestUpdates = UserClusters.updates
-            }
             ct += 1
+            }
           }
           print("total", ct)
-          if latestUpdates != nil {
-            for update in latestUpdates! {
-              if update.size > 50 {
-                var bin_values: Array<Double> = []
-                var bin_counts: Array<Int> = []
-                for bin in update.bins {
-                  bin_values.append(bin.value)
-                  bin_counts.append(bin.count)
-                }
-                var display = ""
-                for tag in update.tags {
-                  display += "." + tag.text
-                }
-                let geoRow: JSON = [
-                  "type": "Feature",
-                  "properties": [
-                    "label": display,
-                    "size": update.size,
-                    "count": update.count,
-                    "bin_values": bin_values,
-                    "bin_counts": bin_counts
-                  ],
-                  "geometry": [
-                    "type": "Point",
-                    "coordinates": [update.x, update.y]
-                  ]
-                ]
-                geoJson.append(geoRow)
+          for update in UserClusters.StreamingClusters.clusters
+          {
+            if update.size > 50 {
+              var bin_values: Array<Double> = []
+              var bin_counts: Array<Int> = []
+              for bin in (update.timeOfWeekHist?.bins)! {
+                bin_values.append(bin.value)
+                bin_counts.append(bin.count)
               }
+              var display = ""
+              if !update.tags.isInvalidated {
+                for tag in update.tags {
+                  display += tag.text + "."
+                }
+              }
+              let geoRow: JSON = [
+                "type": "Feature",
+                "properties": [
+                  "label": display,
+                  "size": update.size,
+                  "count": update.count,
+                  "bin_values": bin_values,
+                  "bin_counts": bin_counts
+                ],
+                "geometry": [
+                  "type": "Point",
+                  "coordinates": [update.x, update.y]
+                ]
+              ]
+              geoJson.append(geoRow)
             }
           }
           

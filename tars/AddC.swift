@@ -9,28 +9,46 @@ import RealmSwift
 open class AddC {
   
   public var kmax: Int
-  public var clusters: Results<Cluster>
+//  public var clusters: Results<Cluster>
   private let realm: Realm!
   
   public init(realm: Realm, kmax: Int = 10) {
     self.realm = realm 
     self.kmax = kmax
-    self.clusters = self.realm.objects(Cluster.self)
+//    self.clusters = self.realm.objects(Cluster.self)
   }
   
   public func clearAll(){
     // Clear old clusters
-    try! self.realm.write {
-      self.realm.delete(clusters)
+    for cluster in self.clusters {
+      self.realm.delete(cluster)
     }
   }
   
+  public var clusters: Results<Cluster> {
+    return self.realm.objects(Cluster.self)
+  }
+  
   public var count: Int {
-    return clusters.count
+    return self.clusters.count
   }
   
   func remove(_ cluster: Cluster) {
     self.unlinkNeighbors(cluster.id)
+    // cluster.tags List
+    // cluster.timeOfWeekHist: StreamHist
+    // cluster.timeOfWeekHist.bins: List
+    if let hist = cluster.timeOfWeekHist {
+      for b in hist.bins {
+        self.realm.delete(b)
+      }
+      self.realm.delete(hist.bins)
+      self.realm.delete(hist)
+    }
+    for t in cluster.tags {
+      self.realm.delete(t)
+    }
+    self.realm.delete(cluster.tags)
     self.realm.delete(cluster)
   }
   
