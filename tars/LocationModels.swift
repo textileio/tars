@@ -12,30 +12,33 @@ import RealmSwift
 public extension Tars {
   
   public func labelClusters() {
-//    let homeScores = self.homeScores()
-//    let homeBest = homeScores.max()
-//    let homeIndex = homeScores.index(of: homeBest!)
-//    
-//    let workScores = self.workScores()
-//    let workThreshold = workScores.max()! * 0.1
-//    let workIndices = workScores.map{ $0 > workThreshold}
-//    
-//    // upload our latest AddC cluster centroids
-//    for (idx, rollup) in self.StreamingClusters.clusters.enumerated() {
-//      if rollup.count > 0 {
-//        try! self.realm.write {
-//          self.StreamingClusters.clusters[idx].tags.removeAll() //
-//          if idx == homeIndex {
-//            let tag = Tag(text: "home", score: homeBest!)
-//            self.StreamingClusters.clusters[idx].tags.append(tag)
-//          }
-//          if workIndices[idx] == true {
-//            let tag = Tag(text: "work", score: workScores[idx])
-//            self.StreamingClusters.clusters[idx].tags.append(tag)
-//          }
-//        }
-//      }
-//    }
+    let homeScores = self.homeScores()
+    let homeBest = homeScores.max()
+    let homeIndex = homeScores.index(of: homeBest!)
+    
+    let workScores = self.workScores()
+    let workThreshold = workScores.max()! * 0.1
+    let workIndices = workScores.map{ $0 > workThreshold}
+    
+    // upload our latest AddC cluster centroids
+    for (idx, rollup) in self.StreamingClusters.clusters.enumerated() {
+      if rollup.count > 0 {
+        try! self.realm.write {
+          for tag in self.StreamingClusters.clusters[idx].tags {
+            self.realm.delete(tag)
+            self.StreamingClusters.clusters[idx].tags.removeAll()
+          }
+          if idx == homeIndex {
+            let tag = Tag(text: "home", score: homeBest!)
+            self.StreamingClusters.clusters[idx].tags.append(tag)
+          }
+          if workIndices[idx] == true {
+            let tag = Tag(text: "work", score: workScores[idx])
+            self.StreamingClusters.clusters[idx].tags.append(tag)
+          }
+        }
+      }
+    }
   }
   
   public func globalDensityWeekly(at: Date) -> Double {

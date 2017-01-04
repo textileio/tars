@@ -21,7 +21,7 @@ open class AddC {
   public func clearAll(){
     // Clear old clusters
     for cluster in self.clusters {
-      self.realm.delete(cluster)
+      self.remove(cluster)
     }
   }
   
@@ -38,18 +38,20 @@ open class AddC {
     // cluster.tags List
     // cluster.timeOfWeekHist: StreamHist
     // cluster.timeOfWeekHist.bins: List
-    if let hist = cluster.timeOfWeekHist {
-      for b in hist.bins {
-        self.realm.delete(b)
+    try! self.realm.write {
+      if let hist = cluster.timeOfWeekHist {
+        for b in hist.bins {
+          self.realm.delete(b)
+        }
+        self.realm.delete(hist.bins)
+        self.realm.delete(hist)
       }
-      self.realm.delete(hist.bins)
-      self.realm.delete(hist)
+      for t in cluster.tags {
+        self.realm.delete(t)
+      }
+      self.realm.delete(cluster.tags)
+      self.realm.delete(cluster)
     }
-    for t in cluster.tags {
-      self.realm.delete(t)
-    }
-    self.realm.delete(cluster.tags)
-    self.realm.delete(cluster)
   }
   
   public func add(x: Double, y: Double, datetime: Date, count: Int = 0) -> (Double, String) {
@@ -66,9 +68,9 @@ open class AddC {
   
   public func add(pt: Cluster) -> (Double, String) {
     var result: (Double, String) = (DBL_MAX, "")
-    try! self.realm.write {
+    //R try! self.realm.write {
       result = self._add(pt: pt)
-    }
+    //}
     if self.count == 0 {
       result = (0.0, pt.id)
     }
@@ -118,18 +120,20 @@ open class AddC {
   }
   
   func step_three(cluster: Cluster) {
-    self.realm.add(cluster)
+    try! self.realm.write {
+      self.realm.add(cluster)
+    }
     self.calculateNeighbors()
   }
   
   public func batch (points: Array<Cluster>) -> Array<(Double, String)> {
     // No checks, no nothing... just batch processing, pure and simple
     var results: Array<(Double, String)> = []
-    try! self.realm.write {
+    // R try! self.realm.write {
       for point in points {
         results.append(self._add(pt: point))
       }
-    }
+    // }
     return results
   }
   
@@ -152,8 +156,10 @@ open class AddC {
   public func unlinkNeighbors(_ id: String) {
     let predicate = NSPredicate(format: "neighId = %@", id)
     let all = clusters.filter(predicate)
-    all.setValue("", forKey: "neighId")
-    all.setValue(DBL_MAX, forKey: "neighDist")
+    try! self.realm.write {
+      all.setValue("", forKey: "neighId")
+      all.setValue(DBL_MAX, forKey: "neighDist")
+    }
   }
   
   func calculateNeighbors(){
@@ -169,13 +175,17 @@ open class AddC {
             neighId = cluster.id
           }
           if distance < cluster.neighDist {
-            cluster.neighDist = distance
-            cluster.neighId = orphan.id
+            try! self.realm.write {
+              cluster.neighDist = distance
+              cluster.neighId = orphan.id
+            }
           }
         }
       }
-      orphan.neighDist = minDist
-      orphan.neighId = neighId
+      try! self.realm.write {
+        orphan.neighDist = minDist
+        orphan.neighId = neighId
+      }
     }
   }
   
@@ -188,16 +198,18 @@ open class AddC {
       nx = x
       ny = y
     }
-    pt1.x = nx
-    pt1.y = ny
-    pt1.count += pt2.count
-    pt1.size += pt2.size
-    pt1.tags.append(contentsOf: pt2.tags)
-    
-    // merge histograms
-    if pt2.count > 2 || pt1.ready(pt2.lastUpdate) {
-      pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
-      pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
+    try! self.realm.write {
+      pt1.x = nx
+      pt1.y = ny
+      pt1.count += pt2.count
+      pt1.size += pt2.size
+      pt1.tags.append(contentsOf: pt2.tags)
+      
+      // merge histograms
+      if pt2.count > 2 || pt1.ready(pt2.lastUpdate) {
+        pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
+        pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
+      }
     }
     
     self.unlinkNeighbors(pt1.id)
@@ -215,13 +227,13 @@ open class AddC {
       nx = x
       ny = y
     }
-  
-    pt1.x = nx
-    pt1.y = ny
-    pt1.size = size
-    pt1.count += 1
-    pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
-    
+    try! self.realm.write {
+      pt1.x = nx
+      pt1.y = ny
+      pt1.size = size
+      pt1.count += 1
+      pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
+    }
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()
   }

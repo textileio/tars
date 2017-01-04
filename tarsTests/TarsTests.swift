@@ -149,7 +149,6 @@ class MainTarsTests: XCTestCase {
         if result != JSON.null {
           var ct = 0
           for i in 0..<min(result.count, 50000) {  // for (_, row) in result {
-            if i%5 == 0 {
             print(i)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
@@ -159,8 +158,12 @@ class MainTarsTests: XCTestCase {
             let date = Date(timeIntervalSince1970: TimeInterval(epoch))
             
             _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
-            ct += 1
+            
+            try! self.realm.write {
+              self.realm.delete(self.realm.objects(ClusterResult.self))
+              self.realm.delete(self.realm.objects(BinResult.self))
             }
+            ct += 1
           }
           print("total", ct)
           for update in UserClusters.StreamingClusters.clusters

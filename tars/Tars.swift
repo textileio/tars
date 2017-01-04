@@ -28,7 +28,7 @@ open class Tars {
   private var hrLast: Double = 0
   private var dayLast: Double = 0
   
-  public var updateFrequency: Double = 3600 // how often to spit out cluster updates, default 1hr
+  public var updateFrequency: Double = 3600 * 24 // how often to spit out cluster updates, default 1hr
   public var updateLast: Double = 0
   
   private var streamKmax: Int = 5
@@ -39,15 +39,10 @@ open class Tars {
   private var lastX: Double = DBL_MAX
   private var lastY: Double = DBL_MAX
   private var lastRecord: Double = 0
-  
-  // for converting date to time string
-  private let formatter = ISO8601DateFormatter()
+  public var updates: Bool = false
   
   // each of our different cluster sets
   public var StreamingClusters: AddC
-  
-  public var updates: Array<ClusterResult> = []
-  
   
   public let realm: Realm!
   
@@ -56,6 +51,11 @@ open class Tars {
     self.dayLast = 0
     self.realm = realm
     self.StreamingClusters = AddC(realm: realm, kmax: self.streamKmax)
+  }
+  
+  private var formatter: ISO8601DateFormatter {
+    // for converting date to time string
+    return ISO8601DateFormatter()
   }
   
   public func clearAll(){
@@ -145,18 +145,27 @@ open class Tars {
     }
     self.StreamingClusters.kmax = new
   }
-    
+  open func getCurrent() -> Array<ClusterResult>{
+    // upload our latest AddC cluster centroids
+    let group_id = self.formatter.string(from: Date())
+    var current: Array<ClusterResult> = []
+    for (idx, rollup) in self.StreamingClusters.clusters.enumerated() {
+      if rollup.count > 0 {
+        let result = ClusterResult(cluster: self.StreamingClusters.clusters[idx], externalId: self.rollupHrId, group_id: group_id)
+        current.append(result)
+      }
+    }
+    return current
+  }
+  
   open func update(x: Double, y: Double, datetime: Date, motionType: Int) -> (Double, String) {
     /*
      * Accepts a SetPoint, runs it through the Streaming AddC cluster
      * and then cascades the results up through the other clusters when necessary
      * Returns an array of ClusterUpdates that can be sent to the server
      */
-    self.updates = []
     
     let interval = datetime.timeIntervalSince1970
-    
-    let group_id = self.formatter.string(from: datetime)
     
     if interval > self.dayLast + self.dayInterval {
       self.totalDays += 1
@@ -168,19 +177,11 @@ open class Tars {
     // self.blend(x: x, y: y, datetime: datetime)
     self.lastRecord = datetime.timeIntervalSince1970
     
-    if interval > self.updateFrequency + self.updateLast {
-      if self.pointTally >= 1  {
-        // Score the locations for labeling
-        self.labelClusters()
-        // upload our latest AddC cluster centroids
-        for (idx, rollup) in self.StreamingClusters.clusters.enumerated() {
-          if rollup.count > 0 {
-            let result = ClusterResult(cluster: self.StreamingClusters.clusters[idx], externalId: self.rollupHrId, group_id: group_id)
-            self.updates.append(result)
-          }
-        }
-        self.pointTally = 0
-      }
+    if interval > self.updateFrequency + self.updateLast && self.pointTally >= 100  {
+      // Score the locations for labeling
+      self.labelClusters()
+      self.updates = true
+      self.pointTally = 0
       self.updateLast = interval
     }
     
@@ -198,7 +199,7 @@ open class Tars {
       }
     }
     
-    self.save()
+//    self.save()
     return result
   }
   
