@@ -148,8 +148,8 @@ class MainTarsTests: XCTestCase {
         let result = JSON(data: data)
         if result != JSON.null {
           var ct = 0
-          for i in 0..<min(result.count, 500) {  // for (_, row) in result {
-            print(i)
+          for i in 0..<min(result.count, 5000) {  // for (_, row) in result {
+            print(i, self.realm.objects(Bin.self).count)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
             let y: Double = row["location"]["coordinates"][1].double!

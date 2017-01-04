@@ -32,7 +32,7 @@ open class Cluster: Object {
   dynamic public var neighId: String = ""
   dynamic public var neighDist: Double = DBL_MAX
   dynamic public var timeOfWeekHist: StreamHist? = nil
-  dynamic public var avgBinWidth: Int = 60*30 // entire week broken into 15 minute segments
+  dynamic public var avgBinWidth: Int = 60*60 // entire week broken into 60 minute segments
   
   public var tags = List<Tag>()
   

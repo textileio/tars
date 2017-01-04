@@ -204,10 +204,12 @@ open class AddC {
       pt1.count += pt2.count
       pt1.size += pt2.size
       pt1.tags.append(contentsOf: pt2.tags)
+      pt2.tags.removeAll()
       
       // merge histograms
       if pt2.count > 2 || pt1.ready(pt2.lastUpdate) {
         pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
+        pt2.timeOfWeekHist!.bins.removeAll()
         pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
       }
     }
