@@ -148,7 +148,7 @@ class MainTarsTests: XCTestCase {
         let result = JSON(data: data)
         if result != JSON.null {
           var ct = 0
-          for i in 0..<min(result.count, 50000) {  // for (_, row) in result {
+          for i in 0..<min(result.count, 500) {  // for (_, row) in result {
             print(i)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
