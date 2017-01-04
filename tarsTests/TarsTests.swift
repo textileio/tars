@@ -226,7 +226,7 @@ class MainTarsTests: XCTestCase {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
         let result = JSON(data: data)
         if result != JSON.null {
-          for i in 0..<min(result.count, 10000) { // (_, row) in result {
+          for i in 0..<min(result.count, 2000) { // (_, row) in result {
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
             let y: Double = row["location"]["coordinates"][1].double!
@@ -238,13 +238,11 @@ class MainTarsTests: XCTestCase {
           
           let x = 258565.0 // Tuesday 23:49:25
           if let mostLikelyLocation = UserClusters.mostDenseWeekly(x) { //tuned for 2000 point input
-            print(mostLikelyLocation)
             XCTAssert(abs(mostLikelyLocation.x - 0.0) < 0.01)
             XCTAssert(abs(mostLikelyLocation.y - 0.0) < 0.01)
           } else {
             XCTAssert(false == true)
           }
-          
           UserClusters.printLocationPrediction()
         } else {
           print("Could not get json from file, make sure that file contains valid json.")
