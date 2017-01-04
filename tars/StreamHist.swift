@@ -228,7 +228,7 @@ public class StreamHist: Object {
   }
   
   public var variance: Double? {
-    /*Return the variance of the distribution.*/
+    /* Return the variance of the distribution. */
     if self.total < 2 {
       return nil
     }
