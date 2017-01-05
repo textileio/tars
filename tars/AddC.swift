@@ -40,9 +40,6 @@ open class AddC {
   
   func remove(_ cluster: Cluster) {
     self.unlinkNeighbors(cluster.id)
-    // cluster.tags List
-    // cluster.timeOfWeekHist: StreamHist
-    // cluster.timeOfWeekHist.bins: List
     try! self.realm.write {
       if let hist = cluster.timeOfWeekHist {
         for b in hist.bins {
@@ -59,31 +56,24 @@ open class AddC {
     }
   }
   
-  public func add(x: Double, y: Double, datetime: Date, count: Int = 0) -> (Double, String) {
+  public func add(x: Double, y: Double, datetime: Date, count: Int = 1) -> (Double, String) {
     let cluster = Cluster(x: x, y: y, datetime: datetime)
     cluster.count = count
     return self.add(pt: cluster)
   }
   
-  public func add(pt: (Double,Double), datetime: Date, count: Int = 0) -> (Double, String) {
+  public func add(pt: (Double,Double), datetime: Date, count: Int = 1) -> (Double, String) {
     let cluster = Cluster(x: pt.0, y: pt.1, datetime: datetime)
     cluster.count = count
     return self.add(pt: cluster)
   }
   
   public func add(pt: Cluster) -> (Double, String) {
-    var result: (Double, String) = (DBL_MAX, "")
-    //R try! self.realm.write {
-      result = self._add(pt: pt)
-    //}
-    if self.count == 0 {
-      result = (0.0, pt.id)
-    }
-    return result
+    return self._add(pt: pt)
   }
   
   private func _add(pt: Cluster) -> (Double, String) {//
-    self.total += max(pt.count, 1)
+    self.total += pt.count
     let result = self.step_one(cluster: pt)
     self.step_two()
     self.step_three(cluster: pt)
@@ -109,7 +99,7 @@ open class AddC {
   
   func step_two() {
     // Step 2: Merge the two closest Clusters
-    if self.count >= self.kmax && self.count > 1 {
+    if self.count >= self.kmax {
 //      let sortedClusters = clusters.sorted(byProperty: "neighDist")
 //      if sortedClusters.count > 1 {
       if let a = clusters.sorted(byProperty: "neighDist").first {
@@ -120,15 +110,14 @@ open class AddC {
           }
         }
         self.mergeClusters(pt1: a, pt2: b!)
-        self.remove(b!)
+        if self.kmax <= self.count { // only remove it if Kmax wasn't bumped up by merge step
+          self.remove(b!)
+        }
       }
     }
   }
   
   func step_three(cluster: Cluster) {
-//    try! self.realm.write {
-//      self.realm.add(cluster)
-//    }
     try! self.realm.write {
       if let hist = cluster.timeOfWeekHist {
         for b in hist.bins {
@@ -148,23 +137,21 @@ open class AddC {
   public func batch (points: Array<Cluster>) -> Array<(Double, String)> {
     // No checks, no nothing... just batch processing, pure and simple
     var results: Array<(Double, String)> = []
-    // R try! self.realm.write {
-      for point in points {
-        results.append(self._add(pt: point))
-      }
-    // }
+    for point in points {
+      results.append(self._add(pt: point))
+    }
     return results
   }
   
-  public func trim(p:Double = 0.01) -> Results<Cluster> {
+  public func trim(p:Double = 0.01) -> Array<Cluster> {
     // Return only clusters over threshold.//
     let predicate = NSPredicate(format: "count > %d", 0)
     let all = Array(self.realm.objects(Cluster.self).filter(predicate))
-    let sub = all.map { s in s.size }
+    let sub = all.map { s in s.mass }
     let t = sub.reduce(0, +) / Double(sub.count) * p
-    let predicate2 = NSPredicate(format: "size > %d", t)
-    return self.realm.objects(Cluster.self).filter(predicate2)
-//    return all.filter { $0.size > t }
+    let predicate2 = NSPredicate(format: "mass > %d", Double(t))
+//    return self.realm.objects(Cluster.self).filter(predicate2)
+    return all.filter { $0.mass > t }
     
 //    var predicate = NSPredicate(format: "size > %d", 0.0 )
 //    if let t: Double = self.realm.objects(Cluster.self).average(ofProperty: "size") {
@@ -217,15 +204,15 @@ open class AddC {
   }
   
   public func mergeClusters(pt1: Cluster, pt2: Cluster) {
-    if pt1.count > Int(Double(self.total) * self.fraction) && pt2.count > Int(Double(self.total) * self.fraction) {
+    if self.total > 100 && pt1.count > Int(Double(self.total) * self.fraction) && pt2.count > Int(Double(self.total) * self.fraction) {
       /* this basically says, if we are trying to merge significant clusters, don't. instead make room for more clusters. */
       self.kmax += 1
     } else {
       var nx = pt1.x
       var ny = pt1.y
       if (pt1.x != pt2.x || pt1.y != pt2.y ) {
-        let x = ((pt1.x * pt1.size) + (pt2.x * pt2.size)) / (pt1.size + pt2.size)
-        let y = ((pt1.y * pt1.size) + (pt2.y * pt2.size)) / (pt1.size + pt2.size)
+        let x = ((pt1.x * pt1.mass) + (pt2.x * pt2.mass)) / (pt1.mass + pt2.mass)
+        let y = ((pt1.y * pt1.mass) + (pt2.y * pt2.mass)) / (pt1.mass + pt2.mass)
         nx = x
         ny = y
       }
@@ -233,18 +220,18 @@ open class AddC {
         pt1.x = nx
         pt1.y = ny
         pt1.count += pt2.count
-        pt1.size += pt2.size
+        pt1.mass += pt2.mass
         if pt2.tags.count > pt1.tags.count {
           pt1.tags.removeAll()
           pt1.tags.append(contentsOf: pt2.tags)
           pt2.tags.removeAll()
         }
         // merge histograms
-        if pt2.count > 2 || pt1.ready(pt2.lastUpdate) {
+//        if pt2.count > 1 || pt1.ready(pt2.lastUpdate) {
           pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
           pt2.timeOfWeekHist!.bins.removeAll()
-          pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
-        }
+          pt1.lastUpdate = Date().timeIntervalSince1970
+//        }
       }
       
       self.unlinkNeighbors(pt1.id)
@@ -254,21 +241,21 @@ open class AddC {
   
   public func addClusters(pt1: Cluster, pt2: Cluster) {
 //    if pt1.count > Int(Double(self.total) * 0.1) { // don't bother shifting behemoths 
-      let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
+      let mass = pt1.mass + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
       
       var nx = pt1.x
       var ny = pt1.y
       if (pt1.x != pt2.x || pt1.y != pt2.y ) {
-        let x = pt1.x + (pt2.x - pt1.x) / size
-        let y = pt1.y + (pt2.y - pt1.y) / size
+        let x = pt1.x + (pt2.x - pt1.x) / mass
+        let y = pt1.y + (pt2.y - pt1.y) / mass
         nx = x
         ny = y
       }
       try! self.realm.write {
         pt1.x = nx
         pt1.y = ny
-        pt1.size = size
-        pt1.count += 1
+        pt1.mass = mass
+//        pt1.count += 
         pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
       }
       self.unlinkNeighbors(pt1.id)

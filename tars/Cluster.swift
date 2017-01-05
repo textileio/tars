@@ -23,8 +23,8 @@ open class Tag: Object {
 open class Cluster: Object {
   
   dynamic public var id: String = ""
-  dynamic public var count: Int = 0
-  dynamic public var size: Double = 0.0
+  dynamic public var count: Int = 1
+  dynamic public var mass: Double = 0.0
   dynamic public var x: Double = 0.0
   dynamic public var y: Double = 0.0
   dynamic public var lastUpdate: Double = 0.0

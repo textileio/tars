@@ -34,33 +34,10 @@ class AddCTests: XCTestCase {
     XCTAssert(ac.count < 1)
   }
   
-  func testAdd() {
-    let kmax = 10
-    let ps = FakeRandomPointArray()
-    let ac = AddC(realm: realm, kmax: kmax)
-    for p in ps {
-      _ = ac.add(pt: p, datetime: self.now)
-    }
-    
-    XCTAssert(ac.count == kmax)
-  }
-  
-  func testBatch() {
-    let kmax = 10
-    let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
-    let ac = AddC(realm: realm, kmax: kmax)
-    
-    XCTAssert(ac.count == 0)
-    _ = ac.batch(points: clusters)
-    XCTAssert(ac.count == kmax)
-  }
-  
   func testCompareBatchAdd() {
-    let kmax = 10
-    let pcount = 100
+    let pcount = 22
     let ps = FakeRandomPointArray(n:pcount)
-    let ac1 = AddC(realm: realm, kmax: kmax)
+    let ac1 = AddC(realm: realm)
     for p in ps {
       _ = ac1.add(pt: p, datetime: self.now)
     }
@@ -68,7 +45,6 @@ class AddCTests: XCTestCase {
     for ab in ac1.clusters {
       sumCount += ab.count
     }
-    print(pcount, sumCount)
     XCTAssert(sumCount == pcount)
   }
   
@@ -80,7 +56,7 @@ class AddCTests: XCTestCase {
     XCTAssert(ac.count == ac.clusters.count)
     XCTAssert(ac.clusters.count == 0)
     _ = ac.batch(points: clusters)
-    XCTAssert(ac.clusters.count == kmax)
+    XCTAssert(ac.clusters.count == ac.kmax)
   }
   
   func testCluster() {
@@ -93,7 +69,7 @@ class AddCTests: XCTestCase {
     let ac = AddC(realm: realm, kmax: kmax)
     
     _ = ac.batch(points: clusters)
-    let result = ac.trim(p: 0.2)
+    let result = ac.trim(p: 0.9)
     // not coming out true all the time... need to dig deeper.
     // might be my random Gaussian method doesn't match python's close enough
     print(result.count, means.count)

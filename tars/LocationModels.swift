@@ -21,20 +21,20 @@ public extension Tars {
     let workIndices = workScores.map{ $0 > workThreshold}
     
     // upload our latest AddC cluster centroids
-    for (idx, rollup) in self.StreamingClusters.clusters.enumerated() {
+    for (idx, rollup) in self.addc.clusters.enumerated() {
       if rollup.count > 0 {
         try! self.realm.write {
-          for tag in self.StreamingClusters.clusters[idx].tags {
+          for tag in self.addc.clusters[idx].tags {
             self.realm.delete(tag)
-            self.StreamingClusters.clusters[idx].tags.removeAll()
+            self.addc.clusters[idx].tags.removeAll()
           }
           if idx == homeIndex {
             let tag = Tag(text: "home", score: homeBest!)
-            self.StreamingClusters.clusters[idx].tags.append(tag)
+            self.addc.clusters[idx].tags.append(tag)
           }
           if workIndices[idx] == true {
             let tag = Tag(text: "work", score: workScores[idx])
-            self.StreamingClusters.clusters[idx].tags.append(tag)
+            self.addc.clusters[idx].tags.append(tag)
           }
         }
       }
@@ -54,7 +54,7 @@ public extension Tars {
     /* calculates the global density across all known clusters at a time, at */
     var globalDensity = 0.0
     var count = 0.1
-    for cluster in self.StreamingClusters.clusters {
+    for cluster in self.addc.clusters {
       if let h = cluster.timeOfWeekHist {
         globalDensity += h.density(p)
         count += 1
@@ -78,7 +78,7 @@ public extension Tars {
     var g = 0.0
     var days = 0
     var densityMax = 0.0
-    var result: Cluster = self.StreamingClusters.clusters.first!
+    var result: Cluster = self.addc.clusters.first!
     while g == 0.0 && days < 7 {
       g = self.globalDensityWeekly(x)
       var tries = 0
@@ -86,7 +86,7 @@ public extension Tars {
         g = self.globalDensityWeekly(x - 450*Double(tries))
         tries += 1
       }
-      for cluster in self.StreamingClusters.clusters {
+      for cluster in self.addc.clusters {
         if let h = cluster.timeOfWeekHist {
           let density = h.gpdf(g: g, x: x)
           if density > densityMax {
@@ -129,7 +129,7 @@ public extension Tars {
   
   public func homeScores() -> [Double] {
     var scores = [Double]()
-    for c in self.StreamingClusters.clusters {
+    for c in self.addc.clusters {
       scores.append(self.homeScore(c))
     }
     return scores
@@ -157,7 +157,7 @@ public extension Tars {
   
   public func workScores() -> [Double] {
     var scores = [Double]()
-    for c in self.StreamingClusters.clusters {
+    for c in self.addc.clusters {
       scores.append(self.workScore(c))
     }
     return scores

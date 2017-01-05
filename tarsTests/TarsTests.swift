@@ -179,7 +179,7 @@ class MainTarsTests: XCTestCase {
                 "type": "Feature",
                 "properties": [
                   "label": display,
-                  "size": update.size,
+                  "mass": update.mass,
                   "count": update.count
 //                  , "bin_values": bin_values
 //                  , "bin_counts": bin_counts
