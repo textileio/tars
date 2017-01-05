@@ -143,21 +143,11 @@ open class AddC {
     return results
   }
   
-  public func trim(p:Double = 0.01) -> Array<Cluster> {
+  public func trim(p:Double = 0.01) -> Results<Cluster> {
     // Return only clusters over threshold.//
-    let predicate = NSPredicate(format: "count > %d", 0)
-    let all = Array(self.realm.objects(Cluster.self).filter(predicate))
-    let sub = all.map { s in s.mass }
-    let t = sub.reduce(0, +) / Double(sub.count) * (1.0-p)
-    let predicate2 = NSPredicate(format: "mass > %d", Double(t))
-//    return self.realm.objects(Cluster.self).filter(predicate2)
-    return all.filter { $0.mass > t }
-    
-//    var predicate = NSPredicate(format: "size > %d", 0.0 )
-//    if let t: Double = self.realm.objects(Cluster.self).average(ofProperty: "size") {
-//      predicate = NSPredicate(format: "size > %d", Double(t * p) )
-//    }
-//    return self.realm.objects(Cluster.self).filter(predicate)
+    let t = self.realm.objects(Cluster.self).average(ofProperty: "mass") ?? 0.0
+    let predicate2 = NSPredicate(format: "mass > %f", t * (1.0-p))
+    return self.realm.objects(Cluster.self).filter(predicate2)
   }
   
   
