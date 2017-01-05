@@ -10,6 +10,8 @@ open class AddC {
   
   public var kmax: Int
   public var total: Int = 0
+  public var fraction: Double = 0.01 // used for kmax growth
+  
 //  public var clusters: Results<Cluster>
   private let realm: Realm!
   
@@ -108,13 +110,13 @@ open class AddC {
   func step_two() {
     // Step 2: Merge the two closest Clusters
     if self.count >= self.kmax && self.count > 1 {
-      let sortedClusters = clusters.sorted(byProperty: "neighDist")
-      if sortedClusters.count > 1 {
-        let a = sortedClusters[0]
+//      let sortedClusters = clusters.sorted(byProperty: "neighDist")
+//      if sortedClusters.count > 1 {
+      if let a = clusters.sorted(byProperty: "neighDist").first {
         var b: Cluster?
-        for i in 1..<sortedClusters.count{
-          if sortedClusters[i].id == a.neighId {
-            b = sortedClusters[i]
+        for g in clusters.sorted(byProperty: "neighDist") {
+          if g.id == a.neighId {
+            b = g
           }
         }
         self.mergeClusters(pt1: a, pt2: b!)
@@ -124,9 +126,22 @@ open class AddC {
   }
   
   func step_three(cluster: Cluster) {
+//    try! self.realm.write {
+//      self.realm.add(cluster)
+//    }
     try! self.realm.write {
+      if let hist = cluster.timeOfWeekHist {
+        for b in hist.bins {
+          self.realm.add(b)
+        }
+        self.realm.add(hist)
+      }
+      for t in cluster.tags {
+        self.realm.add(t)
+      }
       self.realm.add(cluster)
     }
+    
     self.calculateNeighbors()
   }
   
@@ -141,34 +156,41 @@ open class AddC {
     return results
   }
   
-  public func trim(p:Double = 0.01) -> Array<Cluster> {
+  public func trim(p:Double = 0.01) -> Results<Cluster> {
     // Return only clusters over threshold.//
     let predicate = NSPredicate(format: "count > %d", 0)
-    let all = Array(clusters.filter(predicate))
+    let all = Array(self.realm.objects(Cluster.self).filter(predicate))
     let sub = all.map { s in s.size }
     let t = sub.reduce(0, +) / Double(sub.count) * p
-    return all.filter { $0.size > t }
+    let predicate2 = NSPredicate(format: "size > %d", t)
+    return self.realm.objects(Cluster.self).filter(predicate2)
+//    return all.filter { $0.size > t }
+    
+//    var predicate = NSPredicate(format: "size > %d", 0.0 )
+//    if let t: Double = self.realm.objects(Cluster.self).average(ofProperty: "size") {
+//      predicate = NSPredicate(format: "size > %d", Double(t * p) )
+//    }
+//    return self.realm.objects(Cluster.self).filter(predicate)
   }
   
   
   public func limit(_ p: Int = 0) -> Results<Cluster> {
     // Return only clusters over threshold.//
     let predicate = NSPredicate(format: "count > %d", 0)
-    return clusters.filter(predicate)
+    return self.realm.objects(Cluster.self).filter(predicate)
   }
   
   public func unlinkNeighbors(_ id: String) {
     let predicate = NSPredicate(format: "neighId = %@", id)
-    let all = clusters.filter(predicate)
     try! self.realm.write {
+      let all = self.realm.objects(Cluster.self).filter(predicate)
       all.setValue("", forKey: "neighId")
       all.setValue(DBL_MAX, forKey: "neighDist")
     }
   }
   
   func calculateNeighbors(){
-    let orphans = clusters.filter("neighId = ''")
-    for orphan in orphans {
+    for orphan in self.realm.objects(Cluster.self).filter("neighId = ''") {
       var minDist = DBL_MAX
       var neighId = ""
       for cluster in self.clusters {
@@ -186,6 +208,7 @@ open class AddC {
           }
         }
       }
+      
       try! self.realm.write {
         orphan.neighDist = minDist
         orphan.neighId = neighId
@@ -194,34 +217,43 @@ open class AddC {
   }
   
   public func mergeClusters(pt1: Cluster, pt2: Cluster) {
-    var nx = pt1.x
-    var ny = pt1.y
-    if (pt1.x != pt2.x || pt1.y != pt2.y ) {
-      let x = ((pt1.x * pt1.size) + (pt2.x * pt2.size)) / (pt1.size + pt2.size)
-      let y = ((pt1.y * pt1.size) + (pt2.y * pt2.size)) / (pt1.size + pt2.size)
-      nx = x
-      ny = y
-    }
-    try! self.realm.write {
-      pt1.x = nx
-      pt1.y = ny
-      pt1.count += pt2.count
-      pt1.size += pt2.size
-      
-      // merge histograms
-      if pt2.count > 2 || pt1.ready(pt2.lastUpdate) {
-        pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
-        pt2.timeOfWeekHist!.bins.removeAll()
-        pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
+    if pt1.count > Int(Double(self.total) * self.fraction) && pt2.count > Int(Double(self.total) * self.fraction) {
+      /* this basically says, if we are trying to merge significant clusters, don't. instead make room for more clusters. */
+      self.kmax += 1
+    } else {
+      var nx = pt1.x
+      var ny = pt1.y
+      if (pt1.x != pt2.x || pt1.y != pt2.y ) {
+        let x = ((pt1.x * pt1.size) + (pt2.x * pt2.size)) / (pt1.size + pt2.size)
+        let y = ((pt1.y * pt1.size) + (pt2.y * pt2.size)) / (pt1.size + pt2.size)
+        nx = x
+        ny = y
       }
+      try! self.realm.write {
+        pt1.x = nx
+        pt1.y = ny
+        pt1.count += pt2.count
+        pt1.size += pt2.size
+        if pt2.tags.count > pt1.tags.count {
+          pt1.tags.removeAll()
+          pt1.tags.append(contentsOf: pt2.tags)
+          pt2.tags.removeAll()
+        }
+        // merge histograms
+        if pt2.count > 2 || pt1.ready(pt2.lastUpdate) {
+          pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
+          pt2.timeOfWeekHist!.bins.removeAll()
+          pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
+        }
+      }
+      
+      self.unlinkNeighbors(pt1.id)
     }
-    
-    self.unlinkNeighbors(pt1.id)
-    self.calculateNeighbors()
+//    self.calculateNeighbors()
   }
   
   public func addClusters(pt1: Cluster, pt2: Cluster) {
-    if pt.count > Int(Double(self.total) * 0.1) { // don't bother shifting behemoths 
+//    if pt1.count > Int(Double(self.total) * 0.1) { // don't bother shifting behemoths 
       let size = pt1.size + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
       
       var nx = pt1.x
@@ -242,5 +274,5 @@ open class AddC {
       self.unlinkNeighbors(pt1.id)
       self.calculateNeighbors()
     }
-  }
+//  }
 }

@@ -128,7 +128,6 @@
 		A27C78C71DE4E8680078B795 /* tars */ = {
 			isa = PBXGroup;
 			children = (
-				A27C78C81DE4E8680078B795 /* tars.h */,
 				A27C78E21DE4E9000078B795 /* AddC.swift */,
 				A29232D71E07218900237D25 /* Bin.swift */,
 				A29232D51E07216A00237D25 /* Cluster.swift */,
@@ -136,6 +135,7 @@
 				A27C78C91DE4E8680078B795 /* Info.plist */,
 				A223027A1E083A0100E247BC /* Results.swift */,
 				A2DE71711E02670D00F922CE /* StreamHist.swift */,
+				A27C78C81DE4E8680078B795 /* tars.h */,
 				A2E57BA81DF752D100994825 /* Tars.swift */,
 				A2F03A4A1DF08C2A005DB801 /* util.swift */,
 			);

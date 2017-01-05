@@ -22,6 +22,7 @@ public class ParametersBackup: Object {
   public dynamic var lastRecord: Double = 0
   
   public dynamic var totalDays: Int = 0
+  public dynamic var kmax: Int = 0
   
   public dynamic var updateLast: Double = 0
   

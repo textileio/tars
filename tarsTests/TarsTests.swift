@@ -142,14 +142,15 @@ class MainTarsTests: XCTestCase {
     let testBundle = Bundle(for: type(of: self))
     var geoJson: [JSON] = []
     
-    if let path = testBundle.path(forResource: "points", ofType: "json") {
+    if let path = testBundle.path(forResource: "points0", ofType: "json") {
       do {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
         let result = JSON(data: data)
         if result != JSON.null {
           var ct = 0
-          for i in 0..<min(result.count, 5000) {  // for (_, row) in result {
-            print(i, self.realm.objects(Bin.self).count)
+          for i in 0..<min(result.count, 15000) {  // for (_, row) in result {
+//            if i%12 < 5 {
+            print(i, self.realm.objects(Bin.self).count, UserClusters.StreamingClusters.kmax)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
             let y: Double = row["location"]["coordinates"][1].double!
@@ -159,16 +160,13 @@ class MainTarsTests: XCTestCase {
             
             _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
             
-            try! self.realm.write {
-              self.realm.delete(self.realm.objects(ClusterResult.self))
-              self.realm.delete(self.realm.objects(BinResult.self))
-            }
             ct += 1
+//            }
           }
           print("total", ct)
           for update in UserClusters.StreamingClusters.clusters
           {
-            if update.size > 50 {
+            if update.size > 6 {
               var bin_values: Array<Double> = []
               var bin_counts: Array<Int> = []
               for bin in (update.timeOfWeekHist?.bins)! {
@@ -186,9 +184,9 @@ class MainTarsTests: XCTestCase {
                 "properties": [
                   "label": display,
                   "size": update.size,
-                  "count": update.count,
-                  "bin_values": bin_values,
-                  "bin_counts": bin_counts
+                  "count": update.count
+//                  , "bin_values": bin_values
+//                  , "bin_counts": bin_counts
                 ],
                 "geometry": [
                   "type": "Point",
