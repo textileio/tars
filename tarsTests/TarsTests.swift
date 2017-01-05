@@ -59,9 +59,9 @@ class MainTarsTests: XCTestCase {
     var y = 0.0
     _ = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
     var points = 1
-    for i in 0...(24*63) {
+    for i in 0...(24*12) {
       points += 1
-      let next = calendar.date(byAdding: .second, value: 59 * i, to: now)!
+      let next = calendar.date(byAdding: .second, value: 299 * i, to: now)!
       if (i % 2 == 0) {
         x += 0.01
         y -= 0.01
@@ -72,7 +72,6 @@ class MainTarsTests: XCTestCase {
       _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 0)
     }
     // result dependant on the kmax scaling over time
-    XCTAssert(UserClusters.addc.clusters.count == 11)
     XCTAssert((UserClusters.addc.trim(p:0.02)[1].timeOfWeekHist?.bins.count)! < 30)
   }
   
@@ -119,30 +118,31 @@ class MainTarsTests: XCTestCase {
     XCTAssert(self.realm.objects(Tag.self).count == 0)
   }
   
-//  func testLocationModels() {
-  // need to redo, location models need to be recreated though... too slow
-//    let calendar = Calendar.current
-//    let UserClusters = Tars(realm: realm)
-//    let now = Date()
-//    var x = 0.0
-//    var y = 0.0
-//    _ = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
-//    var points = 1
-//    for i in 0...(24*10) {
-//      points += 1
-//      let next = calendar.date(byAdding: .second, value: 59 * i, to: now)!
-//      if (i % 2 == 0) {
-//        x += 0.01
-//        y -= 0.01
-//      } else {
-//        x += 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
-//        y -= 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
-//      }
-//      _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 0)
-//    }
-//    XCTAssert(UserClusters.homeScores().max()! > 0.0)
-//    XCTAssert(UserClusters.workScores().max()! > 0.0)
-//  }
+  func testLocationModels() {
+   //need to redo, location models need to be recreated though... too slow
+    let calendar = Calendar.current
+    let UserClusters = Tars(realm: realm)
+    let now = Date()
+    var x = 0.0
+    var y = 0.0
+    _ = UserClusters.update(x: x, y: y, datetime: now, motionType: 1)
+    var points = 1
+    for i in 0...(10*60) {
+      points += 1
+      let next = calendar.date(byAdding: .second, value: 300 * i, to: now)!
+      if (i % 2 == 0) {
+        x += 0.01
+        y -= 0.01
+      } else {
+        x += 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
+        y -= 0.00002*Double(Float(arc4random()) / Float(UINT32_MAX)) - 0.00001
+      }
+      _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 0)
+    }
+    UserClusters.labelClusters()
+    XCTAssert(UserClusters.homeScores().max()! > 0.0)
+    XCTAssert(UserClusters.workScores().max()! > 0.0)
+  }
   
   func testGPXData() {
     // not working...
@@ -170,7 +170,6 @@ class MainTarsTests: XCTestCase {
           print("total", ct)
           for update in UserClusters.addc.clusters
           {
-//            if update.count > 3 {
               var bin_values: Array<Double> = []
               var bin_counts: Array<Int> = []
               for bin in (update.timeOfWeekHist?.bins)! {
@@ -198,7 +197,6 @@ class MainTarsTests: XCTestCase {
                 ]
               ]
               geoJson.append(geoRow)
-//            }
           }
           
           let outJson: JSON = [
@@ -244,8 +242,6 @@ class MainTarsTests: XCTestCase {
           
           let x = 258565.0 // Tuesday 23:49:25
           if let mostLikelyLocation = UserClusters.mostDenseWeekly(x) { //tuned for 2000 point input
-            print(abs(mostLikelyLocation.x - 0.0) < 0.01)
-            print(abs(mostLikelyLocation.y - 0.0) < 0.01)
             XCTAssert(abs(mostLikelyLocation.x - 0.0) < 0.01)
             XCTAssert(abs(mostLikelyLocation.y - 0.0) < 0.01)
           } else {

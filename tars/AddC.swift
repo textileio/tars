@@ -177,7 +177,7 @@ open class AddC {
   }
   
   public func mergeClusters(pt1: Cluster, pt2: Cluster) {
-    let base = Int(log(Double(self.total)))
+    let base = Int(sqrt(log(Double(self.total))))
     if self.total > 100 && pt1.count > base && pt2.count > base {
       /* this basically says, if we are trying to merge significant clusters, don't. instead make room for more clusters. */
       self.kmax += 1

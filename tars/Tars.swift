@@ -163,8 +163,6 @@ open class Tars {
         result = self.addc.add(x: x, y: y, datetime: datetime)
         self.pointTally+=1
       }
-    } else {
-      self.blend(x: x, y: y, datetime: datetime)
     }
     
     if interval > self.updateFrequency + self.updateLast && self.pointTally >= 100  {
