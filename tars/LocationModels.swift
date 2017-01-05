@@ -187,4 +187,23 @@ public extension Tars {
       //      }
     }
   }
+  
+  public func createPrediction(_ now: Double = 0) -> (Double, String, Double, Double, String) {
+    if let c = self.mostDenseWeekly(now) {
+      let labels = Array(c.tags).map({ $0.text })
+      return (now, c.id, c.x, c.y, labels.joined(separator: ":"))
+    } else {
+      return (now, "", DBL_MAX, DBL_MAX, "")
+    }
+  }
+  
+  public func createPrediction(interval: Double = 600, start: Double = 0.0, end: Double = 3600 * 24 * 7.0) -> Array<(Double, String, Double, Double, String)> {
+    self.labelClusters()
+    var results = Array<(Double, String, Double, Double, String)>()
+    for i in Int(floor(start/interval))..<Int(floor(end/interval)) {
+      let now = Double(i) * interval
+      results.append(createPrediction(now))
+    }
+    return results
+  }
 }
