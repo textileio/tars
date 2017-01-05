@@ -39,7 +39,7 @@ class MainTarsTests: XCTestCase {
   
   func testCreateChain() {
     let UserClusters = Tars(realm: realm)
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 0)
+    XCTAssert(UserClusters.addc.clusters.count == 0)
     UserClusters.clearAll()
   }
   
@@ -72,9 +72,9 @@ class MainTarsTests: XCTestCase {
       _ = UserClusters.update(x: x, y: y, datetime: next, motionType: 0)
     }
     // result dependant on the kmax scaling over time
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 11)
-    XCTAssert(UserClusters.StreamingClusters.kmax == 11)
-    XCTAssert((UserClusters.StreamingClusters.trim(p:0.1)[1].timeOfWeekHist?.bins.count)! < 30)
+    XCTAssert(UserClusters.addc.clusters.count == 11)
+    XCTAssert(UserClusters.addc.kmax == 11)
+    XCTAssert((UserClusters.addc.trim(p:0.1)[1].timeOfWeekHist?.bins.count)! < 30)
   }
   
   func testReloadClusters() {
@@ -102,11 +102,11 @@ class MainTarsTests: XCTestCase {
     }
     
     // result dependant on the kmax scaling through time
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == 11)
+    XCTAssert(UserClusters.addc.clusters.count == 11)
     
     let UserClusters2 = Tars(realm: realm)
     
-    XCTAssert(UserClusters.StreamingClusters.clusters.count == UserClusters2.StreamingClusters.clusters.count)
+    XCTAssert(UserClusters.addc.clusters.count == UserClusters2.addc.clusters.count)
     
     UserClusters.clearAll()
     UserClusters2.clearAll()
@@ -142,31 +142,27 @@ class MainTarsTests: XCTestCase {
     let testBundle = Bundle(for: type(of: self))
     var geoJson: [JSON] = []
     
-    if let path = testBundle.path(forResource: "points0", ofType: "json") {
+    if let path = testBundle.path(forResource: "points", ofType: "json") {
       do {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
         let result = JSON(data: data)
         if result != JSON.null {
           var ct = 0
-          for i in 0..<min(result.count, 15000) {  // for (_, row) in result {
-//            if i%12 < 5 {
-            print(i, self.realm.objects(Bin.self).count, UserClusters.StreamingClusters.kmax)
+          for i in 0..<min(result.count, 100) {
+            print(i, self.realm.objects(Bin.self).count, UserClusters.addc.kmax)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
             let y: Double = row["location"]["coordinates"][1].double!
             let motionType: Int = row["motion_type"].int!
             let epoch: Int = Int(row["id"][1]["epoch_time"].double!)
             let date = Date(timeIntervalSince1970: TimeInterval(epoch))
-            
             _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
-            
             ct += 1
-//            }
           }
           print("total", ct)
-          for update in UserClusters.StreamingClusters.clusters
+          for update in UserClusters.addc.clusters
           {
-            if update.size > 6 {
+            if update.count > 3 {
               var bin_values: Array<Double> = []
               var bin_counts: Array<Int> = []
               for bin in (update.timeOfWeekHist?.bins)! {

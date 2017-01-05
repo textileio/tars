@@ -15,7 +15,7 @@ open class AddC {
 //  public var clusters: Results<Cluster>
   private let realm: Realm!
   
-  public init(realm: Realm, kmax: Int = 10) {
+  public init(realm: Realm, kmax: Int = 20) {
     self.realm = realm 
     self.kmax = kmax
     for cluster in self.clusters {

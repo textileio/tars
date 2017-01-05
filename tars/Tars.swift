@@ -31,9 +31,6 @@ open class Tars {
   public var updateFrequency: Double = 3600 * 24 // how often to spit out cluster updates, default 1hr
   public var updateLast: Double = 0
   
-//  private var streamKmax: Int = 5
-//  private var hrKmax: Int = 6
-//  private var dayKmax: Int = 50
   public var totalDays: Int = 0
   
   private var lastX: Double = DBL_MAX
@@ -42,7 +39,7 @@ open class Tars {
   public var updates: Bool = false
   
   // each of our different cluster sets
-  public var StreamingClusters: AddC
+  public var addc: AddC
   
   public let realm: Realm!
   
@@ -50,7 +47,7 @@ open class Tars {
     self.hrLast = 0
     self.dayLast = 0
     self.realm = realm
-    self.StreamingClusters = AddC(realm: realm)
+    self.addc = AddC(realm: realm)
   }
   
   private var formatter: ISO8601DateFormatter {
@@ -60,7 +57,7 @@ open class Tars {
   
   public func clearAll(){
     // Clear old clusters
-    self.StreamingClusters.clearAll()
+    self.addc.clearAll()
     try! self.realm.write {
       self.realm.delete(realm.objects(ParametersBackup.self))
     }
@@ -84,7 +81,7 @@ open class Tars {
       status.lastRecord   = self.lastRecord
       status.updateLast   = self.updateLast
       status.totalDays    = self.totalDays
-      status.kmax         = self.StreamingClusters.kmax
+      status.kmax         = self.addc.kmax
       realm.add(status, update: true)
     }
   }
@@ -101,8 +98,7 @@ open class Tars {
         self.updateLast   = status.updateLast
         self.totalDays    = status.totalDays
       }
-      self.StreamingClusters.kmax = status.kmax
-//      self.incrementKmax()
+      self.addc.kmax = status.kmax
     }
   }
   
@@ -114,7 +110,6 @@ open class Tars {
      * time difference. Add buffer points to the clustering for that location
      */
     let timeDiff = (datetime.timeIntervalSince1970 - self.lastRecord) / 60.0
-//    var additions: Array<Cluster> = []
     if self.lastX < DBL_MAX {
       let distance = Haversine(x1: self.lastX, y1: self.lastY, x2: x, y2: y)
       // are the points reasonably close...
@@ -123,39 +118,19 @@ open class Tars {
         if timeDiff < 120 && timeDiff > 5 {
           let count = Int(timeDiff) // one for every 30 seconds
           // adds a bunch more records of that last point where we dwelled
-//          let cluster = Cluster(x: self.lastX, y: self.lastY, datetime: datetime)
-//          cluster.count = count
-//          additions.append(cluster)
-          _ = self.StreamingClusters.add(x: self.lastX, y: self.lastY, datetime: datetime, count: count)
+          _ = self.addc.add(x: self.lastX, y: self.lastY, datetime: datetime, count: count)
         }
       }
     }
-//    if additions.count > 0 {
-//      _ = self.StreamingClusters.batch(points: additions)
-//    }
   }
-  
-//  open func incrementKmax() {
-//    var new = 5
-//    if self.totalDays > 90 {
-//      new = 29 + Int(self.totalDays / 180)
-//    } else if self.totalDays > 30 { // first 3 months
-//      new = 26 + Int(self.totalDays / 10)
-//    } else if self.totalDays > 5 { // up to a month
-//      new = 20 + Int(self.totalDays / 5)
-//    } else { // first short week
-//      new = 5 + Int(self.totalDays) * 3
-//    }
-////    self.StreamingClusters.kmax = new
-//  }
   
   open func getCurrent() -> Array<ClusterResult>{
     // upload our latest AddC cluster centroids
     let group_id = self.formatter.string(from: Date())
     var current: Array<ClusterResult> = []
-    for (idx, rollup) in self.StreamingClusters.clusters.enumerated() {
+    for (idx, rollup) in self.addc.clusters.enumerated() {
       if rollup.count > 0 {
-        let result = ClusterResult(cluster: self.StreamingClusters.clusters[idx], externalId: self.rollupHrId, group_id: group_id)
+        let result = ClusterResult(cluster: self.addc.clusters[idx], externalId: self.rollupHrId, group_id: group_id)
         current.append(result)
       }
     }
@@ -171,36 +146,30 @@ open class Tars {
     
     let interval = datetime.timeIntervalSince1970
     
-//    if interval > self.dayLast + self.dayInterval {
-//      self.totalDays += 1
-//      self.incrementKmax()
-//      self.dayLast = interval
-//    }
-    
     // don't need as long as loction manager is sending data while at rest
     // self.blend(x: x, y: y, datetime: datetime)
     self.lastRecord = datetime.timeIntervalSince1970
     
-    if interval > self.updateFrequency + self.updateLast && self.pointTally >= 100  {
-      // Score the locations for labeling
-//      self.labelClusters()
-      self.updates = true
-      self.pointTally = 0
-      self.updateLast = interval
-    }
-    
     var result: (Double, String) = (0.0, "")
     if motionType == 0 {
-      result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
+      result = self.addc.add(x: x, y: y, datetime: datetime)
       self.pointTally+=1
       self.lastX = x
       self.lastY = y
     } else if motionType == 1 {
       // only clusters points from walking if they are within 50m of the last Static point
       if Haversine(x1: x, y1: y, x2: self.lastX, y2: self.lastY) < 50 {
-        result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
+        result = self.addc.add(x: x, y: y, datetime: datetime)
         self.pointTally+=1
       }
+    }
+    
+    if interval > self.updateFrequency + self.updateLast && self.pointTally >= 100  {
+      // Score the locations for labeling
+      self.labelClusters()
+      self.updates = true
+      self.pointTally = 0
+      self.updateLast = interval
     }
     
     self.save()
