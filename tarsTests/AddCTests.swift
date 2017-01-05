@@ -62,18 +62,15 @@ class AddCTests: XCTestCase {
   func testCluster() {
     let means: Array<(Double, Double)> = [(0.6, -0.5), (-0.3, 0.8), (0.2, 0.4)]
     let sd: Double = 0.03
-    let ps = FakeClusterPointArray(n: 200, means: means, sd: sd)
-    
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
+    let ps = FakeClusterPointArray(n: 50, means: means, sd: sd)
     let kmax=6
     let ac = AddC(realm: realm, kmax: kmax)
-    
-    _ = ac.batch(points: clusters)
-    let result = ac.trim(p: 0.9)
+    for p in ps {
+      _ = ac.add(pt: p, datetime: self.now)
+    }
     // not coming out true all the time... need to dig deeper.
     // might be my random Gaussian method doesn't match python's close enough
-    print(result.count, means.count)
-    XCTAssert(result.count == means.count)
+    XCTAssert(ac.trim(p: 0.02).count == means.count)
   }
   
   func testRepeatingPoint() {
@@ -82,7 +79,7 @@ class AddCTests: XCTestCase {
     for _ in 0...100 {
       _ = ac.add(x: 0.3, y: 0.8001, datetime: self.now)
     }
-    XCTAssert(ac.trim(p: 0.2).count == 1)
+    XCTAssert(ac.trim(p: 0.02).count == 1)
     _ = ac.add(x: 0.31, y: 7, datetime: self.now)
     _ = ac.add(x: 0.41, y: 7, datetime: self.now)
     _ = ac.add(x: 0.51, y: 7, datetime: self.now)
@@ -175,17 +172,6 @@ class AddCTests: XCTestCase {
     measure {
       let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
       _ = ac.batch(points: clusters)
-    }
-  }
-  
-  func testClusterTrimQuickly() {
-    let kmax = 10
-    let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
-    let ac = AddC(realm: realm, kmax: kmax)
-    _ = ac.batch(points: clusters)
-    measure {
-      _ = ac.trim(p: 0.2)
     }
   }
 }

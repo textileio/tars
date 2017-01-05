@@ -148,7 +148,7 @@ open class AddC {
     let predicate = NSPredicate(format: "count > %d", 0)
     let all = Array(self.realm.objects(Cluster.self).filter(predicate))
     let sub = all.map { s in s.mass }
-    let t = sub.reduce(0, +) / Double(sub.count) * p
+    let t = sub.reduce(0, +) / Double(sub.count) * (1.0-p)
     let predicate2 = NSPredicate(format: "mass > %d", Double(t))
 //    return self.realm.objects(Cluster.self).filter(predicate2)
     return all.filter { $0.mass > t }
