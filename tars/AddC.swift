@@ -10,12 +10,11 @@ open class AddC {
   
   public var kmax: Int
   public var total: Int = 0
-  public var fraction: Double = 0.01 // used for kmax growth
   
 //  public var clusters: Results<Cluster>
   private let realm: Realm!
   
-  public init(realm: Realm, kmax: Int = 20) {
+  public init(realm: Realm, kmax: Int = 5) {
     self.realm = realm 
     self.kmax = kmax
     for cluster in self.clusters {
@@ -57,51 +56,42 @@ open class AddC {
   }
   
   public func add(x: Double, y: Double, datetime: Date, count: Int = 1) -> (Double, String) {
-    let cluster = Cluster(x: x, y: y, datetime: datetime)
-    cluster.count = count
-    return self.add(pt: cluster)
+    return self._add(x: x, y: y, datetime: datetime, count: count)
   }
   
   public func add(pt: (Double,Double), datetime: Date, count: Int = 1) -> (Double, String) {
-    let cluster = Cluster(x: pt.0, y: pt.1, datetime: datetime)
-    cluster.count = count
-    return self.add(pt: cluster)
+    return self._add(x: pt.0, y: pt.1, datetime: datetime, count: count)
   }
   
-  public func add(pt: Cluster) -> (Double, String) {
-    return self._add(pt: pt)
-  }
-  
-  private func _add(pt: Cluster) -> (Double, String) {//
-    self.total += pt.count
-    let result = self.step_one(cluster: pt)
+  private func _add(x: Double, y: Double, datetime: Date, count: Int = 1) -> (Double, String) {//
+    self.total += count
+    let result = self.step_one(x: x, y: y, datetime: datetime, count: count)
     self.step_two()
-    self.step_three(cluster: pt)
+    self.step_three(x: x, y: y, datetime: datetime, count: count)
     return result
   }
   
-  func step_one(cluster: Cluster) -> (Double, String) {
-    
+  func step_one(x: Double, y: Double, datetime: Date, count: Int) -> (Double, String) {
     var minDist = DBL_MAX
-    var neighbor: Cluster = cluster
-    for oldie in self.clusters {
-      if oldie.id != cluster.id {
-        let distance = Haversine(p1: cluster, p2: oldie)
-        if distance < minDist {
-          neighbor = oldie
-          minDist = distance
-        }
+    var id = ""
+    if let firstN: Cluster = self.clusters.first {
+      var neighbor = firstN
+      for oldie in self.clusters {
+          let distance = Haversine(x1: x, y1: y, x2: oldie.x, y2: oldie.y)
+          if distance < minDist {
+            neighbor = oldie
+            minDist = distance
+          }
       }
+      self.addClusters(pt1: neighbor as Cluster, x: x, y: y, datetime: datetime, count: count)
+      id = neighbor.id
     }
-    self.addClusters(pt1: neighbor as Cluster, pt2: cluster)
-    return (minDist, neighbor.id)
+    return (minDist, id)
   }
   
   func step_two() {
     // Step 2: Merge the two closest Clusters
     if self.count >= self.kmax {
-//      let sortedClusters = clusters.sorted(byProperty: "neighDist")
-//      if sortedClusters.count > 1 {
       if let a = clusters.sorted(byProperty: "neighDist").first {
         var b: Cluster?
         for g in clusters.sorted(byProperty: "neighDist") {
@@ -117,7 +107,9 @@ open class AddC {
     }
   }
   
-  func step_three(cluster: Cluster) {
+  func step_three(x: Double, y: Double, datetime: Date, count: Int) {
+    let cluster = Cluster(x: x, y: y, datetime: datetime)
+    cluster.count = count
     try! self.realm.write {
       if let hist = cluster.timeOfWeekHist {
         for b in hist.bins {
@@ -132,15 +124,6 @@ open class AddC {
     }
     
     self.calculateNeighbors()
-  }
-  
-  public func batch (points: Array<Cluster>) -> Array<(Double, String)> {
-    // No checks, no nothing... just batch processing, pure and simple
-    var results: Array<(Double, String)> = []
-    for point in points {
-      results.append(self._add(pt: point))
-    }
-    return results
   }
   
   public func trim(p:Double = 0.01) -> Results<Cluster> {
@@ -194,7 +177,8 @@ open class AddC {
   }
   
   public func mergeClusters(pt1: Cluster, pt2: Cluster) {
-    if self.total > 100 && pt1.count > Int(Double(self.total) * self.fraction) && pt2.count > Int(Double(self.total) * self.fraction) {
+    let base = Int(log(Double(self.total)))
+    if self.total > 100 && pt1.count > base && pt2.count > base {
       /* this basically says, if we are trying to merge significant clusters, don't. instead make room for more clusters. */
       self.kmax += 1
     } else {
@@ -217,39 +201,29 @@ open class AddC {
           pt2.tags.removeAll()
         }
         // merge histograms
-//        if pt2.count > 1 || pt1.ready(pt2.lastUpdate) {
-          pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
-          pt2.timeOfWeekHist!.bins.removeAll()
-          pt1.lastUpdate = Date().timeIntervalSince1970
-//        }
+        pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
+        pt2.timeOfWeekHist!.bins.removeAll()
+        pt1.lastUpdate = Date().timeIntervalSince1970
       }
-      
       self.unlinkNeighbors(pt1.id)
     }
-//    self.calculateNeighbors()
   }
   
-  public func addClusters(pt1: Cluster, pt2: Cluster) {
-//    if pt1.count > Int(Double(self.total) * 0.1) { // don't bother shifting behemoths 
-      let mass = pt1.mass + Double(Kernel().gaussian(pt1: pt1, pt2: pt2))
-      
-      var nx = pt1.x
-      var ny = pt1.y
-      if (pt1.x != pt2.x || pt1.y != pt2.y ) {
-        let x = pt1.x + (pt2.x - pt1.x) / mass
-        let y = pt1.y + (pt2.y - pt1.y) / mass
-        nx = x
-        ny = y
-      }
-      try! self.realm.write {
-        pt1.x = nx
-        pt1.y = ny
-        pt1.mass = mass
-//        pt1.count += 
-        pt1.lastUpdate = max(pt1.lastUpdate, pt2.lastUpdate)
-      }
-      self.unlinkNeighbors(pt1.id)
-      self.calculateNeighbors()
+  public func addClusters(pt1: Cluster, x: Double, y: Double, datetime: Date, count: Int) {
+    let mass = pt1.mass + Double(Kernel().gaussian(x1: pt1.x, y1: pt1.y, x2: x, y2: y))
+    var nx = pt1.x
+    var ny = pt1.y
+    if (pt1.x != x || pt1.y != y ) {
+      nx = pt1.x + (x - pt1.x) / mass
+      ny = pt1.y + (y - pt1.y) / mass
     }
-//  }
+    try! self.realm.write {
+      pt1.x = nx
+      pt1.y = ny
+      pt1.mass = mass
+      pt1.lastUpdate = max(pt1.lastUpdate, datetime.timeIntervalSince1970)
+    }
+    self.unlinkNeighbors(pt1.id)
+    self.calculateNeighbors()
+  }
 }

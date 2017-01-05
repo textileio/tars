@@ -104,10 +104,4 @@ public func !=(lhs: Cluster, rhs: Cluster) -> Bool {
   return !(lhs.id == rhs.id)
 }
 
-//func interact(u: Cluster, v: Cluster) -> Cluster {
-//  return Cluster(
-//    x: (u.x + v.x) / 2.0,
-//    y: (u.y + v.y) / 2.0
-//  )
-//}
 

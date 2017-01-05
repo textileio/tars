@@ -156,7 +156,7 @@ class MainTarsTests: XCTestCase {
         let result = JSON(data: data)
         if result != JSON.null {
           var ct = 0
-          for i in 0..<min(result.count, 100) {
+          for i in 0..<min(result.count, 2500) {
             print(i, self.realm.objects(Bin.self).count, UserClusters.addc.kmax)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
@@ -170,7 +170,7 @@ class MainTarsTests: XCTestCase {
           print("total", ct)
           for update in UserClusters.addc.clusters
           {
-            if update.count > 3 {
+//            if update.count > 3 {
               var bin_values: Array<Double> = []
               var bin_counts: Array<Int> = []
               for bin in (update.timeOfWeekHist?.bins)! {
@@ -198,18 +198,19 @@ class MainTarsTests: XCTestCase {
                 ]
               ]
               geoJson.append(geoRow)
-            }
+//            }
           }
           
           let outJson: JSON = [
             "type": "FeatureCollection",
             "features": geoJson
           ]
-          print("C/P The follwing int geojson.io")
+          print("C/P The follwing into geojson.io")
           print("===============================")
           print(outJson)
           print("===============================")
-          
+          print(UserClusters.addc.kmax)
+          print(UserClusters.addc.count)
         } else {
           print("Could not get json from file, make sure that file contains valid json.")
         }

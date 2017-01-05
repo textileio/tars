@@ -103,6 +103,7 @@ open class Tars {
   }
   
   public func blend(x: Double, y: Double, datetime: Date) {
+    // no longer called since the location manager should handle...
     /*
      * Check if the last point seen was in a reasonable time frame and
      * within a reasonable distance.
@@ -125,6 +126,8 @@ open class Tars {
   }
   
   open func getCurrent() -> Array<ClusterResult>{
+    // update labels on clusters
+    self.labelClusters()
     // upload our latest AddC cluster centroids
     let group_id = self.formatter.string(from: Date())
     var current: Array<ClusterResult> = []
@@ -143,11 +146,9 @@ open class Tars {
      * and then cascades the results up through the other clusters when necessary
      * Returns an array of ClusterUpdates that can be sent to the server
      */
-    
     let interval = datetime.timeIntervalSince1970
     
     // don't need as long as loction manager is sending data while at rest
-    // self.blend(x: x, y: y, datetime: datetime)
     self.lastRecord = datetime.timeIntervalSince1970
     
     var result: (Double, String) = (0.0, "")
@@ -162,16 +163,16 @@ open class Tars {
         result = self.addc.add(x: x, y: y, datetime: datetime)
         self.pointTally+=1
       }
+    } else {
+      self.blend(x: x, y: y, datetime: datetime)
     }
     
     if interval > self.updateFrequency + self.updateLast && self.pointTally >= 100  {
       // Score the locations for labeling
-      self.labelClusters()
       self.updates = true
       self.pointTally = 0
       self.updateLast = interval
     }
-    
     self.save()
     return result
   }

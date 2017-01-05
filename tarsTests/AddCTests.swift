@@ -48,16 +48,16 @@ class AddCTests: XCTestCase {
     XCTAssert(sumCount == pcount)
   }
   
-  func testCallAndClusters(){
-    let kmax = 10
-    let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
-    let ac = AddC(realm: realm, kmax: kmax)
-    XCTAssert(ac.count == ac.clusters.count)
-    XCTAssert(ac.clusters.count == 0)
-    _ = ac.batch(points: clusters)
-    XCTAssert(ac.clusters.count == ac.kmax)
-  }
+//  func testCallAndClusters(){
+//    let kmax = 10
+//    let ps = FakeRandomPointArray()
+//    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
+//    let ac = AddC(realm: realm, kmax: kmax)
+//    XCTAssert(ac.count == ac.clusters.count)
+//    XCTAssert(ac.clusters.count == 0)
+//    _ = ac.batch(points: clusters)
+//    XCTAssert(ac.clusters.count == ac.kmax)
+//  }
   
   func testCluster() {
     let means: Array<(Double, Double)> = [(0.6, -0.5), (-0.3, 0.8), (0.2, 0.4)]
@@ -91,9 +91,12 @@ class AddCTests: XCTestCase {
   func testRestartAddC() {
     let kmax = 6
     let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
+//    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
     let ac1 = AddC(realm: realm, kmax: kmax)
-    _ = ac1.batch(points: clusters)
+    for p in ps {
+      _ = ac1.add(pt: p, datetime: self.now)
+    }
+//    _ = ac1.batch(points: clusters)
 
     let ac2 = AddC(realm: realm, kmax: kmax)
     
@@ -106,10 +109,12 @@ class AddCTests: XCTestCase {
   func testRestartUpdateKmax() {
     let kmax = 6
     let ps = FakeRandomPointArray()
-    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
+//    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
     let ac1 = AddC(realm: realm, kmax: kmax)
-    _ = ac1.batch(points: clusters)
-    
+//    _ = ac1.batch(points: clusters)
+    for p in ps {
+      _ = ac1.add(pt: p, datetime: self.now)
+    }
     let kmax2 = 8
     let ac2 = AddC(realm: realm, kmax: kmax2)
     
@@ -119,8 +124,11 @@ class AddCTests: XCTestCase {
     }
     
     let ps2 = FakeRandomPointArray(n: 10)
-    let clusters2 = ps2.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
-    _ = ac2.batch(points: clusters2)
+//    let clusters2 = ps2.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
+//    _ = ac2.batch(points: clusters2)
+    for p in ps2 {
+      _ = ac2.add(pt: p, datetime: self.now)
+    }
     XCTAssert(ac2.clusters.count == kmax2)
   }
   
@@ -134,7 +142,7 @@ class AddCTests: XCTestCase {
     XCTAssert(ac.count == kmax)
     let cluster = Cluster(x: 0.5, y: 0.5, datetime: self.now)
     cluster.count = 9
-    _ = ac.add(pt: cluster)
+    _ = ac.add(x: 0.5, y: 0.5, datetime: self.now)
     XCTAssert(ac.count == kmax)
   }
   
@@ -161,8 +169,9 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray(n: 10)
     let ac = AddC(realm: self.realm, kmax: kmax)
     measure {
-      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
-      _ = ac.batch(points: clusters)
+      for p in ps {
+        _ = ac.add(pt: p, datetime: self.now)
+      }
     }
   }
   
@@ -171,8 +180,9 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray(n: 250)
     let ac = AddC(realm: realm, kmax: kmax)
     measure {
-      let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
-      _ = ac.batch(points: clusters)
+      for p in ps {
+        _ = ac.add(pt: p, datetime: self.now)
+      }
     }
   }
 }
