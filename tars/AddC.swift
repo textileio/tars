@@ -22,37 +22,12 @@ open class AddC {
     }
   }
   
-  public func clearAll(){
-    // Clear old clusters
-    for cluster in self.clusters {
-      self.remove(cluster)
-    }
-  }
-  
   public var clusters: Results<Cluster> {
     return self.realm.objects(Cluster.self)
   }
   
   public var count: Int {
     return self.clusters.count
-  }
-  
-  func remove(_ cluster: Cluster) {
-    self.unlinkNeighbors(cluster.id)
-    try! self.realm.write {
-      if let hist = cluster.timeOfWeekHist {
-        for b in hist.bins {
-          self.realm.delete(b)
-        }
-        self.realm.delete(hist.bins)
-        self.realm.delete(hist)
-      }
-      for t in cluster.tags {
-        self.realm.delete(t)
-      }
-      self.realm.delete(cluster.tags)
-      self.realm.delete(cluster)
-    }
   }
   
   public func add(x: Double, y: Double, datetime: Date, count: Int = 1) -> (Double, String) {
@@ -108,9 +83,9 @@ open class AddC {
   }
   
   func step_three(x: Double, y: Double, datetime: Date, count: Int) {
-    let cluster = Cluster(x: x, y: y, datetime: datetime)
-    cluster.count = count
     try! self.realm.write {
+      let cluster = Cluster(x: x, y: y, datetime: datetime)
+      cluster.count = count
       if let hist = cluster.timeOfWeekHist {
         for b in hist.bins {
           self.realm.add(b)
@@ -132,7 +107,6 @@ open class AddC {
     let predicate2 = NSPredicate(format: "mass > %f", t * (1.0-p))
     return self.realm.objects(Cluster.self).filter(predicate2)
   }
-  
   
   public func limit(_ p: Int = 0) -> Results<Cluster> {
     // Return only clusters over threshold.//
@@ -202,7 +176,9 @@ open class AddC {
         }
         // merge histograms
         pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
-        pt2.timeOfWeekHist!.bins.removeAll()
+        if pt2.timeOfWeekHist != nil {
+          self.realm.delete(pt2.timeOfWeekHist!.bins)
+        }
         pt1.lastUpdate = Date().timeIntervalSince1970
       }
       self.unlinkNeighbors(pt1.id)
@@ -225,5 +201,37 @@ open class AddC {
     }
     self.unlinkNeighbors(pt1.id)
     self.calculateNeighbors()
+  }
+  
+  public func clearAll(){
+    // Clear old clusters
+    for cluster in self.clusters {
+      self.remove(cluster)
+    }
+  }
+  
+  func remove(_ cluster: Cluster) {
+    self.unlinkNeighbors(cluster.id)
+    try! self.realm.write {
+      if cluster.timeOfWeekHist != nil {
+        if cluster.timeOfWeekHist?.bins != nil {
+          self.realm.delete(cluster.timeOfWeekHist!.bins)
+          self.realm.delete(cluster.timeOfWeekHist!)
+        }
+      }
+      self.realm.delete(cluster.tags)
+//      if let hist = cluster.timeOfWeekHist {
+//        for bin in hist.bins {
+//          self.realm.delete(bin)
+//        }
+//        self.realm.delete(hist.bins)
+//        self.realm.delete(hist)
+//      }
+//      for t in cluster.tags {
+//        self.realm.delete(t)
+//      }
+      self.realm.delete(cluster.tags)
+      self.realm.delete(cluster)
+    }
   }
 }

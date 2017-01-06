@@ -107,7 +107,6 @@ class MainTarsTests: XCTestCase {
     
     let UserClusters2 = Tars(realm: realm)
     
-    print(count, UserClusters2.addc.clusters.count)
     XCTAssert(count == UserClusters2.addc.clusters.count)
     
     UserClusters2.clearAll()
@@ -150,13 +149,13 @@ class MainTarsTests: XCTestCase {
     let testBundle = Bundle(for: type(of: self))
     var geoJson: [JSON] = []
     
-    if let path = testBundle.path(forResource: "points0", ofType: "json") {
+    if let path = testBundle.path(forResource: "points", ofType: "json") {
       do {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
         let result = JSON(data: data)
         if result != JSON.null {
           var ct = 0
-          for i in 0..<min(result.count, 25000) {
+          for i in 0..<min(result.count, 1500) {
             print(i, self.realm.objects(Bin.self).count, UserClusters.addc.kmax)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
@@ -167,7 +166,7 @@ class MainTarsTests: XCTestCase {
             _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
             ct += 1
           }
-          print("total", ct)
+          UserClusters.labelClusters()
           for update in UserClusters.addc.clusters
           {
               var bin_values: Array<Double> = []
@@ -207,6 +206,7 @@ class MainTarsTests: XCTestCase {
           print("===============================")
           print(UserClusters.addc.kmax)
           print(UserClusters.addc.count)
+          print("total", ct)
         } else {
           print("Could not get json from file, make sure that file contains valid json.")
         }

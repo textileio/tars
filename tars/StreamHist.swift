@@ -268,26 +268,7 @@ public class StreamHist: Object {
       self.maxbins = newBins
     }
   }
-  
-  func report() -> String{
-    /*Return a string reprentation of the histogram.*/
-    let fingerprint = "\(self.bins.count)-\(self.missing_count)-\(self.total)-\(self.mean)-\(self.density)"
-    if self.bins.count > 0 {
-      print("Mean\tCount\n----\t-----\n")
-      for b in self.bins{
-        print("bin: ", b.value, b.count)
-      }
-      print("Missing values:",  self.missing_count)
-      print("Total count:", self.total)
-    }
-    print( "Empty histogram")
-    return fingerprint
-  }
-  
-//  public var count: Int {
-//    /*Return the number of bins in this histogram.*/
-//    return self.bins.count
-//  }
+
   public func update_total(_ size: Int = 1){
     /*Update the internally-stored total number of points.*/
     self.total += size
@@ -628,6 +609,21 @@ public class StreamHist: Object {
       let element = self.bins.remove(at: at)
       self.bins.insert(element, at: y - 1)
     }
+  }
+  
+  func report() -> String{
+    /*Return a string reprentation of the histogram.*/
+    let fingerprint = "\(self.bins.count)-\(self.missing_count)-\(self.total)-\(self.mean)-\(self.density)"
+    if self.bins.count > 0 {
+      print("Mean\tCount\n----\t-----\n")
+      for b in self.bins{
+        print("bin: ", b.value, b.count)
+      }
+      print("Missing values:",  self.missing_count)
+      print("Total count:", self.total)
+    }
+    print( "Empty histogram")
+    return fingerprint
   }
 }
 
