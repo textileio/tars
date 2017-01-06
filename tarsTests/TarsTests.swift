@@ -150,13 +150,13 @@ class MainTarsTests: XCTestCase {
     let testBundle = Bundle(for: type(of: self))
     var geoJson: [JSON] = []
     
-    if let path = testBundle.path(forResource: "points", ofType: "json") {
+    if let path = testBundle.path(forResource: "points0", ofType: "json") {
       do {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
         let result = JSON(data: data)
         if result != JSON.null {
           var ct = 0
-          for i in 0..<min(result.count, 2500) {
+          for i in 0..<min(result.count, 25000) {
             print(i, self.realm.objects(Bin.self).count, UserClusters.addc.kmax)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!
@@ -178,9 +178,7 @@ class MainTarsTests: XCTestCase {
               }
               var display = ""
               if !update.tags.isInvalidated {
-                for tag in update.tags {
-                  display += tag.text + "."
-                }
+                display = Array(update.tags).map({ $0.text }).joined(separator: ":")
               }
               let geoRow: JSON = [
                 "type": "Feature",
