@@ -109,12 +109,26 @@ class MainTarsTests: XCTestCase {
     
     XCTAssert(count == UserClusters2.addc.clusters.count)
     
+    var bl = 0
+    for cluster in self.realm.objects(Cluster.self) {
+      bl += cluster.timeOfWeekHist!.bins.count 
+    }
+    
+    var bn = 0
+    for bin in self.realm.objects(Bin.self) {
+      bn += 1
+    }
+    
+    print("bl", bl)
+    print("bn", bn)
+    
     UserClusters2.clearAll()
     
     XCTAssert(self.realm.objects(Cluster.self).count == 0)
     XCTAssert(self.realm.objects(ClusterResult.self).count == 0)
-    XCTAssert(self.realm.objects(Bin.self).count == 0)
     XCTAssert(self.realm.objects(Tag.self).count == 0)
+    print(self.realm.objects(Bin.self).count)
+    XCTAssert(self.realm.objects(Bin.self).count == 0)
   }
   
   func testLocationModels() {
@@ -155,7 +169,7 @@ class MainTarsTests: XCTestCase {
         let result = JSON(data: data)
         if result != JSON.null {
           var ct = 0
-          for i in 0..<min(result.count, 1500) {
+          for i in 0..<min(result.count, 500) {
             print(i, self.realm.objects(Bin.self).count, UserClusters.addc.kmax)
             let row = result[i]
             let x: Double = row["location"]["coordinates"][0].double!

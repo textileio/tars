@@ -68,15 +68,11 @@ open class AddC {
     // Step 2: Merge the two closest Clusters
     if self.count >= self.kmax {
       if let a = clusters.sorted(byProperty: "neighDist").first {
-        var b: Cluster?
         for g in clusters.sorted(byProperty: "neighDist") {
           if g.id == a.neighId {
-            b = g
+            self.mergeClusters(pt1: a, pt2: g)
+            return
           }
-        }
-        self.mergeClusters(pt1: a, pt2: b!)
-        if self.kmax <= self.count { // only remove it if Kmax wasn't bumped up by merge step
-          self.remove(b!)
         }
       }
     }
@@ -151,10 +147,21 @@ open class AddC {
   }
   
   public func mergeClusters(pt1: Cluster, pt2: Cluster) {
-    let base = Int(log(Double(self.total)))
-    if self.total > 100 && pt1.count > base && pt2.count > base {
-      /* this basically says, if we are trying to merge significant clusters, don't. instead make room for more clusters. */
-      self.kmax += 1
+    let base = log(Double(self.total))
+    let rootbase = sqrt(base)
+    if self.total > 100 && pt1.mass > rootbase && pt2.mass > rootbase {
+      try! self.realm.write {
+        // the greater gravity steals some mass from the lesser
+        print("merge", pt1.mass,  pt2.mass, rootbase)
+        if pt1.mass > pt2.mass {
+          pt1.mass += pt2.mass * 0.5
+          pt2.mass = pt2.mass * 0.5
+        } else {
+          pt2.mass += pt1.mass * 0.5
+          pt1.mass = pt1.mass * 0.5
+        }
+      }
+      self.kmax+=1
     } else {
       var nx = pt1.x
       var ny = pt1.y
@@ -176,11 +183,16 @@ open class AddC {
         }
         // merge histograms
         pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
-        if pt2.timeOfWeekHist != nil {
+//        if pt2.timeOfWeekHist != nil {
+        if pt1.timeOfWeekHist?.bins != nil {
+          pt2.timeOfWeekHist!.bins.removeAll()
+          self.realm.delete(pt2.timeOfWeekHist!.deletes)
           self.realm.delete(pt2.timeOfWeekHist!.bins)
         }
+        self.realm.delete(pt1.timeOfWeekHist!.deletes)
         pt1.lastUpdate = Date().timeIntervalSince1970
       }
+      self.remove(pt2)
       self.unlinkNeighbors(pt1.id)
     }
   }

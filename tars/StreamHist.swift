@@ -53,6 +53,7 @@ public class StreamHist: Object {
   
   dynamic public var locationId: String = ""
   public var bins = List<Bin>()
+  public var deletes = List<Bin>()
   dynamic public var avgBinWidth: Int = 60*300 // every 60 minutes for a hist that spans entire day
   dynamic public var maxbins: Int = 48 // every 30 minutes for a hist that spans entire day
   dynamic public var freeze: Int = -1
@@ -250,6 +251,7 @@ public class StreamHist: Object {
       let idx = diffs.index(where: {$0 == min_d})
       let value = self.bins[idx!].value
       let count = self.bins[idx!].count
+      self.deletes.append(self.bins[idx!])
       self.bins.remove(at: idx!)
       self.bins[idx!].merge(value: value, count: count)
       self.resort(at: idx!)
@@ -294,17 +296,23 @@ public class StreamHist: Object {
       ss = Double(self.total) - (Double((last?.count)!) / 2.0)
       
     } else if x >= self._min {
-      var bin_i = self.floor(x)
-      if bin_i == nil {
-        bin_i = Bin(value: self._min, count: 0, histId: self.locationId)
+      
+      var bin_iC = 0
+      var bin_iV = self._min
+      if let bin_i = self.floor(x) {
+        bin_iC = bin_i.count
+        bin_iV = bin_i.value
       }
-      var bin_i1 = self.higher(x)
-      if bin_i1 == nil {
-        bin_i1 = Bin(value: self._max, count: 0, histId: self.locationId)
+      
+      var bin_i1C = 0
+      var bin_i1V = self._max
+      if let bin_i1 = self.higher(x) {
+        bin_i1C = bin_i1.count
+        bin_i1V = bin_i1.value
       }
       
       var prev_sum = Double(self.bins[0].count) / 2.0
-      if bin_i?.value != self._min {
+      if bin_iV != self._min {
         let temp = bin_sums(less: x)
         if temp.count > 0 {
           prev_sum = temp.reduce(0, +)
@@ -313,11 +321,10 @@ public class StreamHist: Object {
           prev_sum = 0.0
         }
       }
-      ss = _compute_sum(x: x, bin_i: bin_i!, bin_i1: bin_i1!, prev_sum: prev_sum)
+//      ss = _compute_sum(x: x, bin_i: bin_i!, bin_i1: bin_i1!, prev_sum: prev_sum)
+      ss = _compute_sum(x: x, bin_iC: bin_iC, bin_iV: bin_iV, bin_i1C: bin_i1C, bin_i1V: bin_i1V, prev_sum: prev_sum)
     }
     return ss
-    
-    
   }
   
   func density(_ p: Double) -> Double {
@@ -331,15 +338,20 @@ public class StreamHist: Object {
       let low = p.nextDown  //next_after(p, DBL_MIN)
       dd = (self.density(low) + self.density(high)) / 2.0
     } else {
-      var bin_i = self.lower(p)
-      if bin_i == nil {
-        bin_i = Bin(value: self._min, count: 0, histId: self.locationId)
+      var bin_iC = 0
+      var bin_iV = self._min
+      if let bin_i = self.lower(p) {
+        bin_iC = bin_i.count
+        bin_iV = bin_i.value
       }
-      var bin_i1 = self.higher(p)
-      if bin_i1 == nil {
-        bin_i1 = Bin(value: self._max, count: 0, histId: self.locationId)
+      var bin_i1C = 0
+      var bin_i1V = self._max
+      if let bin_i1 = self.higher(p) {
+        bin_i1C = bin_i1.count
+        bin_i1V = bin_i1.value
       }
-      dd = _compute_density(p: p, bin_i: bin_i!, bin_i1: bin_i1!)
+      
+      dd = _compute_density(p: p, bin_iC: bin_iC, bin_iV: bin_iV, bin_i1C: bin_i1C, bin_i1V: bin_i1V)
     }
     return dd
   }
@@ -375,23 +387,22 @@ public class StreamHist: Object {
 //      let idx = sums.bisect_left(target_sum)
       let idx = sums.index(where: {$0 >= target_sum})! 
       let bin_i = self.bins[idx]
-      var bin_i1 = self.bins[idx]
+      var idx2 = idx
       if idx < sums.count {
-        bin_i1 = self.bins[idx+1]
+        idx2 += 1
       }
+      let bin_i1 = self.bins[idx2]
       
       var prev_sum = 0.0
       if idx > 0 {
         prev_sum = sums[idx-1]
       }
-      return _compute_quantile(x: target_sum, bin_i: bin_i, bin_i1: bin_i1, prev_sum: prev_sum+1)
+      return _compute_quantile(x: target_sum, bin_iC: bin_i.count, bin_iV: bin_i.value, bin_i1C: bin_i1.count, bin_i1V: bin_i1.value, prev_sum: prev_sum+1)
     }
   }
   
   func floor(_ p: Double) -> Bin? {
     var idx = -1
-//    var idx = self.bins.bisect_left(value: p)
-    
     if let _ = self.bins.index(where: {$0.value == p}) {
       idx = self.bisect_left(value: p)
     } else {
@@ -475,50 +486,53 @@ public class StreamHist: Object {
   }
   
   
-  func _compute_density(p: Double, bin_i: Bin, bin_i1: Bin) -> Double {
+//  func _compute_density(p: Double, bin_i: Bin, bin_i1: Bin) -> Double {
+  func _compute_density(p: Double, bin_iC: Int, bin_iV: Double, bin_i1C: Int, bin_i1V: Double) -> Double {
     /*Finding the density starting from the sum.
      
      s = p + (1/2 + r - r^2/2)*i + r^2/2*i1
      r = (x - m) / (m1 - m)
      s_dx = i - (i1 - i) * (x - m) / (m1 - m)
      */
-    let b_diff = p - bin_i.value
-    let p_diff = bin_i1.value - bin_i.value
+    let b_diff = p - bin_iV
+    let p_diff = bin_i1V - bin_iV
     //  if p_diff == 0 {
     //    return 0.0
     //  }
     let bp_ratio = b_diff / p_diff
     
-    let inner = Double(bin_i1.count - bin_i.count) * bp_ratio
-    return (Double(bin_i.count) + inner) * (1.0 / p_diff)
+    let inner = Double(bin_i1C - bin_iC) * bp_ratio
+    return (Double(bin_iC) + inner) * (1.0 / p_diff)
   }
   
-  func _compute_quantile(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Double {
+  //  func _compute_quantile(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Double {
+  func _compute_quantile(x: Double, bin_iC: Int, bin_iV: Double, bin_i1C: Int, bin_i1V: Double, prev_sum: Double) -> Double {
     let d = x - prev_sum
-    let a = bin_i1.count - bin_i.count
+    let a = bin_i1C - bin_iC
     var u = -1.0
     if a == 0 {
-      let offset = d / (Double(bin_i.count + bin_i1.count) / 2.0)
-      u = bin_i.value + (offset * (bin_i1.value - bin_i.value))
+      let offset = d / (Double(bin_iC + bin_i1C) / 2.0)
+      u = bin_iV + (offset * (bin_i1V - bin_iV))
     } else {
-      let b = 2.0 * Double(bin_i.count)
+      let b = 2.0 * Double(bin_iC)
       let c = -2.0 * d
       let z = _find_z(a: Double(a), b: b, c: c)
-      u = (bin_i.value + (bin_i1.value - bin_i.value) * z!)
+      u = (bin_iV + (bin_i1V - bin_iV) * z!)
     }
     return u
   }
   
-  func _compute_sum(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Double {
-    let b_diff = x - bin_i.value
-    let p_diff = bin_i1.value - bin_i.value
+  //  func _compute_sum(x: Double, bin_i: Bin, bin_i1: Bin, prev_sum: Double) -> Double {
+  func _compute_sum(x: Double, bin_iC: Int, bin_iV: Double, bin_i1C: Int, bin_i1V: Double, prev_sum: Double) -> Double {
+    let b_diff = x - bin_iV
+    let p_diff = bin_i1V - bin_iV
     let bp_ratio = b_diff / p_diff
     
     let i1Term = 0.5 * pow(bp_ratio, 2.0)
     let iTerm = bp_ratio - i1Term
     
-    let first = prev_sum + Double(bin_i.count) * iTerm
-    let ss = first + Double(bin_i1.count) * i1Term
+    let first = prev_sum + Double(bin_iC) * iTerm
+    let ss = first + Double(bin_i1C) * i1Term
     return ss
   }
   
