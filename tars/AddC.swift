@@ -227,6 +227,7 @@ open class AddC {
     try! self.realm.write {
       if cluster.timeOfWeekHist != nil {
         if cluster.timeOfWeekHist?.bins != nil {
+          self.realm.delete(cluster.timeOfWeekHist!.deletes)
           self.realm.delete(cluster.timeOfWeekHist!.bins)
           self.realm.delete(cluster.timeOfWeekHist!)
         }

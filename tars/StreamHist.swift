@@ -53,7 +53,10 @@ public class StreamHist: Object {
   
   dynamic public var locationId: String = ""
   public var bins = List<Bin>()
+  
+  // Bandaid. Lets the StreamHist object queue Bins for deletion by realm
   public var deletes = List<Bin>()
+  
   dynamic public var avgBinWidth: Int = 60*300 // every 60 minutes for a hist that spans entire day
   dynamic public var maxbins: Int = 48 // every 30 minutes for a hist that spans entire day
   dynamic public var freeze: Int = -1
