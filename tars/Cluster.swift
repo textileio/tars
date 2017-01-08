@@ -27,12 +27,19 @@ open class Cluster: Object {
   dynamic public var mass: Double = 0.0
   dynamic public var x: Double = 0.0
   dynamic public var y: Double = 0.0
+
+  dynamic public var xr: Double = 0.0
+  dynamic public var yr: Double = 0.0
+
   dynamic public var lastUpdate: Double = 0.0
   dynamic public var valid: Bool = false
   dynamic public var neighId: String = ""
   dynamic public var neighDist: Double = DBL_MAX
   dynamic public var timeOfWeekHist: StreamHist? = nil
-  
+
+//  dynamic public var medvec: [Double] = [0.0, 0.0]
+//  dynamic public var medrm: [Double] = [0.0, 0.0]
+
   public var tags = List<Tag>()
   
   convenience public init(x: Double, y: Double, datetime: Date) {

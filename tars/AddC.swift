@@ -4,14 +4,19 @@
 //
 
 import Foundation
+import Accelerate
 import RealmSwift
 
 open class AddC {
-  
+
+  private let γ: Double = 1
+  private let α: Double = 0.75
+  private let ϵ: Double = 1e-8
+
+  private let realm: Realm!
+
   public var kmax: Int
   public var total: Int = 0
-  
-  private let realm: Realm!
   
   public init(realm: Realm, kmax: Int = 5) {
     self.realm = realm 
@@ -37,7 +42,7 @@ open class AddC {
     self.step_three(x: x, y: y, datetime: datetime, count: count)
     return result
   }
-  
+
   func step_one(x: Double, y: Double, datetime: Date, count: Int) -> (Double, String) {
     /* Nudges the nearest cluster a smidge closer to the new point */
     var minDist = DBL_MAX
@@ -51,12 +56,12 @@ open class AddC {
             minDist = distance
           }
       }
-      self.addClusters(pt1: neighbor as Cluster, x: x, y: y, datetime: datetime, count: count)
+      self.addClustersMedian(pt1: neighbor as Cluster, x: x, y: y, datetime: datetime, count: count)
       id = neighbor.id
     }
     return (minDist, id)
   }
-  
+
   func step_two() {
     /* merges the two closest clusters, not counting the new point */
     if self.count >= self.kmax {
@@ -161,15 +166,25 @@ open class AddC {
     } else {
       var nx = pt1.x
       var ny = pt1.y
-      if (pt1.x != pt2.x || pt1.y != pt2.y ) {
+      var nxr = pt1.xr
+      var nyr = pt1.yr
+      if (pt1.x != pt2.x || pt1.y != pt2.y) {
         let x = ((pt1.x * pt1.mass) + (pt2.x * pt2.mass)) / (pt1.mass + pt2.mass)
         let y = ((pt1.y * pt1.mass) + (pt2.y * pt2.mass)) / (pt1.mass + pt2.mass)
         nx = x
         ny = y
       }
+      if (pt1.xr != pt2.xr || pt1.yr != pt2.yr) {
+        let xr = ((pt1.xr * pt1.mass) + (pt2.xr * pt2.mass)) / (pt1.mass + pt2.mass)
+        let yr = ((pt1.yr * pt1.mass) + (pt2.yr * pt2.mass)) / (pt1.mass + pt2.mass)
+        nxr = xr
+        nyr = yr
+      }
       try! self.realm.write {
         pt1.x = nx
         pt1.y = ny
+        pt1.xr = nxr
+        pt1.yr = nyr
         pt1.count += pt2.count
         pt1.mass += pt2.mass
         if pt2.tags.count > pt1.tags.count {
@@ -191,7 +206,44 @@ open class AddC {
       self.unlinkNeighbors(pt1.id)
     }
   }
-  
+
+  public func addClustersMedian(pt1: Cluster, x: Double, y: Double, datetime: Date, count: Int) {
+    let mass = pt1.mass + Double(Kernel().gaussian(x1: pt1.x, y1: pt1.y, x2: x, y2: y))
+    print("mass:", mass)
+    var nx = pt1.x
+    var ny = pt1.y
+    var nxr = pt1.xr
+    var nyr = pt1.yr
+    if (nx != x || ny != y) {
+//      let normxm = cblas_dnrm2(2, [x - nxr, y - nyr], 1)
+      let normxm = Euclidean(x1: nxr, y1: nyr, x2: x, y2: y)
+      if normxm > self.ϵ { // Only update if ‘significant’ change
+        // Stochastic gradient algorithm
+        // poids = np.sqrt(len(p)) * self.y * (self.n**(-self.a)) / normxm
+        let poids = sqrt(2.0) * self.γ * pow(mass, -self.α) / normxm
+        print("poids:", poids)
+        // self.medrm += poids * (p-self.medrm)
+        nxr += poids * (x - nxr)
+        nyr += poids * (y - nyr)
+      }
+      // self.medvec += (self.medrm-self.medvec)/self.n
+      nx += (nxr - nx) / mass
+      ny += (nyr - ny) / mass
+      print("diff: ", (nxr - nx) / mass, (nyr - ny) / mass)
+    }
+
+    try! self.realm.write {
+      pt1.x = nx
+      pt1.y = ny
+      pt1.xr = nxr
+      pt1.yr = nyr
+      pt1.mass = mass
+      pt1.lastUpdate = max(pt1.lastUpdate, datetime.timeIntervalSince1970)
+    }
+    self.unlinkNeighbors(pt1.id)
+    self.calculateNeighbors()
+  }
+
   public func addClusters(pt1: Cluster, x: Double, y: Double, datetime: Date, count: Int) {
     /* nedges the cluster a smidge closer to the provided x,y location */
     let mass = pt1.mass + Double(Kernel().gaussian(x1: pt1.x, y1: pt1.y, x2: x, y2: y))
