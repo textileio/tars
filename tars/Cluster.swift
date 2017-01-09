@@ -10,14 +10,6 @@
 import Foundation
 import RealmSwift
 
-//extension Date {
-//  struct Gregorian {
-//    static let calendar = Calendar(calendarIdentifier: CalendarIdentifierGregorian)!
-//  }
-//  var startOfWeek: NSDate {
-//    return Gregorian.calendar.dateFromComponents(Gregorian.calendar.components([.YearForWeekOfYear, .WeekOfYear ], fromDate: self))!
-//  }
-//}
 open class Tag: Object {
   dynamic public var text: String = ""
   dynamic public var score: Double = 0.0
@@ -31,8 +23,8 @@ open class Tag: Object {
 open class Cluster: Object {
   
   dynamic public var id: String = ""
-  dynamic public var count: Int = 0
-  dynamic public var size: Double = 0.0
+  dynamic public var count: Int = 1
+  dynamic public var mass: Double = 0.0
   dynamic public var x: Double = 0.0
   dynamic public var y: Double = 0.0
   dynamic public var lastUpdate: Double = 0.0
@@ -40,7 +32,7 @@ open class Cluster: Object {
   dynamic public var neighId: String = ""
   dynamic public var neighDist: Double = DBL_MAX
   dynamic public var timeOfWeekHist: StreamHist? = nil
-  dynamic public var avgBinWidth: Int = 60*30 // entire week broken into 15 minute segments
+  
   public var tags = List<Tag>()
   
   convenience public init(x: Double, y: Double, datetime: Date) {
@@ -52,7 +44,6 @@ open class Cluster: Object {
     self.neighDist = DBL_MAX
     self.id = UUID().uuidString
     self.timeOfWeekHist = StreamHist(maxbins: 15, weighted: false, locationId: self.id)
-    self.timeOfWeekHist?.avgBinWidth = self.avgBinWidth
     self.timeOfWeekHist?.update(n: self.getTow(datetime))
     self.lastUpdate = datetime.timeIntervalSince1970
   }
@@ -113,10 +104,4 @@ public func !=(lhs: Cluster, rhs: Cluster) -> Bool {
   return !(lhs.id == rhs.id)
 }
 
-//func interact(u: Cluster, v: Cluster) -> Cluster {
-//  return Cluster(
-//    x: (u.x + v.x) / 2.0,
-//    y: (u.y + v.y) / 2.0
-//  )
-//}
 

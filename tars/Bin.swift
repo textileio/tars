@@ -120,5 +120,8 @@ public func + (lhs: Bin, rhs: Bin) -> Bin {
   } else {
     value = 0.0
   }
+//  lhs.count = count
+//  lhs.value = value
+//  return lhs
   return Bin(value: value, count: count, histId: "")
 }

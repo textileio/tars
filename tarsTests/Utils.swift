@@ -134,17 +134,17 @@ func FakeRandomPointArray(n: Int = 50, d: Int = 2)  -> Array<(Double, Double)> {
   return result
 }
 
-func FakeClusterPointArray(n: Int = 100, means: Array<(Double, Double)>, sd: Double = 0.05)  -> Array<(Double, Double)> {
+func FakeClusterPointArray(n: Int = 100, means: Array<(Double, Double)>, sd: Double = 0.0005, range: Double = 1.0)  -> Array<(Double, Double)> {
   // used for creating random point sets
   var result: Array<(Double, Double)> = []
   for mean in means {
-    for _ in 1...n {
+    for _ in 1...(n/2) {
       let xy = make_normal(2)
       result.append((mean.0 + xy[0]*0.001, mean.1+xy[1]*0.001))
     }
     for _ in 1...(n/2) {
       let xy = make_uniform(2)
-      result.append((xy[0] * 2 - 1.0, xy[1] * 2 - 1.0))
+      result.append((xy[0] * (2 * range) - range, xy[1] * (2 * range) - range))
     }
   }
   return result

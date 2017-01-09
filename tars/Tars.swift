@@ -28,40 +28,36 @@ open class Tars {
   private var hrLast: Double = 0
   private var dayLast: Double = 0
   
-  public var updateFrequency: Double = 3600 // how often to spit out cluster updates, default 1hr
+  public var updateFrequency: Double = 3600 * 24 // how often to spit out cluster updates, default 1hr
   public var updateLast: Double = 0
   
-  private var streamKmax: Int = 5
-  private var hrKmax: Int = 6
-  private var dayKmax: Int = 50
   public var totalDays: Int = 0
   
   private var lastX: Double = DBL_MAX
   private var lastY: Double = DBL_MAX
   private var lastRecord: Double = 0
+  public var updates: Bool = false
   
   // each of our different cluster sets
-  public var StreamingClusters: AddC
-//  public var RollupHrClusters: AddC
-//  public var RollupDayClusters: AddC
+  public var addc: AddC
   
-  public var updates: Array<ClusterResult> = []
-  
-  // for converting date to time string
-  private let formatter = ISO8601DateFormatter()
-  
-  private let realm: Realm!
+  public let realm: Realm!
   
   public init(realm: Realm) {
     self.hrLast = 0
     self.dayLast = 0
     self.realm = realm
-    self.StreamingClusters = AddC(realm: realm, kmax: self.streamKmax)
+    self.addc = AddC(realm: realm)
+  }
+  
+  private var formatter: ISO8601DateFormatter {
+    // for converting date to time string
+    return ISO8601DateFormatter()
   }
   
   public func clearAll(){
     // Clear old clusters
-    self.StreamingClusters.clearAll()
+    self.addc.clearAll()
     try! self.realm.write {
       self.realm.delete(realm.objects(ParametersBackup.self))
     }
@@ -85,6 +81,7 @@ open class Tars {
       status.lastRecord   = self.lastRecord
       status.updateLast   = self.updateLast
       status.totalDays    = self.totalDays
+      status.kmax         = self.addc.kmax
       realm.add(status, update: true)
     }
   }
@@ -101,11 +98,12 @@ open class Tars {
         self.updateLast   = status.updateLast
         self.totalDays    = status.totalDays
       }
-      self.incrementKmax()
+      self.addc.kmax = status.kmax
     }
   }
   
   public func blend(x: Double, y: Double, datetime: Date) {
+    // no longer called since the location manager should handle...
     /*
      * Check if the last point seen was in a reasonable time frame and
      * within a reasonable distance.
@@ -113,7 +111,6 @@ open class Tars {
      * time difference. Add buffer points to the clustering for that location
      */
     let timeDiff = (datetime.timeIntervalSince1970 - self.lastRecord) / 60.0
-    var additions: Array<Cluster> = []
     if self.lastX < DBL_MAX {
       let distance = Haversine(x1: self.lastX, y1: self.lastY, x2: x, y2: y)
       // are the points reasonably close...
@@ -122,29 +119,25 @@ open class Tars {
         if timeDiff < 120 && timeDiff > 5 {
           let count = Int(timeDiff) // one for every 30 seconds
           // adds a bunch more records of that last point where we dwelled
-          let cluster = Cluster(x: self.lastX, y: self.lastY, datetime: datetime)
-          cluster.count = count
-          additions.append(cluster)
+          _ = self.addc.add(x: self.lastX, y: self.lastY, datetime: datetime, count: count)
         }
       }
     }
-    if additions.count > 0 {
-      _ = self.StreamingClusters.batch(points: additions)
-    }
   }
   
-  open func incrementKmax() {
-    var new = 5
-    if self.totalDays > 90 {
-      new = 29 + Int(self.totalDays / 180)
-    } else if self.totalDays > 30 { // first 3 months
-      new = 26 + Int(self.totalDays / 10)
-    } else if self.totalDays > 5 { // up to a month
-      new = 20 + Int(self.totalDays / 5)
-    } else { // first short week
-      new = 5 + Int(self.totalDays) * 3
+  open func getCurrent() -> Array<ClusterResult>{
+    // update labels on clusters
+    self.labelClusters()
+    // upload our latest AddC cluster centroids
+    let group_id = self.formatter.string(from: Date())
+    var current: Array<ClusterResult> = []
+    for (idx, rollup) in self.addc.clusters.enumerated() {
+      if rollup.count > 0 {
+        let result = ClusterResult(cluster: self.addc.clusters[idx], externalId: self.rollupHrId, group_id: group_id)
+        current.append(result)
+      }
     }
-    self.StreamingClusters.kmax = new
+    return current
   }
   
   open func update(x: Double, y: Double, datetime: Date, motionType: Int) -> (Double, String) {
@@ -153,75 +146,33 @@ open class Tars {
      * and then cascades the results up through the other clusters when necessary
      * Returns an array of ClusterUpdates that can be sent to the server
      */
-    self.updates = []
-    
     let interval = datetime.timeIntervalSince1970
     
-    let group_id = self.formatter.string(from: datetime)
-    
-    if interval > self.dayLast + self.dayInterval {
-      self.totalDays += 1
-      self.incrementKmax()
-      self.dayLast = interval
-    }
-    
     // don't need as long as loction manager is sending data while at rest
-    // self.blend(x: x, y: y, datetime: datetime)
     self.lastRecord = datetime.timeIntervalSince1970
-    
-    if interval > self.updateFrequency + self.updateLast {
-      if self.pointTally >= 1  {
-        // Score the locations for labeling
-        let homeScores = self.StreamingClusters.limit().map{ $0.homeScore() }
-        let homeBest = homeScores.max()
-        let homeIndex = homeScores.index(of: homeBest!)
-        
-        
-        let workScores = self.StreamingClusters.limit().map{ $0.workScore() }
-        let workThreshold = workScores.max()! * 0.1
-        let workIndices = workScores.map{ $0 > workThreshold}
-        
-        // upload our latest AddC cluster centroids
-        var idx = 0
-        for rollup in self.StreamingClusters.limit() {
-          
-          let tags = List<Tag>()
-          if idx == homeIndex {
-            let tag = Tag(text: "home", score: homeBest!)
-            tags.append(tag)
-          }
-          if workIndices[idx] == true {
-            let tag = Tag(text: "work", score: workScores[idx])
-            tags.append(tag)
-          }
-          try! self.realm.write {
-            rollup.tags = tags
-          }
-        
-          let result = ClusterResult(cluster: rollup, externalId: self.rollupHrId, group_id: group_id)
-          self.updates.append(result)
-          idx += 1
-        }
-        self.pointTally = 0
-      }
-      self.updateLast = interval
-    }
     
     var result: (Double, String) = (0.0, "")
     if motionType == 0 {
-      result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
+      result = self.addc.add(x: x, y: y, datetime: datetime)
       self.pointTally+=1
       self.lastX = x
       self.lastY = y
     } else if motionType == 1 {
       // only clusters points from walking if they are within 50m of the last Static point
       if Haversine(x1: x, y1: y, x2: self.lastX, y2: self.lastY) < 50 {
-        result = self.StreamingClusters.add(x: x, y: y, datetime: datetime)
+        result = self.addc.add(x: x, y: y, datetime: datetime)
         self.pointTally+=1
       }
     }
     
+    if interval > self.updateFrequency + self.updateLast && self.pointTally >= 100  {
+      // Score the locations for labeling
+      self.updates = true
+      self.pointTally = 0
+      self.updateLast = interval
+    }
     self.save()
     return result
   }
+  
 }

@@ -22,6 +22,7 @@ public class ParametersBackup: Object {
   public dynamic var lastRecord: Double = 0
   
   public dynamic var totalDays: Int = 0
+  public dynamic var kmax: Int = 0
   
   public dynamic var updateLast: Double = 0
   
@@ -45,9 +46,19 @@ public class BinResult: Object {
   }
 }
 
+open class TagResult: Object {
+  dynamic public var text: String = ""
+  dynamic public var score: Double = 0.0
+  convenience public init(tag: Tag) {
+    self.init()
+    self.text = tag.text
+    self.score = tag.score
+  }
+}
+
 public class ClusterResult: Object {
   public dynamic var count: Int = 0
-  public dynamic var size: Double = 0.0
+  public dynamic var mass: Double = 0.0
   public dynamic var x: Double = 0.0
   public dynamic var y: Double = 0.0
   public dynamic var lastUpdate: Double = 0.0
@@ -60,13 +71,13 @@ public class ClusterResult: Object {
   public dynamic var histMin: Double = DBL_MAX
   public dynamic var label: String = ""
   public let bins = List<BinResult>()
-  public var tags = List<Tag>()
+  public var tags = List<TagResult>()
   
   convenience public init(cluster: Cluster, externalId: String, group_id: String) {
     self.init()
     self.orig_id    = cluster.id
     self.count      = cluster.count
-    self.size       = cluster.size
+    self.mass       = cluster.mass
     self.x          = cluster.x
     self.y          = cluster.y
     self.lastUpdate = cluster.lastUpdate
@@ -74,13 +85,15 @@ public class ClusterResult: Object {
     self.neighDist  = cluster.neighDist
     self.histMin    = cluster.histMin
     self.histMax    = cluster.histMax
-    self.tags     = cluster.tags
     
     self.externalId = externalId
     self.group_id   = group_id
     
     for bin in (cluster.timeOfWeekHist?.bins)! {
       self.bins.append(BinResult(bin: bin))
+    }
+    for tag in cluster.tags {
+      self.tags.append(TagResult(tag: tag))
     }
   }
 }

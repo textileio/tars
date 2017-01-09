@@ -59,6 +59,9 @@ class Kernel {
   func gaussian (pt1: Cluster, pt2: Cluster, sigma: Int = 1) -> Double {
     return exp(-(pow(Double(Euclidean(p1: pt1, p2: pt2)), 2)/2*pow(Double(sigma), 2)))
   }
+  func gaussian (x1: Double, y1: Double, x2: Double, y2: Double, sigma: Int = 1) -> Double {
+    return exp(-(pow(Double(Euclidean(x1: x1, y1: y1, x2: x2, y2: y2)), 2)/2*pow(Double(sigma), 2)))
+  }
 }
 
 func Haversine(p1: Cluster, p2: Cluster) -> Double {
@@ -80,8 +83,11 @@ func Haversine(x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
 }
 
 public func Euclidean (p1: Cluster, p2: Cluster) -> Double {
-  let xDist: Double = pow(p2.x - p1.x, 2)
-  let yDist: Double = pow(p2.y - p1.y, 2)
+  return Euclidean(x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y)
+}
+public func Euclidean(x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
+  let xDist: Double = pow(x2 - x1, 2)
+  let yDist: Double = pow(y2 - y1, 2)
   var d = 0.0
   if xDist > 0 || yDist > 0 {
     if xDist > 0 && yDist > 0 {
@@ -94,3 +100,4 @@ public func Euclidean (p1: Cluster, p2: Cluster) -> Double {
   }
   return d
 }
+

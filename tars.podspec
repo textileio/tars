@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.name = "tars"
   s.summary = "i am tars"
 
-  s.version = "0.3.1"
+  s.version = "0.3.3"
 
   s.license = { :type => "MIT", :file => "LICENSE" }
   s.author = { "Andrew Hill" => "andrew@set.gl" }
