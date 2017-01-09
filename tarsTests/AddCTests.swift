@@ -70,7 +70,6 @@ class AddCTests: XCTestCase {
     }
     // not coming out true all the time... need to dig deeper.
     // might be my random Gaussian method doesn't match python's close enough
-    print(ac.trim(p: 0.02).count , means.count)
     XCTAssert(ac.trim(p: 0.02).count == means.count)
   }
   
