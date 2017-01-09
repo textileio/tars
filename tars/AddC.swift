@@ -9,9 +9,9 @@ import RealmSwift
 
 open class AddC {
 
-  private let γ: Double = 1
-  private let α: Double = 0.75
-  private let ϵ: Double = 1e-8
+  private let gMedianDescentStepsConstant: Double = 1
+  private let gMedianDescentStepsRate: Double = 0.75
+  private let gMedianTolerance: Double = 1e-8
 
   private let realm: Realm!
 
@@ -215,9 +215,9 @@ open class AddC {
     var nyr = pt1.yr
     if (nx != x || ny != y) {
       let normxm = Haversine(x1: nxr, y1: nyr, x2: x, y2: y)
-      if normxm > self.ϵ { // Only update if ‘significant’ change
+      if normxm > self.gMedianTolerance { // Only update if ‘significant’ change
         // Stochastic gradient algorithm
-        let poids = sqrt(2.0) * self.γ * pow(mass, -self.α) / normxm
+        let poids = sqrt(2.0) * self.gMedianDescentStepsConstant * pow(mass, -self.gMedianDescentStepsRate) / normxm
         nxr += poids * (x - nxr)
         nyr += poids * (y - nyr)
       }

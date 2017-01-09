@@ -25,10 +25,10 @@ open class Cluster: Object {
   dynamic public var id: String = ""
   dynamic public var count: Int = 1
   dynamic public var mass: Double = 0.0
-  dynamic public var x: Double = 0.0
-  dynamic public var y: Double = 0.0
-  dynamic public var xr: Double = 0.0
-  dynamic public var yr: Double = 0.0
+  dynamic public var x: Double = 0.0 // mean or smoothed median
+  dynamic public var y: Double = 0.0 // mean or smoothed median
+  dynamic public var xr: Double = 0.0 // raw median
+  dynamic public var yr: Double = 0.0 // raw median
 
   dynamic public var lastUpdate: Double = 0.0
   dynamic public var valid: Bool = false
