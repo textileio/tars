@@ -209,27 +209,20 @@ open class AddC {
 
   public func addClustersMedian(pt1: Cluster, x: Double, y: Double, datetime: Date, count: Int) {
     let mass = pt1.mass + Double(Kernel().gaussian(x1: pt1.x, y1: pt1.y, x2: x, y2: y))
-    print("mass:", mass)
     var nx = pt1.x
     var ny = pt1.y
     var nxr = pt1.xr
     var nyr = pt1.yr
     if (nx != x || ny != y) {
-//      let normxm = cblas_dnrm2(2, [x - nxr, y - nyr], 1)
-      let normxm = Euclidean(x1: nxr, y1: nyr, x2: x, y2: y)
+      let normxm = Haversine(x1: nxr, y1: nyr, x2: x, y2: y)
       if normxm > self.ϵ { // Only update if ‘significant’ change
         // Stochastic gradient algorithm
-        // poids = np.sqrt(len(p)) * self.y * (self.n**(-self.a)) / normxm
         let poids = sqrt(2.0) * self.γ * pow(mass, -self.α) / normxm
-        print("poids:", poids)
-        // self.medrm += poids * (p-self.medrm)
         nxr += poids * (x - nxr)
         nyr += poids * (y - nyr)
       }
-      // self.medvec += (self.medrm-self.medvec)/self.n
       nx += (nxr - nx) / mass
       ny += (nyr - ny) / mass
-      print("diff: ", (nxr - nx) / mass, (nyr - ny) / mass)
     }
 
     try! self.realm.write {
