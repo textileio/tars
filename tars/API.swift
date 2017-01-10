@@ -34,6 +34,44 @@ public extension Tars {
       }
       return ""
     }
+    func update(current: Date, next: Date, second: Double) -> Bool {
+      var g = 0.0
+      var total = 0
+      var ids = Array<String>()
+      var densities = Array<Double>()
+      for cluster in self.addc.clusters {
+        if let h = cluster.timeOfWeekHist {
+          let d = h.density(second)
+          ids.append(cluster.id)
+          densities.append(d)
+          g += d
+          total += h.total
+        }
+      }
+      let probabilityThreshold = 0.5 / Double(total)
+      let maxDensity = densities.max()
+      let indexOfMax = densities.index(of: maxDensity!)
+      let cluster = self.addc.clusters[indexOfMax!]
+      if let h = cluster.timeOfWeekHist {
+        let bayes = h.pdf(second) * (Double(h.total) / Double(total)) / g
+        if bayes >= probabilityThreshold {
+          if (lastId() == cluster.id ) {
+            if let last = results.last {
+              if case .place(let segment) = last {
+                /* the same place was predicted again, so update the endtime */
+                segment.update(endDate: next, probability: bayes)
+              }
+            }
+          } else {
+            /* a new place has been predicted, so forget the old one and create a new one */
+            let place: SegmentStreamable = .place(segment: PlaceSegment(cluster: cluster, startDate: current, endDate: next, probability: bayes))
+            results.append(place)
+          }
+          return true
+        }
+      }
+      return false
+    }
     
     let calendar = Calendar.current
     var i = 0.0
@@ -46,39 +84,25 @@ public extension Tars {
       var p = x + Double(i)
       // wrap around at the end of the week
       if p > 7 * 24 * 3600.0 {
-        p = p - 7 * 24 * 3600.0
+        p -= 7 * 24 * 3600.0
       }
-      var g = 0.0
-      var total = 0
-      var ids = Array<String>()
-      var densities = Array<Double>()
-      for cluster in self.addc.clusters {
-        if let h = cluster.timeOfWeekHist {
-          let d = h.density(p)
-          ids.append(cluster.id)
-          densities.append(d)
-          g += d
-          total += h.total
+      var best = update(current: current, next: next, second: p)
+      if !best {
+        /* no match, try one day before */
+        var past = p - 24*3600
+        if past < 0 {
+          past += 7 * 24 * 3600.0
         }
+        best = update(current: current, next: next, second: past)
       }
-      let probabilityThreshold = 0.5 / Double(total)
-      let maxDensity = densities.max()
-      let indexOfMax = densities.index(of: maxDensity!)
-      let cluster = self.addc.clusters[indexOfMax!]
-      if let h = cluster.timeOfWeekHist {
-        let prob = h.pdf(p) * (Double(h.total) / Double(total)) / g
-        if prob >= probabilityThreshold {
-          if (lastId() == cluster.id ) {
-            if let last = results.last {
-              if case .place(let segment) = last {
-                segment.endDate = next
-              }
-            }
-          } else {
-            let place: SegmentStreamable = .place(segment: PlaceSegment(cluster: cluster, startDate: current, endDate: next))
-            results.append(place)
-          }
+      
+      if !best {
+        /* still no match, try one day after */
+        var future = p + 24*3600
+        if future > 7 * 24 * 3600.0 {
+          future -= 7 * 24 * 3600.0
         }
+        best = update(current: current, next: next, second: future)
       }
     }
     return results
@@ -100,14 +124,8 @@ public extension Tars {
   }
   
   public func update(x: Double, y: Double, datetime: Date, motionType: Int) -> (Double, String) {
-    /*
-     * Accepts a SetPoint, runs it through the Streaming AddC cluster
-     * and then cascades the results up through the other clusters when necessary
-     * Returns an array of ClusterUpdates that can be sent to the server
-     */
     let interval = datetime.timeIntervalSince1970
     
-    // don't need as long as loction manager is sending data while at rest
     self.lastRecord = datetime.timeIntervalSince1970
     
     var result: (Double, String) = (0.0, "")

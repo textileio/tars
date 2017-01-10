@@ -257,41 +257,11 @@ class MainTarsTests: XCTestCase {
     }
   }
   
-  
-  func testCreatePrediction() {
-    let UserClusters = Tars(realm: realm)
-    let testBundle = Bundle(for: type(of: self))
-    if let path = testBundle.path(forResource: "points", ofType: "json") {
-      do {
-        let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
-        let result = JSON(data: data)
-        if result != JSON.null {
-          for i in 0..<min(result.count, 800) {
-            let row = result[i]
-            let x: Double = row["location"]["coordinates"][0].double!
-            let y: Double = row["location"]["coordinates"][1].double!
-            let motionType: Int = row["motion_type"].int!
-            let epoch: Int = Int(row["id"][1]["epoch_time"].double!)
-            let date = Date(timeIntervalSince1970: TimeInterval(epoch))
-            _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
-          }
-          print(UserClusters.createPrediction(20000))
-        } else {
-          print("Could not get json from file, make sure that file contains valid json.")
-        }
-      } catch let error {
-        print(error.localizedDescription)
-      }
-    } else {
-      print("Invalid filename/path.")
-    }
-  }
-  
   func testPlacesAPI() {
     let UserClusters = Tars(realm: realm)
     let testBundle = Bundle(for: type(of: self))
     
-    if let path = testBundle.path(forResource: "points0", ofType: "json") {
+    if let path = testBundle.path(forResource: "points", ofType: "json") {
       do {
         let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
         let result = JSON(data: data)
@@ -316,7 +286,8 @@ class MainTarsTests: XCTestCase {
               print(
                 segment.id,
                 segment.startDate,
-                segment.endDate
+                segment.endDate,
+                segment.primaryTag
               )
             }
           }
