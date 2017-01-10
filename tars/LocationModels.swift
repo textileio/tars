@@ -162,48 +162,4 @@ public extension Tars {
     }
     return scores
   }
-  
-  public func printLocationPrediction(_ iSec: Double = 300, range: Double = 3600 * 24 * 7.0) {
-    /* prints the predicted future over 1 week across iSec interval (default 5 minutes) */
-    let days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
-    for i in 0..<Int(floor(range/iSec)) {
-      let now = Double(i) * iSec
-      let day = floor(now / (3600*24))
-      let hour = floor((now - (day*3600*24)) / 3600)
-      let minute = floor((now - (day*(3600*24)) - (hour * (3600))) / 60)
-      if let c = self.mostDenseWeekly(now) {
-        var label = ""
-        var lastV = 0.0
-        for tag in c.tags {
-          if tag.score > lastV {
-            lastV = tag.score
-            label = tag.text
-          }
-        }
-        print(days[Int(day)] + ", " + String(Int(hour)) + ":" + String(Int(minute)) + ", " + label + ", " + String(c.y) + ", " + String(c.x))
-      }
-      //      else {
-      //        print(days[Int(day)] + "-" + String(Int(hour)) + ":" + String(Int(minute)), ",,,")
-      //      }
-    }
-  }
-  
-  public func createPrediction(_ now: Double = 0) -> (Double, String, Double, Double, String) {
-    if let c = self.mostDenseWeekly(now) {
-      let labels = Array(c.tags).map({ $0.text })
-      return (now, c.id, c.x, c.y, labels.joined(separator: ":"))
-    } else {
-      return (now, "", DBL_MAX, DBL_MAX, "")
-    }
-  }
-  
-  public func createPrediction(interval: Double = 600, start: Double = 0.0, end: Double = 3600 * 24 * 7.0) -> Array<(Double, String, Double, Double, String)> {
-    self.labelClusters()
-    var results = Array<(Double, String, Double, Double, String)>()
-    for i in Int(floor(start/interval))..<Int(floor(end/interval)) {
-      let now = Double(i) * interval
-      results.append(createPrediction(now))
-    }
-    return results
-  }
 }
