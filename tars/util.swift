@@ -101,3 +101,9 @@ public func Euclidean(x1: Double, y1: Double, x2: Double, y2: Double) -> Double 
   return d
 }
 
+func getSecondOfWeek(_ datetime: Date) -> Double {
+  let interval = datetime.timeIntervalSince1970
+  let calendar = Calendar.current
+  let startOfWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: datetime))?.timeIntervalSince1970
+  return interval - startOfWeek!
+}

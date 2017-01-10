@@ -12,17 +12,10 @@ import RealmSwift
 
 public extension Tars {
   
-  func getTow(_ datetime: Date) -> Double {
-    let interval = datetime.timeIntervalSince1970
-    let calendar = Calendar.current
-    let startOfWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: datetime))?.timeIntervalSince1970
-    return interval - startOfWeek!
-  }
-  
   public func segments(duration: String, interval: Double = 300, start: Date = Date()) -> Array<SegmentStreamable> {
     
     var results = Array<SegmentStreamable>()
-    let x = self.getTow(start)
+    let x = getSecondOfWeek(start)
     var end: Double = 3600.0
     switch duration {
       case "hour": end = 3600.0

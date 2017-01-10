@@ -44,7 +44,7 @@ open class Cluster: Object {
     self.neighDist = DBL_MAX
     self.id = UUID().uuidString
     self.timeOfWeekHist = StreamHist(maxbins: 15, weighted: false, locationId: self.id)
-    self.timeOfWeekHist?.update(n: self.getTow(datetime))
+    self.timeOfWeekHist?.update(n: getSecondOfWeek(datetime))
     self.lastUpdate = datetime.timeIntervalSince1970
   }
   
@@ -80,13 +80,6 @@ open class Cluster: Object {
   func getDow(_ datetime: Date) -> Int {
     let calendar = Calendar.current
     return calendar.component(.weekday, from: datetime)
-  }
-  
-  func getTow(_ datetime: Date) -> Double {
-    let interval = datetime.timeIntervalSince1970
-    let calendar = Calendar.current
-    let startOfWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: datetime))?.timeIntervalSince1970
-    return interval - startOfWeek!
   }
   
   public func update(x: Double, y: Double, d: Double) {
