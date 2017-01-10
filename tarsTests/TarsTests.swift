@@ -277,8 +277,6 @@ class MainTarsTests: XCTestCase {
             _ = UserClusters.update(x: x, y: y, datetime: date, motionType: motionType)
             ct += 1
           }
-          print("calculating results", ct)
-          print(Date())
           let results = UserClusters.segments(duration: "week")
           
           for r in results {
@@ -287,13 +285,11 @@ class MainTarsTests: XCTestCase {
                 segment.id,
                 segment.startDate,
                 segment.endDate,
-                segment.primaryTag
+                segment.primaryTag,
+                segment.probability
               )
             }
           }
-          
-          print(Date())
-          
         } else {
           print("Could not get json from file, make sure that file contains valid json.")
         }

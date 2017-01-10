@@ -34,7 +34,7 @@ public extension Tars {
       }
       return ""
     }
-    func update(current: Date, next: Date, second: Double) -> Bool {
+    func update(current: Date, next: Date, second: Double, threshold: Double = 0.49) -> Bool {
       var g = 0.0
       var total = 0
       var ids = Array<String>()
@@ -48,13 +48,13 @@ public extension Tars {
           total += h.total
         }
       }
-      let probabilityThreshold = 0.5 / Double(total)
+      let probabilityThreshold = threshold / Double(total)
       let maxDensity = densities.max()
       let indexOfMax = densities.index(of: maxDensity!)
       let cluster = self.addc.clusters[indexOfMax!]
       if let h = cluster.timeOfWeekHist {
         let bayes = h.pdf(second) * (Double(h.total) / Double(total)) / g
-        if bayes >= probabilityThreshold {
+        if bayes > probabilityThreshold {
           if (lastId() == cluster.id ) {
             if let last = results.last {
               if case .place(let segment) = last {
@@ -88,21 +88,21 @@ public extension Tars {
       }
       var best = update(current: current, next: next, second: p)
       if !best {
-        /* no match, try one day before */
+        /* no match, try one day before, with a slightly higher cutoff */
         var past = p - 24*3600
         if past < 0 {
           past += 7 * 24 * 3600.0
         }
-        best = update(current: current, next: next, second: past)
+        best = update(current: current, next: next, second: past, threshold: 0.51)
       }
       
       if !best {
-        /* still no match, try one day after */
+        /* still no match, try one day after, with a slightly higher cutoff */
         var future = p + 24*3600
         if future > 7 * 24 * 3600.0 {
           future -= 7 * 24 * 3600.0
         }
-        best = update(current: current, next: next, second: future)
+        best = update(current: current, next: next, second: future, threshold: 0.51)
       }
     }
     return results
