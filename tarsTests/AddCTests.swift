@@ -39,7 +39,7 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray(n:pcount)
     let ac1 = AddC(realm: realm)
     for p in ps {
-      _ = ac1.add(pt: p, datetime: self.now)
+      _ = ac1.add(x: p.0, y: p.1, datetime: self.now)
     }
     var sumCount = 0
     for ab in ac1.clusters {
@@ -66,7 +66,7 @@ class AddCTests: XCTestCase {
     let kmax=6
     let ac = AddC(realm: realm, kmax: kmax)
     for p in ps {
-      _ = ac.add(pt: p, datetime: self.now)
+      _ = ac.add(x: p.0, y: p.1, datetime: self.now)
     }
     // not coming out true all the time... need to dig deeper.
     // might be my random Gaussian method doesn't match python's close enough
@@ -94,7 +94,7 @@ class AddCTests: XCTestCase {
 //    let clusters = ps.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
     let ac1 = AddC(realm: realm, kmax: kmax)
     for p in ps {
-      _ = ac1.add(pt: p, datetime: self.now)
+      _ = ac1.add(x: p.0, y: p.1, datetime: self.now)
     }
 //    _ = ac1.batch(points: clusters)
 
@@ -113,7 +113,7 @@ class AddCTests: XCTestCase {
     let ac1 = AddC(realm: realm, kmax: kmax)
 //    _ = ac1.batch(points: clusters)
     for p in ps {
-      _ = ac1.add(pt: p, datetime: self.now)
+      _ = ac1.add(x: p.0, y: p.1, datetime: self.now)
     }
     let kmax2 = 8
     let ac2 = AddC(realm: realm, kmax: kmax2)
@@ -127,7 +127,7 @@ class AddCTests: XCTestCase {
 //    let clusters2 = ps2.map{ c in Cluster(x: c.0, y: c.1, datetime: self.now) }
 //    _ = ac2.batch(points: clusters2)
     for p in ps2 {
-      _ = ac2.add(pt: p, datetime: self.now)
+      _ = ac2.add(x: p.0, y: p.1, datetime: self.now)
     }
     XCTAssert(ac2.clusters.count == kmax2)
   }
@@ -137,7 +137,7 @@ class AddCTests: XCTestCase {
     let ps = FakeRandomPointArray(n: 100)
     let ac = AddC(realm: realm, kmax: kmax)
     for p in ps {
-      _ = ac.add(pt: p, datetime: self.now)
+      _ = ac.add(x: p.0, y: p.1, datetime: self.now)
     }
     XCTAssert(ac.count == kmax)
     let cluster = Cluster(x: 0.5, y: 0.5, datetime: self.now)
@@ -160,7 +160,8 @@ class AddCTests: XCTestCase {
     var ps = FakeClusterPointArray(n: 400, means: means, sd: sd)
     let ac = AddC(realm: realm, kmax: 20)
     measure {
-      _ = ac.add(pt: ps.removeLast(), datetime: self.now)
+      let p = ps.removeLast()
+      _ = ac.add(x: p.0, y: p.1, datetime: self.now)
     }
   }
   
@@ -170,7 +171,7 @@ class AddCTests: XCTestCase {
     let ac = AddC(realm: self.realm, kmax: kmax)
     measure {
       for p in ps {
-        _ = ac.add(pt: p, datetime: self.now)
+        _ = ac.add(x: p.0, y: p.1, datetime: self.now)
       }
     }
   }
@@ -181,7 +182,7 @@ class AddCTests: XCTestCase {
     let ac = AddC(realm: realm, kmax: kmax)
     measure {
       for p in ps {
-        _ = ac.add(pt: p, datetime: self.now)
+        _ = ac.add(x: p.0, y: p.1, datetime: self.now)
       }
     }
   }

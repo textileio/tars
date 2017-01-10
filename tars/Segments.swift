@@ -20,13 +20,15 @@ public class PlaceSegment {
   public var lon: Double = 0.0
   public var lat: Double = 0.0
   public var lastUpdate: Date = Date()
-  public init(cluster: Cluster, startDate: Date, endDate: Date) {
+  public var probability: Double = 0.0
+  public init(cluster: Cluster, startDate: Date, endDate: Date, probability: Double) {
     self.type = "place"
     self.startDate = startDate
     self.endDate = endDate
     self.id = cluster.id
     self.lat = cluster.y
     self.lon = cluster.x
+    self.probability = probability
     
     // figure out what tags are available
     if let first = cluster.tags.first {
@@ -48,6 +50,11 @@ public class PlaceSegment {
         self.secondaryTag = secTag.text
       }
     }
+  }
+  public func update(endDate: Date, probability: Double) {
+    self.endDate = endDate
+    /* we could do better than just tracking max, but for now good */
+    self.probability = max(probability, self.probability)
   }
 }
 
