@@ -152,7 +152,6 @@ open class AddC {
     if self.total > 100 && pt1.mass > rootbase && pt2.mass > rootbase {
       try! self.realm.write {
         // the greater gravity steals some mass from the lesser
-        print("merge", pt1.mass,  pt2.mass, rootbase)
         if pt1.mass > pt2.mass {
           pt1.mass += pt2.mass * 0.5
           pt2.mass = pt2.mass * 0.5
