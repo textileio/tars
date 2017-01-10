@@ -83,6 +83,56 @@ public extension Tars {
     }
     return results
   }
+  
+  public func getClusterResults() -> Array<ClusterResult>{
+    // update labels on clusters
+    self.labelClusters()
+    // upload our latest AddC cluster centroids
+    let group_id = ISO8601DateFormatter().string(from: Date())
+    var current: Array<ClusterResult> = []
+    for (idx, rollup) in self.addc.clusters.enumerated() {
+      if rollup.count > 0 {
+        let result = ClusterResult(cluster: self.addc.clusters[idx], externalId: self.rollupHrId, group_id: group_id)
+        current.append(result)
+      }
+    }
+    return current
+  }
+  
+  public func update(x: Double, y: Double, datetime: Date, motionType: Int) -> (Double, String) {
+    /*
+     * Accepts a SetPoint, runs it through the Streaming AddC cluster
+     * and then cascades the results up through the other clusters when necessary
+     * Returns an array of ClusterUpdates that can be sent to the server
+     */
+    let interval = datetime.timeIntervalSince1970
+    
+    // don't need as long as loction manager is sending data while at rest
+    self.lastRecord = datetime.timeIntervalSince1970
+    
+    var result: (Double, String) = (0.0, "")
+    if motionType == 0 {
+      result = self.addc.add(x: x, y: y, datetime: datetime)
+      self.pointTally+=1
+      self.lastX = x
+      self.lastY = y
+    } else if motionType == 1 {
+      // only clusters points from walking if they are within 50m of the last Static point
+      if Haversine(x1: x, y1: y, x2: self.lastX, y2: self.lastY) < 50 {
+        result = self.addc.add(x: x, y: y, datetime: datetime)
+        self.pointTally+=1
+      }
+    }
+    
+    if interval > self.updateFrequency + self.updateLast && self.pointTally >= 100  {
+      // Score the locations for labeling
+      self.updates = true
+      self.pointTally = 0
+      self.updateLast = interval
+    }
+    self.save()
+    return result
+  }
 }
 
 /* Deprecated API methods */
@@ -128,5 +178,29 @@ public extension Tars {
       results.append(createPrediction(now))
     }
     return results
+  }
+  
+  
+  public func blend(x: Double, y: Double, datetime: Date) {
+    // no longer called since the location manager should handle...
+    /*
+     * Check if the last point seen was in a reasonable time frame and
+     * within a reasonable distance.
+     * If true, assume the person was in that earlier location the entire
+     * time difference. Add buffer points to the clustering for that location
+     */
+    let timeDiff = (datetime.timeIntervalSince1970 - self.lastRecord) / 60.0
+    if self.lastX < DBL_MAX {
+      let distance = Haversine(x1: self.lastX, y1: self.lastY, x2: x, y2: y)
+      // are the points reasonably close...
+      if distance < 20 {
+        // did the points happen within 15 minutes and 4 hours (arb)
+        if timeDiff < 120 && timeDiff > 5 {
+          let count = Int(timeDiff) // one for every 30 seconds
+          // adds a bunch more records of that last point where we dwelled
+          _ = self.addc.add(x: self.lastX, y: self.lastY, datetime: datetime, count: count)
+        }
+      }
+    }
   }
 }

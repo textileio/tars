@@ -11,7 +11,6 @@ open class AddC {
   public var kmax: Int
   public var total: Int = 0
   
-//  public var clusters: Results<Cluster>
   private let realm: Realm!
   
   public init(realm: Realm, kmax: Int = 5) {
@@ -29,16 +28,9 @@ open class AddC {
   public var count: Int {
     return self.clusters.count
   }
-  
+
   public func add(x: Double, y: Double, datetime: Date, count: Int = 1) -> (Double, String) {
-    return self._add(x: x, y: y, datetime: datetime, count: count)
-  }
-  
-  public func add(pt: (Double,Double), datetime: Date, count: Int = 1) -> (Double, String) {
-    return self._add(x: pt.0, y: pt.1, datetime: datetime, count: count)
-  }
-  
-  private func _add(x: Double, y: Double, datetime: Date, count: Int = 1) -> (Double, String) {//
+    /* Adds a new Point (x, y) to the clusters */
     self.total += count
     let result = self.step_one(x: x, y: y, datetime: datetime, count: count)
     self.step_two()
@@ -47,6 +39,7 @@ open class AddC {
   }
   
   func step_one(x: Double, y: Double, datetime: Date, count: Int) -> (Double, String) {
+    /* Nudges the nearest cluster a smidge closer to the new point */
     var minDist = DBL_MAX
     var id = ""
     if let firstN: Cluster = self.clusters.first {
@@ -65,7 +58,7 @@ open class AddC {
   }
   
   func step_two() {
-    // Step 2: Merge the two closest Clusters
+    /* merges the two closest clusters, not counting the new point */
     if self.count >= self.kmax {
       if let a = clusters.sorted(byProperty: "neighDist").first {
         for g in clusters.sorted(byProperty: "neighDist") {
@@ -79,6 +72,7 @@ open class AddC {
   }
   
   func step_three(x: Double, y: Double, datetime: Date, count: Int) {
+    /* create a new cluster from the new point and add it to the set */
     try! self.realm.write {
       let cluster = Cluster(x: x, y: y, datetime: datetime)
       cluster.count = count
@@ -98,19 +92,20 @@ open class AddC {
   }
   
   public func trim(p:Double = 0.01) -> Results<Cluster> {
-    // Return only clusters over threshold.//
+    /* Return only clusters over threshold p.*/
     let t = self.realm.objects(Cluster.self).average(ofProperty: "mass") ?? 0.0
     let predicate2 = NSPredicate(format: "mass > %f", t * (1.0-p))
     return self.realm.objects(Cluster.self).filter(predicate2)
   }
   
-  public func limit(_ p: Int = 0) -> Results<Cluster> {
-    // Return only clusters over threshold.//
-    let predicate = NSPredicate(format: "count > %d", 0)
+  public func limit(_ count: Int = 0) -> Results<Cluster> {
+    /* Remove clusters with less than or equal count to the provided count */
+    let predicate = NSPredicate(format: "count > %d", count)
     return self.realm.objects(Cluster.self).filter(predicate)
   }
   
   public func unlinkNeighbors(_ id: String) {
+    /* removes neighbor data from provided cluster */
     let predicate = NSPredicate(format: "neighId = %@", id)
     try! self.realm.write {
       let all = self.realm.objects(Cluster.self).filter(predicate)
@@ -120,6 +115,7 @@ open class AddC {
   }
   
   func calculateNeighbors(){
+    /* find & record neighbors of all clusters that lack a neighbor id */
     for orphan in self.realm.objects(Cluster.self).filter("neighId = ''") {
       var minDist = DBL_MAX
       var neighId = ""
@@ -147,6 +143,7 @@ open class AddC {
   }
   
   public func mergeClusters(pt1: Cluster, pt2: Cluster) {
+    /* used in Step 2, merges the smaller cluster to the larger. removes smaller from records */
     let base = log(Double(self.total))
     let rootbase = sqrt(base)
     if self.total > 100 && pt1.mass > rootbase && pt2.mass > rootbase {
@@ -182,7 +179,6 @@ open class AddC {
         }
         // merge histograms
         pt1.timeOfWeekHist?.merge(pt2.timeOfWeekHist!)
-//        if pt2.timeOfWeekHist != nil {
         if pt1.timeOfWeekHist?.bins != nil {
           pt2.timeOfWeekHist!.bins.removeAll()
           self.realm.delete(pt2.timeOfWeekHist!.deletes)
@@ -197,6 +193,7 @@ open class AddC {
   }
   
   public func addClusters(pt1: Cluster, x: Double, y: Double, datetime: Date, count: Int) {
+    /* nedges the cluster a smidge closer to the provided x,y location */
     let mass = pt1.mass + Double(Kernel().gaussian(x1: pt1.x, y1: pt1.y, x2: x, y2: y))
     var nx = pt1.x
     var ny = pt1.y
@@ -215,13 +212,14 @@ open class AddC {
   }
   
   public func clearAll(){
-    // Clear old clusters
+    /* removes all clusters from realm */
     for cluster in self.clusters {
       self.remove(cluster)
     }
   }
   
   func remove(_ cluster: Cluster) {
+    /* removes one cluster from realm */
     self.unlinkNeighbors(cluster.id)
     try! self.realm.write {
       if cluster.timeOfWeekHist != nil {
@@ -231,17 +229,6 @@ open class AddC {
           self.realm.delete(cluster.timeOfWeekHist!)
         }
       }
-      self.realm.delete(cluster.tags)
-//      if let hist = cluster.timeOfWeekHist {
-//        for bin in hist.bins {
-//          self.realm.delete(bin)
-//        }
-//        self.realm.delete(hist.bins)
-//        self.realm.delete(hist)
-//      }
-//      for t in cluster.tags {
-//        self.realm.delete(t)
-//      }
       self.realm.delete(cluster.tags)
       self.realm.delete(cluster)
     }

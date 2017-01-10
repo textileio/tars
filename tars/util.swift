@@ -107,3 +107,4 @@ func getSecondOfWeek(_ datetime: Date) -> Double {
   let startOfWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: datetime))?.timeIntervalSince1970
   return interval - startOfWeek!
 }
+
