@@ -13,8 +13,12 @@ public extension Tars {
   
   public func labelClusters() {
     let homeScores = self.homeScores()
-    let homeBest = homeScores.max()
-    let homeIndex = homeScores.index(of: homeBest!)
+    var homeIndex = -1
+    var homeBest = 0.0
+    if let best = homeScores.max() {
+      homeBest = best
+      homeIndex = homeScores.index(of: best)!
+    }
     
     let workScores = self.workScores()
     let workThreshold = workScores.max()! * 0.1
@@ -29,7 +33,7 @@ public extension Tars {
             self.addc.clusters[idx].tags.removeAll()
           }
           if idx == homeIndex {
-            let tag = Tag(text: "home", score: homeBest!)
+            let tag = Tag(text: "home", score: homeBest)
             self.addc.clusters[idx].tags.append(tag)
           }
           if workIndices[idx] == true {
