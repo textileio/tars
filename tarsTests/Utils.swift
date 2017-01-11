@@ -173,9 +173,9 @@ func nextGaussian() -> Double {
   }
 }
 
-func getTestPointsInput(forTest test: XCTestCase) -> JSON {
+func getTestPointsJSONInput(forTest test: XCTestCase, filename: String) -> JSON {
   let testBundle = Bundle(for: type(of: test))
-  if let path = testBundle.path(forResource: "points", ofType: "json") {
+  if let path = testBundle.path(forResource: filename, ofType: "json") {
     do {
       let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
       let result = JSON(data: data)
