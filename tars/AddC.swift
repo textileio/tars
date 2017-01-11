@@ -22,7 +22,7 @@ open class AddC {
   }
   public var centroidType: CentroidType
 
-  public init(realm: Realm, kmax: Int = 5, centroidType: CentroidType = .mean) {
+  public init(realm: Realm, kmax: Int = 5, centroidType: CentroidType = .median) {
     self.realm = realm 
     self.kmax = kmax
     self.centroidType = centroidType
