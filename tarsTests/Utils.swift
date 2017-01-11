@@ -7,7 +7,8 @@
 //
 
 import Foundation
-
+import XCTest
+import SwiftyJSON
 
 public class Uniform {
   // a and b are endpoints, that is
@@ -41,7 +42,6 @@ public class Uniform {
     return results
   }
 }
-
 
 public class Normal {
   // mean and variance
@@ -121,7 +121,6 @@ func about(_ v1: Double, _ v2: Double, _ epsilon: Double) -> Bool{
   return abs(v1 - v2) <= epsilon
 }
 
-
 func FakeRandomPointArray(n: Int = 50, d: Int = 2)  -> Array<(Double, Double)> {
   // used for creating random point sets
   var result = [(Double, Double)]()
@@ -174,3 +173,22 @@ func nextGaussian() -> Double {
   }
 }
 
+func getTestPointsInput(forTest test: XCTestCase) -> JSON {
+  let testBundle = Bundle(for: type(of: test))
+  if let path = testBundle.path(forResource: "points", ofType: "json") {
+    do {
+      let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
+      let result = JSON(data: data)
+      if result != JSON.null {
+        return result
+      } else {
+        print("Could not get json from file, make sure that file contains valid json.")
+      }
+    } catch let error {
+      print(error.localizedDescription)
+    }
+  } else {
+    print("Invalid filename/path.")
+  }
+  return JSON.null
+}

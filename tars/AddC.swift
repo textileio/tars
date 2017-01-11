@@ -17,19 +17,25 @@ open class AddC {
 
   public var kmax: Int
   public var total: Int = 0
-  
-  public init(realm: Realm, kmax: Int = 5) {
+
+  public enum CentroidType: String {
+    case mean, median
+  }
+  public var centroidType: CentroidType
+
+  public init(realm: Realm, kmax: Int = 5, centroidType: CentroidType = .mean) {
     self.realm = realm 
     self.kmax = kmax
+    self.centroidType = centroidType
     for cluster in self.clusters {
       self.total += cluster.count
     }
   }
-  
+
   public var clusters: Results<Cluster> {
     return self.realm.objects(Cluster.self)
   }
-  
+
   public var count: Int {
     return self.clusters.count
   }
@@ -56,7 +62,12 @@ open class AddC {
             minDist = distance
           }
       }
-      self.addClustersMedian(pt1: neighbor as Cluster, x: x, y: y, datetime: datetime, count: count)
+      switch centroidType {
+      case .mean:
+        self.addClustersMean(pt1: neighbor as Cluster, x: x, y: y, datetime: datetime, count: count)
+      case .median:
+        self.addClustersMedian(pt1: neighbor as Cluster, x: x, y: y, datetime: datetime, count: count)
+      }
       id = neighbor.id
     }
     return (minDist, id)
@@ -207,7 +218,27 @@ open class AddC {
     }
   }
 
+  public func addClustersMean(pt1: Cluster, x: Double, y: Double, datetime: Date, count: Int) {
+    /* nedges the cluster a smidge closer to the provided x,y location */
+    let mass = pt1.mass + Double(Kernel().gaussian(x1: pt1.x, y1: pt1.y, x2: x, y2: y))
+    var nx = pt1.x
+    var ny = pt1.y
+    if (pt1.x != x || pt1.y != y) {
+      nx = pt1.x + (x - pt1.x) / mass
+      ny = pt1.y + (y - pt1.y) / mass
+    }
+    try! self.realm.write {
+      pt1.x = nx
+      pt1.y = ny
+      pt1.mass = mass
+      pt1.lastUpdate = max(pt1.lastUpdate, datetime.timeIntervalSince1970)
+    }
+    self.unlinkNeighbors(pt1.id)
+    self.calculateNeighbors()
+  }
+
   public func addClustersMedian(pt1: Cluster, x: Double, y: Double, datetime: Date, count: Int) {
+    /* nedges the cluster a smidge closer to the provided x,y location */
     let mass = pt1.mass + Double(Kernel().gaussian(x1: pt1.x, y1: pt1.y, x2: x, y2: y))
     var nx = pt1.x
     var ny = pt1.y
@@ -215,7 +246,7 @@ open class AddC {
     var nyr = pt1.yr
     if (nx != x || ny != y) {
       let normxm = Haversine(x1: nxr, y1: nyr, x2: x, y2: y)
-      if normxm > self.gMedianTolerance { // Only update if ‘significant’ change
+      if normxm > self.gMedianTolerance {
         // Stochastic gradient algorithm
         let poids = sqrt(2.0) * self.gMedianDescentStepsConstant * pow(mass, -self.gMedianDescentStepsRate) / normxm
         nxr += poids * (x - nxr)
@@ -237,32 +268,13 @@ open class AddC {
     self.calculateNeighbors()
   }
 
-  public func addClusters(pt1: Cluster, x: Double, y: Double, datetime: Date, count: Int) {
-    /* nedges the cluster a smidge closer to the provided x,y location */
-    let mass = pt1.mass + Double(Kernel().gaussian(x1: pt1.x, y1: pt1.y, x2: x, y2: y))
-    var nx = pt1.x
-    var ny = pt1.y
-    if (pt1.x != x || pt1.y != y ) {
-      nx = pt1.x + (x - pt1.x) / mass
-      ny = pt1.y + (y - pt1.y) / mass
-    }
-    try! self.realm.write {
-      pt1.x = nx
-      pt1.y = ny
-      pt1.mass = mass
-      pt1.lastUpdate = max(pt1.lastUpdate, datetime.timeIntervalSince1970)
-    }
-    self.unlinkNeighbors(pt1.id)
-    self.calculateNeighbors()
-  }
-  
   public func clearAll(){
     /* removes all clusters from realm */
     for cluster in self.clusters {
       self.remove(cluster)
     }
   }
-  
+
   func remove(_ cluster: Cluster) {
     /* removes one cluster from realm */
     self.unlinkNeighbors(cluster.id)

@@ -43,11 +43,11 @@ open class Tars {
   
   public let realm: Realm!
   
-  public init(realm: Realm) {
+  public init(realm: Realm, clusterCentroidType: AddC.CentroidType = .mean) {
     self.hrLast = 0
     self.dayLast = 0
     self.realm = realm
-    self.addc = AddC(realm: realm)
+    self.addc = AddC(realm: realm, centroidType: clusterCentroidType)
   }
   
   

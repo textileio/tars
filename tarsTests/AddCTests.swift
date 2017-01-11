@@ -68,6 +68,7 @@ class AddCTests: XCTestCase {
     for p in ps {
       _ = ac.add(x: p.0, y: p.1, datetime: self.now)
     }
+
     // not coming out true all the time... need to dig deeper.
     // might be my random Gaussian method doesn't match python's close enough
     XCTAssert(ac.trim(p: 0.02).count == means.count)
