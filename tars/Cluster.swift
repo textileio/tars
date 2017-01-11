@@ -25,20 +25,25 @@ open class Cluster: Object {
   dynamic public var id: String = ""
   dynamic public var count: Int = 1
   dynamic public var mass: Double = 0.0
-  dynamic public var x: Double = 0.0
-  dynamic public var y: Double = 0.0
+  dynamic public var x: Double = 0.0 // mean or smoothed median
+  dynamic public var y: Double = 0.0 // mean or smoothed median
+  dynamic public var xr: Double = 0.0 // raw median
+  dynamic public var yr: Double = 0.0 // raw median
+
   dynamic public var lastUpdate: Double = 0.0
   dynamic public var valid: Bool = false
   dynamic public var neighId: String = ""
   dynamic public var neighDist: Double = DBL_MAX
   dynamic public var timeOfWeekHist: StreamHist? = nil
-  
+
   public var tags = List<Tag>()
   
   convenience public init(x: Double, y: Double, datetime: Date) {
     self.init()
     self.x = x
     self.y = y
+    self.xr = x
+    self.yr = y
     self.valid = true
     self.neighId = self.id
     self.neighDist = DBL_MAX
