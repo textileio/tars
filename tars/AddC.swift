@@ -4,7 +4,6 @@
 //
 
 import Foundation
-import Accelerate
 import RealmSwift
 
 open class AddC {
