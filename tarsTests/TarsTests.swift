@@ -145,11 +145,11 @@ class MainTarsTests: XCTestCase {
 
   func testGPXData() {
     let UserClusters = Tars(realm: realm, clusterCentroidType: .mean)
-    let input = getTestPointsJSONInput(forTest: self, filename: "points")
+    let input = getTestPointsJSONInput(forTest: self, filename: "points0")
     var geoJson: [JSON] = []
 
     var count = 0
-    for i in 0..<min(input.count, 1000) {
+    for i in 0..<min(input.count, 100000) {
       print(i, self.realm.objects(Bin.self).count, UserClusters.addc.kmax)
       let row = input[i]
       let x: Double = row["location"]["coordinates"][0].double!
