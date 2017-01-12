@@ -12,37 +12,31 @@ import RealmSwift
 public extension Tars {
   
   public func labelClusters() {
-    let homeScores = self.homeScores()
-    var homeIndex = -1
-    var homeBest = 0.0
-    if let best = homeScores.max() {
-      homeBest = best
-      homeIndex = homeScores.index(of: best)!
-    }
-    
+    let homeData = homeScores().enumerated().max { $0.element < $1.element }
     let workScores = self.workScores()
-    let workThreshold = workScores.max()! * 0.1
-    let workIndices = workScores.map{ $0 > workThreshold}
+    let workThreshold = workScores.max()?.multiplied(by: 0.1)
+    let workIndecies = workScores.enumerated()
+      .filter { workThreshold?.isLess(than: $1) ?? false }
+      .map { $0.offset }
     
-    // upload our latest AddC cluster centroids
-    for (idx, rollup) in self.addc.clusters.enumerated() {
-      if rollup.count > 0 {
+    addc.clusters.enumerated()
+      .filter { $1.count > 0 }
+      .forEach { index, cluster in
         try! self.realm.write {
-          for tag in self.addc.clusters[idx].tags {
-            self.realm.delete(tag)
-            self.addc.clusters[idx].tags.removeAll()
+          let tags = cluster.tags
+          cluster.tags.removeAll()
+          self.realm.delete(tags)
+          
+          if homeData?.offset == index {
+            cluster.tags.append(Tag(text: "home", score: homeData!.element))
           }
-          if idx == homeIndex {
-            let tag = Tag(text: "home", score: homeBest)
-            self.addc.clusters[idx].tags.append(tag)
-          }
-          if workIndices[idx] == true {
-            let tag = Tag(text: "work", score: workScores[idx])
-            self.addc.clusters[idx].tags.append(tag)
+          if workIndecies.contains(index) {
+            cluster.tags.append(Tag(text: "work", score: workScores[index]))
           }
         }
       }
-    }
+    
+    
   }
   
   public func globalDensityWeekly(at: Date) -> Double {
