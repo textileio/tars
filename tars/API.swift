@@ -49,9 +49,8 @@ public extension Tars {
         }
       }
       let probabilityThreshold = threshold / Double(total)
-      let maxDensity = densities.max()
-      let indexOfMax = densities.index(of: maxDensity!)
-      let cluster = self.addc.clusters[indexOfMax!]
+      guard let maxDensityIndex = densities.enumerated().max(by: { $0.element < $1.element })?.offset else { return false }
+      let cluster = addc.clusters[maxDensityIndex]
       if let h = cluster.timeOfWeekHist {
         let bayes = h.pdf(second) * (Double(h.total) / Double(total)) / g
         if bayes > probabilityThreshold {
