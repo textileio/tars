@@ -35,8 +35,6 @@ public extension Tars {
           }
         }
       }
-    
-    
   }
   
   public func globalDensityWeekly(at: Date) -> Double {
