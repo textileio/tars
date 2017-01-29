@@ -1,3 +1,5 @@
+# Deprecated
+
 Swift based implementation of
 
 * [FastPair](https://github.com/carsonfarmer/fastpair/tree/master/fastpair)
